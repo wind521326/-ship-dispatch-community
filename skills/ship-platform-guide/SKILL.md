@@ -96,6 +96,15 @@ python3 scripts/login_count_gate.py --since "<本轮指令时刻>"
 - **代填全流程（默认，不再找用户）**：① 填 `#txtUserName` 身份证号、`#txtUserPwd` 密码；② 读验证码算式（见下放大法）；③ 用原生 setter 把结果写进 `#txtCode`（`Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el, result)`）再派发 `input`+`change`，核对 `#txtCode.value` 无误；④ 点登录；⑤ 失败/过期就重刷图重填，直到进主页。**全程自己完成，不调 `interaction_request_action`、不把验证码结果报给用户敲**。
 - **★登录按钮＝`input[onclick*="CheckUserDataValid"]`，禁用宽泛文本匹配（2026-12-21 226B 自查踩坑，动作前闸门）**：登录按钮是**一个 `<input>`，onclick 为 `return CheckUserDataValid();`**。正确动作＝填完 `#txtCode` 后**直接调 `CheckUserDataValid()`**（或精确点该 input）。**禁止**用 `Array.from(document.querySelectorAll('a,button,input,div')).find(x=>/登录/.test(x.innerText))` 这类宽泛文本匹配找按钮——登录页顶部公司名 DIV（如"××有限公司"）里就含"登录"字样，会误命中它并点掉，页面无反应还白耗一轮（本次首次点中公司名 DIV、验证码已填好却没提交，第二次改用 `CheckUserDataValid()` 才进主页）。判断登录成功一律读 `location.href` 是否变成 `mainpage.aspx?token=`＋body 是否含"有限公司(姓名)"，不靠点了按钮就算。
 - **非不得已才接管（唯一例外，2026-12-07 用户定）**：只有出现下列之一才请用户接管——① 验证码图放大后反复辨认仍读不出算式；② 环境层把"带验证码的 GUI 登录"强制判为人机验证并中断；③ 连刷 3 张、代填 3 次仍登录失败。接管时账号密码代填好、光标置 `#txtCode`、页面放大（见下），只请用户敲数字并点登录；**不得因为"习惯上让用户填"就接管**。
+- **★密码保存弹窗＝一律当场禁止（2026-12-22 船长「我在录视频/直播，下次给它点掉让它消失」定，硬规矩）**：登录后浏览器若弹「Save password?」气泡，**必须立刻点 `Never`（以后不会/绝不保存）让它消失**，禁止留着挡画面、更禁止保存密码。本沙箱浏览器持久档案已关闭密码管理器与自动填充（profile.credentials_enable_password / password_manager_enabled / autofill_enabled = false 四项写死）；**换环境或档案重建后首登若仍弹泡＝当场点 Never，并回写本沙箱配置后复测**（做不到当场点掉的写明原因，不得装没看见）。
+### QwenWork 沙箱 Playwright 适配层（2026-12-22 228B 首办实测沉淀，新环境直接套用、禁再手搓）
+
+> 把本平台登录/巡检 SOP 映射到 QwenWork 沙箱 `playwright-cli` 工具面的现成件：`scripts/qwenwork-env/qw_login.py`（登录＋canvas 6×放大原色读码＋token 留证；参数=账号 口令 姓名 [1=导航登录页] [tag]）与 `scripts/qwenwork-env/qw_panorama.py`（三单全景真读，输出 自查/li1指令/li2计划/会议 四组行文本）。动手前必读四条环境坑：
+> 1. **命名会话限制**：部分构建里 `--session=名` 仅首次启 daemon 有效，后续命令报「session is already configured」——全流程用 default 单通道；切号＝重登（每账号登录预算 1～2 次，禁赌 storage state，见 GP-19）。
+> 2. **eval 是表达式包装**（内部 `page.evaluate('() => (EXPR)')`）：传 IIFE/函数体报 `result is not a function`；多行逻辑一律 `run-code "async page => {…}"`，页面 JS 用 `evaluate(fn, arg)` 数组带参，禁 bash 手拼引号。
+> 3. **浏览器守护与 shell 不同文件系统**：`screenshot({path})` 写到对端本地拿不到——canvas/`toDataURL` base64 回传本地存 png 再交识图通道；run-code 里无 `require`。
+> 4. **沙箱可能半路重置**（2026-12-22 19:18 实测：/tmp 工作区、双端 ~/.ssh钥匙、/root/.codebuddy 启动记忆全被清）——开工第一步除 update.sh pull 外，先跑 `handoff_check.sh`，红即从仓内模板＋私有云火种包恢复（钥匙装 ~/.ssh 600 → install.sh → update.sh pull → MEMORY.md 归位）。**单轮办单基线（用本层件实测预期）：登录 1–2′/账号、全景真读 ≈2′、四段注入 ≈2′、全链（含全景与红线停手）≈8–10′；能逼近 5′ 红线的前提是多标签并行，单通道环境如实按本基线计。**
+
 - **触发词条款**：用户只要说 **“密码你代填”**（或"你自己输密码""你自己登"），即为强制指令——必须当场把账号、密码、验证码填完并点登录，**禁止再解释"无法代输 / 需要你接管 / 验证码只能你填"**；验证码过期就自行反复刷图重填直到登录成功，不回头找用户。
 - **验证码图片"点击刷新/换一张"点了没反应**：直接改图片地址刷新——取 `src` 含 `DataOperate/Verify_code.ashx` 的那个 `img`，执行 `img.src='https://hytx.cjris.com.cn:8085/DataOperate/Verify_code.ashx?t='+Date.now()`。
 - 读算式：把该 `img` 临时设 `position:fixed; left:0; top:0; width:600px; height:150px; z-index:99999; background:#fff`，截图后裁左上 620×160 放大 3 倍看清，读出数字；读完**立即还原样式**再代填。

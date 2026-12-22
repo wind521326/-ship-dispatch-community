@@ -84,8 +84,8 @@ python3 community/tools/handover-generator/auto_config.py --build
 
 ## 镜像兜底（GitHub，2026-12-22 用户定，防码云封号/意外断拉）
 - 配置：给本地两仓各加一条名为 github 的 remote（私有仓镜像必须同为私有，红线不变）：
-  `git -C /workspace/昌汇688规则包 remote add github git@github.com:<账号>/changhui688-vault.git`
-  `git -C /workspace/ship-dispatch-shared remote add github git@github.com:<账号>/ship-dispatch-community.git`
+  `git -C <本船规则包本地路径> remote add github git@github.com:<你的账号>/<你的私有镜像仓>.git`
+  `git -C <共有仓本地路径> remote add github git@github.com:<你的账号>/ship-dispatch-community.git`
 - 出包：auto_config.py 自动探测 github remote 写入配置；火种唤醒卡渲染出「镜像兜底 clone」段，未配置则卡内显示"未配置镜像"提醒。
 - 推送：每次推码云后同任务顺手 `git push github master`（mirror 失败只报不拦主链——主仓仍是码云，GitHub 只做兜底副本）。
 - 实测：火种隔离实测加"镜像可达"探测（不计 16 项基础；不可达 ⚠️ 报警，保鲜轮复查）。

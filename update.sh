@@ -62,6 +62,10 @@ CheckBackupReadiness(){
   echo "  [备份自检] 触发规矩(启动记忆含办完即备份)：$(grep -c '办完即备份' /root/.codebuddy/CODEBUDDY.md 2>/dev/null) 处"
   echo "  [备份自检] 出包工具 auto_config.py：$(ls "$SHARED/community/tools/handover-generator/auto_config.py" >/dev/null 2>&1 && echo 在 || echo 缺)"
   echo "  [备份自检] 私有库落点/真备份任务：由伙伴 WorkBuddy 开工自检自动建/核（详见 onboarding 第四节），本脚本不代替工具动作"
+  local gv gc
+  gv=$(git -C "$ROOT" remote get-url github 2>/dev/null || echo 未配)
+  gc=$(git -C "$SHARED" remote get-url github 2>/dev/null || echo 未配)
+  echo "  [备份自检] GitHub 镜像兜底：vault=$gv community=$gc（未配＝按 onboarding 镜像节补，防码云封号断拉；2026-12-22 用户定）"
 }
 
 GitPull(){

@@ -826,14 +826,56 @@
   {
    "id": "坑·ZK-07 PK冲突层=已落库重复写回 / GP-19 存储快照带不过登录态 / GF-16 闸门写死共有仓目录名(228B新沙箱首办三坑)",
    "fix": "两仓坑库三篇各加一条(ZK-07/GP-19/GF-16)，索引条数 72→76 同步并双写共有仓，pitfall_index_guard 实测绿",
-   "file": "{{船名}}/skills/ship-platform-guide/references/pitfalls/README.md",
-   "key": "共 76 条"
+   "file": "{{船名}}/skills/ship-platform-guide/references/pitfalls/飞轮与备份.md",
+   "key": "### FL-06"
   },
   {
    "id": "闸门修复·prework_gate 共有仓改多候选 remote 指向优先探测(两仓同版,私有权威版+公开仓 skills 版)",
    "fix": "按 remote 指向 ship-dispatch-community 优先、多候选按存在性探测；兜底名不静默——修后实测两仓真拉绿",
    "file": "{{船名}}/skills/ship-platform-guide/scripts/prework_gate.sh",
    "key": "按 remote 指向 ship-dispatch-community 优先"
+  },
+  {
+   "id": "规矩·登录密码保存弹窗一律点Never+本沙箱档案密码管理已禁用（船长12-22口述，录屏画面干净）",
+   "fix": "platform-guide SKILL 登录节新增硬条款；浏览器持久档案 prefs 已关 credentials_enable_password/password_manager_enabled/autofill_enabled；换环境仍弹＝当场Never并回写配置",
+   "file": "{{船名}}/skills/ship-platform-guide/SKILL.md",
+   "key": "密码保存弹窗＝一律当场禁止"
+  },
+  {
+   "id": "备份·新环境办完即备份补点火（QwenWork私有云火种包+完整包首传，回下载md5+指纹核验，FL-06写回双仓）",
+   "fix": "auto_config.py fireseed/full 双出包隔离实测全过→上传 /{{船名}}-备份/ 两落点→回下载md5一致→私钥指纹逐字核→本端落点速查表入 upload-ledger.md；保鲜改本端定时器",
+   "file": "{{船名}}/skills/ship-platform-guide/references/upload-ledger.md",
+   "key": "{{船名}}-火种包-QW.zip"
+  },
+  {
+   "id": "现成件·QwenWork沙箱playwright适配层落仓（qw_login/qw_panorama+SKILL适配节，登录探索一次性成本转可复用资产）",
+   "fix": "一次性脚本从/tmp拷入 scripts/qwenwork-env/ 私有仓并通用化（无实名硬编码）；SKILL 新增适配层节含四条环境坑与耗时基线；配套 GP-20/21 写回双仓坑库",
+   "file": "{{船名}}/skills/ship-platform-guide/SKILL.md",
+   "key": "QwenWork 沙箱 Playwright 适配层"
+  },
+  {
+   "id": "事故恢复·19:18沙箱半路重置清空双端钥匙与启动记忆/技能链，按仓内模板+火种包恢复，五层保险复全绿",
+   "fix": "钥匙 ~/.ssh+/root/.ssh 重装600；CODEBUDDY/rules/MEMORY 从{{船名}}/启动记忆与 handover_shell 模板复原；install.sh+update.sh pull+handoff_check 全绿；sync_rules 30过0败",
+   "file": "{{船名}}/skills/ship-platform-guide/references/daily-time-ledger.md",
+   "key": "沙箱半路重置"
+  },
+  {
+   "id": "口径·动单顺序绑定（规则重读/contracts快照须排在登录与动单前，船长点名后补进开工口径）",
+   "fix": "GP-21 写回两仓：开工门过后的第一批动作固定为读本单 contracts 快照（缺则跑探针存快照）再动单；SKILL 适配层第4条同步",
+   "file": "{{船名}}/skills/ship-platform-guide/references/pitfalls/通用-平台机制坑.md",
+   "key": "动单顺序绑定缺执行点"
+  },
+  {
+   "id": "口径·回复要点大字标题化排版（船长12-22实测批准『这个排版 可以』，进总纲+启动记忆四处联动+fixes56随仓传播全体伙伴）",
+   "fix": "总纲新增格式硬条款；用户级CODEBUDDY.md建一.7节与rules同口径；sync_rules联动项目级＋仓内模板随仓传播；本沙箱第二轮重置的一键复原集成 qw_bootstrap.sh",
+   "file": "{{船名}}/00-规则总纲.md",
+   "key": "回复要点大字标题化"
+  },
+  {
+   "id": "备份·火种/完整包规则加 GitHub 镜像兜底（船长12-22口述：防码云封号无法拉；出包工具探测+唤醒卡镜像段+onboarding镜像节+update.sh自检行+总纲§531，双仓同步）",
+   "fix": "auto_config 探 remote github 入配置；gen 卡渲染镜像clone段+隔离实测镜像可达探测（不计16项、不可达⚠️不拦主链）；README 镜像兜底节含配置命令；等待船长提供 GitHub 账号后建双镜像仓并 push",
+   "file": "{{船名}}/skills/ship-platform-guide/references/community/onboarding-and-backup.md",
+   "key": "镜像兜底"
   }
  ]
 }

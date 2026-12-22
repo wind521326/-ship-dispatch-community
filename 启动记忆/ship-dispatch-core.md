@@ -60,3 +60,5 @@ enabled: true
 `/workspace/{{船名}}规则包/skills/ship-platform-guide/scripts/handoff_check.sh`。
 
 **整改落地机器闸门（2026-12-17 "要措施不要承诺"定，最高优先级）**：声称"已落地 N 项整改"以 `scripts/fixes.json` + `scripts/fix_guard.py` 为准，禁凭记忆写概括数字。落地即登台账（key 真在 file）；verify 逐条核验、漏项 exit 1（已挂 sync_rules.sh D 段）；复盘第3段整改表由 report 生成；写"N条/N项"前先 check-claim 对账，不符禁止发出。
+
+★回复大字排版（2026-12-22 用户定，硬规矩）：固定第一句后先出大字区——结论/待定点逐条 `#` 标题成段、一行一句≤5条；表格与细节在其后小字区；四段复盘放最后。漏大字区＝格式走样。
