@@ -4,7 +4,8 @@
 # 无改动秒退（省时省积分）。以普通操作人员视角：只做先拉后推，绝不 --force。
 # 由 update.sh pull 在开工同步末尾调用；也可单独 bash auto_push.sh 手动触发。
 set -u
-ROOT=/workspace/{{船名}}规则包
+source "$(dirname "${BASH_SOURCE[0]}")/lib_path.sh"
+ROOT="$(resolve_pkg_root)"
 # 共有仓动态探测（★2026-12-21 修：原写死 /workspace/ship-dispatch-shared，
 # 实测该远端 404、现行权威名是 ship-dispatch-community → 推仓时找不到共有仓）
 SHARED=""

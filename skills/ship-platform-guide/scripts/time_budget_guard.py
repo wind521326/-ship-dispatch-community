@@ -49,10 +49,14 @@ def cmd_check(name, sec):
     red = d["红线"][name]["红线秒"]
     over = sec > red
     diff = sec - red
-    print(f"[{name}] 端到端 {fmt(sec)} vs 红线 {fmt(red)}：")
+    warn_at = int(red * 0.8)  # 80% 前置预警（2026-12-22 豆包P1超时前置预警）
+    print(f"[{name}] 端到端 {fmt(sec)} vs 红线 {fmt(red)}（80%预警线 {fmt(warn_at)}）：")
     if over:
         print(f"  ⛔ 超线 {fmt(diff)} → 强制三件套：{TRIO}")
         return 2
+    if sec >= warn_at:
+        print(f"  ⚠️  已达红线 80%（余量仅 {fmt(-diff)}）—— 立即收尾、勿再返工，返工坑当轮回写坑库")
+        return 0
     print(f"  ✅ 未超线（余量 {fmt(-diff)}）")
     return 0
 

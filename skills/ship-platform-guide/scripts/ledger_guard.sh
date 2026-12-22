@@ -2,7 +2,9 @@
 # 台账结构闸门：防止两端追加台账时黏行、放错位置、字段残缺
 # 规则依据：台账惯例"最新在最上"，每条记录必须独占一行、字段以 | 分隔
 set -u
-LEDGER="${1:-/workspace/{{船名}}规则包/skills/ship-platform-guide/references/daily-time-ledger.md}"
+source "$(dirname "${BASH_SOURCE[0]}")/lib_path.sh"
+PKG="$(resolve_pkg_root)"
+LEDGER="${1:-$PKG/skills/ship-platform-guide/references/daily-time-ledger.md}"
 fail=0
 echo "== 台账结构闸门 =="
 
@@ -85,6 +87,24 @@ if n_tab != n_rec:
     print(f"  WARN 表格行 {n_tab} 与记录行 {n_rec} 不一致，检查是否有记录被拆坏")
 else:
     print("  OK 记录行数与表格行数一致")
+
+# 5. 字段齐全校验（2026-12-22 豆包台账瘦身整改）：每条记录至少 6 个字段
+#    | 日期 | 类型·标题 | 起 | 止 | 实算耗时 | 一句话结论 |
+#    只校验结构字段齐全，**不约束正文长度、不追溯历史行**（历史取证链不毁）。
+bad_fields = []
+for i, l in enumerate(lines, 1):
+    if not re.match(r'^\|\s*20\d\d-\d\d-\d\d\s*\|', l.strip()):
+        continue
+    cols = [c.strip() for c in l.strip().strip('|').split('|')]
+    # 正文内可能含 '|'，故只要求前 5 列非空且总列数 >= 6
+    if len(cols) < 6 or any(not cols[j] for j in range(5)):
+        bad_fields.append((i, len(cols), l[:70]))
+if bad_fields:
+    for i, n, snip in bad_fields:
+        print(f"  ERR 第{i}行 结构字段残缺（列数 {n} < 6 或前5列有空）: {snip}...")
+    fail = 1
+else:
+    print("  OK 字段齐全（每条记录 >=6 列、前5列非空，不约束正文长度）")
 
 sys.exit(fail)
 PY

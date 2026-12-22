@@ -9,7 +9,8 @@
 #   本脚本把这条纪律变成机器检查，不靠记性。
 
 set -u
-PKG="${1:-/workspace/{{船名}}规则包}"
+source "$(dirname "${BASH_SOURCE[0]}")/lib_path.sh"
+PKG="${1:-$(resolve_pkg_root)}"
 REMOTE="git@gitee.com:{{Gitee用户名}}/ship-vault.git"
 pass=0; fail=0
 ok(){ echo "  ✅ $1"; pass=$((pass+1)); }

@@ -14,7 +14,8 @@ set -u
 SRC="${1:-/workspace/ship-dispatch-shared}"
 # 第二个参数如果不是 --push 就当目标路径
 if [ "${2:-}" != "--push" ] && [ -n "${2:-}" ]; then DST="$2"; else DST=/workspace/ship-dispatch-public; fi
-SCRIPTS=/workspace/{{船名}}规则包/skills/ship-platform-guide/scripts
+source "$(dirname "${BASH_SOURCE[0]}")/lib_path.sh"
+SCRIPTS="$(resolve_pkg_root)/skills/ship-platform-guide/scripts"
 ok(){ echo "  ✅ $1"; }
 ng(){ echo "  ❌ $1"; }
 

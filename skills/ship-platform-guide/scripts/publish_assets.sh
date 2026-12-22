@@ -5,7 +5,8 @@
 # 实名包/接手包不再产出、不再上传资料库；新伙伴 git clone 两仓接手。
 # 触发：改完真相源后同任务内自动跑（长期授权免征询），不需用户再说"跑"。
 set -e
-ROOT=/workspace/{{船名}}规则包
+source "$(dirname "${BASH_SOURCE[0]}")/lib_path.sh"
+ROOT="$(resolve_pkg_root)"
 SCRIPTS="$ROOT/skills/ship-platform-guide/scripts"
 # 共有仓动态探测（★2026-12-21 修：原写死 /workspace/ship-dispatch-shared，
 # 实测该远端 404、现行权威名是 ship-dispatch-community → 发布推不到真仓）

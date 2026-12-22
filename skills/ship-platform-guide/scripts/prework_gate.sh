@@ -31,7 +31,8 @@
 #
 # ★两仓 origin 一律 SSH（同 prepush_gate 口径，见总纲「两仓 origin 一律 SSH」条）。
 set -u
-VAULT="/workspace/{{船名}}规则包"
+source "$(dirname "${BASH_SOURCE[0]}")/lib_path.sh"
+VAULT="$(resolve_pkg_root)"
 COMMUNITY="/workspace/ship-dispatch-community"
 STATE="/root/.codebuddy/state/prework_baseline.txt"
 ok(){ echo "  ✅ $1"; }
