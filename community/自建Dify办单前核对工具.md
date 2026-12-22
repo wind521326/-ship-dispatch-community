@@ -1,7 +1,8 @@
 # 照公开仓自建一份「Dify 办单前核对工具」（脱敏通用·照着做就能装）
 
 > 给谁用：所有造飞轮伙伴。
-> 解决什么：本仓 `skills/ship-platform-guide/SKILL.md` 的「Dify 沙箱自用工具」一节已给出**图纸**（两条工作流结构、调用模板、三处工具坑），本仓 `community/pitfalls/*.md` 是**弹药**（脱敏坑库）。这份补上**装配说明书**——新伙伴 pull 下来照着从头装一遍，就能在自己沙箱建出同款，不用来问别人要地址、Key 或代建。
+> **触发方式（2026-12-23 用户选 A 定）**：伙伴助手**开工自检自动建、不等话术**——`update.sh pull` 挂 `dify_ready_gate.sh` 报三态，`NEED_BUILD` 且环境具备即按 `community/tools/dify_bootstrap.py` 一键建好、实测 succeeded，已 READY 秒退，环境不具备则报知跳过、不卡办单；详见 `community/onboarding-and-backup.md` 四·补节。下面步骤是**装配说明书本体**，供一键工具执行与人工核验/排障对照。
+> 解决什么：本仓 `skills/ship-platform-guide/SKILL.md` 的「Dify 沙箱自用工具」一节已给出**图纸**（两条工作流结构、调用模板、三处工具坑），本仓 `community/pitfalls/*.md` 是**弹药**（脱敏坑库）。这份是**装配说明书**，`community/tools/dify_bootstrap.py` 是**一键自动建工具**，四者闭环。
 > 定位与边界：**沙箱内自用**，不对外发布、不接外部 LLM、不注册外部账号；知识库只取本公开仓脱敏坑库；管理员账号与 API Key **只报本船船长本人、绝不进仓**。
 
 ## 一、装 Dify（成熟开源方案，别自己硬写）
