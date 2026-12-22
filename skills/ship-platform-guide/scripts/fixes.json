@@ -890,6 +890,12 @@
       "fix": "新增dify_ready_gate.sh开工三态自检挂update.sh与sync_rules E段；community/tools/dify_bootstrap.py一键装库建流发布实测；启动记忆四处＋仓内模板＋onboarding四·补＋说明书＋图纸双向指路；凭证只报船长本人不进仓",
       "file": "{{船名}}/skills/ship-platform-guide/scripts/dify_ready_gate.sh",
       "key": "DIFY_AUTOBUILD"
+    },
+    {
+      "id": "工具·Dify休眠重启自动挂回原数据根自愈（船长12-23定，零操作；开工NEED_BUILD先recover_data_root挂回旧根免重下镜像，非错指才新建；四处启动记忆＋onboarding四·补＋说明书＋fixes随仓传播）",
+      "fix": "dify_bootstrap.py新增recover_data_root()/--recover与三态判据、dify_ready_gate.sh加休眠错指根提示；精确停dockerd禁pkill -f、确保daemon.json指向旧根、复用原参数重启、restart=always自动起；凭证只报船长本人不进仓",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/dify_ready_gate.sh",
+      "key": "DIFY_SLEEP_RECOVER"
     }
   ]
 }
