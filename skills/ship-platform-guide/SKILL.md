@@ -669,3 +669,14 @@ python3 scripts/probe_budget_gate.py --selftest
 - **验证码放大不足必误读、连错2次就重开登录页（2026-12-18 226 实测）**：把 `img` 只放大到 320×120 读一位数加法，连续读错 3 次（`8+0` 实为 `6+5`、`9-3` 实为 `2+1`、`5+0` 实为 `4+9`），每次都白耗一轮重登+验证码。**正解**：放大到 **400×150 以上**（imageRendering=pixelated）再截图读；且**连错 2 次立即 `goto ulogin.html` 重开登录页拿全新图**（不要对着失败后的旧图反复猜，.platform 每次登录失败自动换图作废旧图，见第63行③）；读图时对"竖线+横线"确认是加号还是减号、第二位数字区分 0/6/8/9，拿不准就重开换图，别硬猜。
 - **系统维护通知弹窗遮挡列表时先关弹窗再点目标按钮（2026-12-18 226 三单放行实测）**：平台偶发「关于…系统维护及功能优化修复通知（日期）」大弹窗盖在列表上，此时对目标按钮（如航次计划「船长审批」`a.click()` / `onShowFlow`）调用一次不触发、表单帧不加载（`htmlwin` 仍 about:blank）。**正解**：先递归扫所有 frame 找可见 button 文案「不再提醒」点掉（点一次后当天不再弹），再点目标按钮即一次命中；**禁在未关弹窗时反复重点目标按钮**（白耗一轮、还误判按钮失效）。
 - **表单文本框按 tagName 选 value setter，禁一律用 HTMLInputElement setter（2026-12-18 226 自查确认实测）**：`browser_eval` 里用 `Object.getOwnPropertyDescriptor(w.HTMLInputElement.prototype,'value').set.call(el,v)` 给 textarea（如自查确认意见 `#tx_czqryj`）赋值会报 `TypeError: Illegal invocation`。**正解**：先判 `el.tagName==='TEXTAREA' ? w.HTMLTextAreaElement.prototype : w.HTMLInputElement.prototype` 再取 setter；input 框（日期、确认签名 `chj_optime_2`）用 HTMLInputElement、textarea 用 HTMLTextAreaElement，派发 input+change 后回读 value 核对。
+
+## Dify 沙箱自用工具·办单前核对与检查清单（2026-12-23 建，机制沉淀）
+
+> 定位：沙箱内自用（不对外发布、不接外部 LLM），知识库取公开仓脱敏坑库；管理员账号与 API Key 只报船长本人、绝不进仓。
+
+- **两条已发布工作流**：①「办单前核对·坑库检索」＝ `start(query)` → `knowledge-retrieval` → `template-transform` → `end`；②「按单据类型自动出检查清单」＝ `start(doc_type 单选 + query)` → `knowledge-retrieval` → `if-else` 6 分支＋ELSE 兜底 → 各分支 `template-transform`（本船检查清单＋坑库命中）→ `end`。6 类＝航次会议／航次计划／船舶开航前自查／应急训练与演习／月度维护保养／其他非常规任务。
+- **调用**：服务 `http://127.0.0.1/v1/workflows/run`，`Authorization: Bearer <对应应用 API Key>`，POST `{"inputs":{...},"response_mode":"blocking","user":"captain"}`；① 传 `query`，② 传 `doc_type`（枚举值同上）。
+- **工具坑 1 · if-else 节点 case 必填 `case_id`（2026-12-23 实测）**：`data.cases[]` 必填 **`case_id`**（不是 `id`），edges 的 `sourceHandle` 用对应 `case_id`、ELSE 分支用 `false`；写成 `id` 时草稿能存、运行报 `validation errors for IfElseNodeData cases.N.case_id Field required`。**正解**：cases 用 `case_id`＋`title`＋`logical_operator`＋`conditions[]`（条件项含 `variable_selector`/`comparison_operator`/`value`），保存后必须实测运行一次才算发布成功。
+- **工具坑 2 · 1.21.0 内置节点插件化**：GitHub 上 `api/core/workflow/nodes/if_else` 路径 404，查源码拿不到结构；直接跑一次工作流读 Pydantic 报错最快定位必填字段。
+- **工具坑 3 · select 变量 API 层枚举校验**：start 变量 `type=select` 时 API 层强制 `doc_type` 必须是 `options` 之一，未知值报 `invalid_param`，ELSE 分支无法经 API 触达（仅前台/DSL 场景兜底）——新增单据类型须同步更新 `start.options` 与 `cases`。
+- **改草稿必带 hash**：`POST /console/api/apps/{APP}/workflows/draft` 修改已有草稿须带当前 `hash`（乐观锁）；发布 `POST .../workflows/publish`；控制台 API 用前端登录拿 `csrf_token` 走 `X-CSRF-Token` 头，拒绝 `app-` 开头的 Service API Key。

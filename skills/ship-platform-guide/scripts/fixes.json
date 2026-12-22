@@ -876,6 +876,12 @@
    "fix": "auto_config 探 remote github 入配置；gen 卡渲染镜像clone段+隔离实测镜像可达探测（不计16项、不可达⚠️不拦主链）；README 镜像兜底节含配置命令；等待船长提供 GitHub 账号后建双镜像仓并 push",
    "file": "{{船名}}/skills/ship-platform-guide/references/community/onboarding-and-backup.md",
    "key": "镜像兜底"
+  },
+  {
+   "id": "坑·GP-22 沙箱dot目录半路重置实战三连（一键复原件+易失层纪律入坑库79→80，双写公开仓）",
+   "fix": "两轮重置全部依赖仓内模板与私有云火种包恢复；qw_bootstrap.sh 入仓为开工标准动作；唤醒卡镜像段与备份节律互证",
+   "file": "{{船名}}/skills/ship-platform-guide/references/pitfalls/通用-平台机制坑.md",
+   "key": "GP-22"
   }
  ]
 }
