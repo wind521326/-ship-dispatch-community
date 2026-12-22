@@ -41,16 +41,28 @@ SyncMemoryFromVault(){
     echo "  [启动记忆] ⚠️ 仓内模板缺失，跳过自愈（旧版仓或首次接手请先跑一键接手.sh）"
     return 1
   fi
-  cp -f "$TPL/CODEBUDDY.md" /root/.codebuddy/CODEBUDDY.md 2>/dev/null
-  cp -f "$TPL/ship-dispatch-core.md" /root/.codebuddy/rules/ship-dispatch-core.md 2>/dev/null
-  cp -f "$TPL/CODEBUDDY.md" /workspace/CODEBUDDY.md 2>/dev/null
-  cp -f "$TPL/ship-dispatch-core.md" /workspace/.codebuddy/rules/ship-dispatch-core.md 2>/dev/null
-  # 校验四处都含办完即备份（传播成功的唯一判据）
-  local n=0
+  # 2026-12-23 用户「先拉后推取并集」老规矩落到启动记忆同步链：
+  #   原 cp -f 整份覆盖，多账号共写时旧版反向抹掉新条款（一.68 被抹实例）。
+  #   改为按 ## 条款取并集：仓内模板 ∪ 本地四处，谁的新条款都不丢。
+  local UNION="$ROOT/skills/ship-platform-guide/scripts/memory_union.py"
+  local U=/root/.codebuddy/CODEBUDDY.md P=/workspace/CODEBUDDY.md
+  local UR=/root/.codebuddy/rules/ship-dispatch-core.md PR=/workspace/.codebuddy/rules/ship-dispatch-core.md
+  [ -f "$U" ] || cp -f "$TPL/CODEBUDDY.md" "$U" 2>/dev/null
+  [ -f "$P" ] || cp -f "$TPL/CODEBUDDY.md" "$P" 2>/dev/null
+  [ -f "$UR" ] || cp -f "$TPL/ship-dispatch-core.md" "$UR" 2>/dev/null
+  [ -f "$PR" ] || cp -f "$TPL/ship-dispatch-core.md" "$PR" 2>/dev/null
+  python3 "$UNION" --out "$U" "$TPL/CODEBUDDY.md" "$U" "$P" >/dev/null 2>&1
+  python3 "$UNION" --out "$UR" "$TPL/ship-dispatch-core.md" "$UR" "$PR" >/dev/null 2>&1
+  cp -f "$U" "$P" 2>/dev/null; cp -f "$UR" "$PR" 2>/dev/null
+  # 把并集结果回写仓内模板，防止下次 pull 又用旧条款覆盖；由 publish 正常快进推送
+  cp -f "$U" "$TPL/CODEBUDDY.md" 2>/dev/null; cp -f "$UR" "$TPL/ship-dispatch-core.md" 2>/dev/null
+  # 校验四处都含办完即备份 + 一.68（传播成功的判据）
+  local n=0 k=0
   for f in /root/.codebuddy/CODEBUDDY.md /root/.codebuddy/rules/ship-dispatch-core.md /workspace/CODEBUDDY.md /workspace/.codebuddy/rules/ship-dispatch-core.md; do
     grep -q '办完即备份' "$f" 2>/dev/null && n=$((n+1))
+    grep -q '一.68' "$f" 2>/dev/null && k=$((k+1))
   done
-  [ "$n" -eq 4 ] && echo "  [启动记忆] ✅ 四处已从仓内模板同步，办完即备份已进大脑(4/4)" \
+  [ "$n" -eq 4 ] && echo "  [启动记忆] ✅ 四处按并集同步，办完即备份(4/4)、一.68($k/4)" \
                  || echo "  [启动记忆] ⚠️ 仅 $n/4 处含办完即备份，请核对模板"
   [ "$n" -eq 4 ]
 }
