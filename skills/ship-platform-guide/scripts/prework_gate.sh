@@ -33,7 +33,21 @@
 set -u
 source "$(dirname "${BASH_SOURCE[0]}")/lib_path.sh"
 VAULT="$(resolve_pkg_root)"
-COMMUNITY="/workspace/ship-dispatch-community"
+# ★本地共有仓副本目录名禁写死（2026-12-22 228B 自查轮实测：火种卡 clone 目录名为 ship-dispatch-shared，
+#   写死 community 名 → prework_gate 误报「不是 git 仓」且静默 RC=0，共有仓实际未真拉）。
+#   与 update.sh/auto_push 同口径：按 remote 指向 ship-dispatch-community 优先、多候选按存在性探测。
+COMMUNITY=""
+for CAND in /workspace/ship-dispatch-community /workspace/ship-dispatch-public /workspace/ship-dispatch-shared; do
+  [ -d "$CAND/.git" ] || continue
+  CR=$(git -C "$CAND" remote get-url origin 2>/dev/null || true)
+  case "$CR" in *ship-dispatch-community*) COMMUNITY="$CAND"; break;; esac
+done
+if [ -z "$COMMUNITY" ]; then
+  for CAND in /workspace/ship-dispatch-community /workspace/ship-dispatch-public /workspace/ship-dispatch-shared; do
+    [ -d "$CAND/.git" ] && git -C "$CAND" remote get-url origin >/dev/null 2>&1 && { COMMUNITY="$CAND"; break; }
+  done
+fi
+[ -n "$COMMUNITY" ] || COMMUNITY="/workspace/ship-dispatch-community"   # 兜底名（报错提示用）
 STATE="/root/.codebuddy/state/prework_baseline.txt"
 ok(){ echo "  ✅ $1"; }
 ng(){ echo "  ❌ $1"; }
