@@ -8,7 +8,7 @@
 ## 一、装 Dify（成熟开源方案，别自己硬写）
 
 1. 走 GitHub 连接器搜 `langgenius/dify`（★16 万+，选 `1.21.0` 稳定 tag），按官方 `docker/docker-compose.yaml` 起服务（约 15 个容器，Docker Compose 一键拉起）。
-2. **磁盘坑**：默认 Docker 盘常只有几 GB，装完镜像就满。先把 `data-root` 迁到空间大的目录（如 `/workspace/.docker-data`），`daemon.json` 配 `"data-root": "<大数据盘目录>"` 后重启 dockerd；小盘/受限文件系统若 overlay2 异常可改 `"storage-driver": "vfs"`（慢但稳）。**沙箱休眠恢复后 dockerd 可能指回默认根**，把数据根挂回、重启容器即可，15 容器 Up、`docker-api-1` healthy 为就绪判据。
+2. **磁盘坑**：默认 Docker 盘常只有几 GB，装完镜像就满。先把 `data-root` 迁到空间大的目录（如 `/workspace/.docker-data`），`daemon.json` 配 `"data-root": "<大数据盘目录>"` 后重启 dockerd；小盘/受限文件系统若 overlay2 异常可改 `"storage-driver": "vfs"`（慢但稳）。**沙箱休眠恢复后 dockerd 可能指回默认根**——`community/tools/dify_bootstrap.py` 的 `recover_data_root()` 已自动处理：严格判「服务不可达＋目标根是装过的旧根＋当前指错根」后，精确停旧 dockerd（禁 `pkill -f` 防自杀）→ 确保 `daemon.json` 指向旧根 → 复用原参数重启 → 容器 `restart=always` 自动起，**秒级挂回、不重下镜像、不重建**；15 容器 Up、`docker-api-1` healthy 为就绪判据。也可单独 `python3 community/tools/dify_bootstrap.py --recover` 只做挂回。
 3. 前端登录管理员（自设邮箱/密码）：Dify 登录走 RSA 加密，直接 POST 明文密码会失败；用 Playwright 打开 `/signin` 填表点 Sign in 最省事，登录后从 cookie 取 `csrf_token`。
 
 ## 二、建知识库并导入脱敏坑库

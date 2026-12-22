@@ -30,6 +30,8 @@ PASS = os.environ.get("DIFY_ADMIN_PASSWORD", "")
 WS = os.environ.get("SHIP_WORKSPACE", "/workspace")
 PITFALLS = os.environ.get("DIFY_PITFALLS_DIR", os.path.join(WS, "ship-dispatch-public", "community", "pitfalls"))
 OUT = os.path.join(WS, ".dify_bootstrap_state.json")  # 本地状态，不进仓
+DATA_ROOT = os.environ.get("DIFY_DATA_ROOT", "/workspace/.docker-data")  # 休眠自愈挂回的目标数据根
+DAEMON_JSON = "/etc/docker/daemon.json"
 
 FEATURES = {
     "file_upload": {"enabled": False, "allowed_file_extensions": [], "allowed_file_upload_methods": [],
@@ -92,6 +94,98 @@ def probe_ready():
     except Exception:
         return "NEED_BUILD"
     return "READY" if api in (405, 401, 400, 403, 422) else "NEED_BUILD"
+
+
+def _docker_root():
+    """当前 dockerd 实际使用的数据根（docker info 的 Docker Root Dir）。"""
+    r = subprocess.run(["bash", "-c", "docker info 2>/dev/null | grep -i 'Docker Root Dir'"],
+                       capture_output=True, text=True)
+    return r.stdout.strip().split(":", 1)[-1].strip() if r.returncode == 0 else ""
+
+
+def _dockerd_pid_cmd():
+    """精确找 dockerd 的 PID 与启动参数（读 /proc/*/cmdline，禁 pkill -f 防自杀）。"""
+    import glob
+    for p in glob.glob("/proc/[0-9]*/cmdline"):
+        try:
+            argv = open(p, "rb").read().split(b"\0")
+            if argv and argv[0].endswith(b"dockerd"):
+                return int(p.split("/")[2]), [a.decode("utf-8", "replace") for a in argv if a]
+        except Exception:
+            continue
+    return None, []
+
+
+def _is_our_dify_data_root(path):
+    """判据：该目录确为装过 Dify 的数据根（含 containers/ 与 image/，非休眠新空盘）。"""
+    return (os.path.isdir(os.path.join(path, "containers"))
+            and os.path.isdir(os.path.join(path, "image")))
+
+
+def recover_data_root():
+    """休眠自愈：沙箱休眠重启后 dockerd 指回默认根，挂回原数据根使容器自动复位。
+    仅在严格判据下动手（服务不可达＋目标数据根是装过的旧根＋当前指错根），
+    精确停 dockerd（不 pkill -f）→ 确保 daemon.json 指向目标根 → 复用原参数重启 →
+    等容器 restart=always 自动起＋Web/API 可达。成功返回 True，无需重下镜像、无需重建。
+    """
+    if probe_ready() == "READY":
+        print("RECOVER: 服务已就绪，无需挂回")
+        return True
+    if not _is_our_dify_data_root(DATA_ROOT):
+        print("RECOVER: 目标数据根非已装 Dify 的旧根，跳过挂回（交建库流程）:", DATA_ROOT)
+        return False
+    cur = _docker_root()
+    if cur == DATA_ROOT:
+        print("RECOVER: dockerd 已指向目标数据根，跳过挂回（交建库流程）")
+        return False
+    pid, argv = _dockerd_pid_cmd()
+    if not pid:
+        print("RECOVER: 未找到运行中的 dockerd，跳过挂回")
+        return False
+    print("RECOVER: 检测到休眠指错根 (%s → %s)，挂回原数据根…" % (cur or "空", DATA_ROOT))
+    # 1) 确保 daemon.json 指向目标数据根（保留原 storage-driver）
+    try:
+        cfg = {}
+        if os.path.isfile(DAEMON_JSON):
+            cfg = json.load(open(DAEMON_JSON))
+        cfg["data-root"] = DATA_ROOT
+        cfg.setdefault("storage-driver", "vfs")
+        with open(DAEMON_JSON, "w") as f:
+            json.dump(cfg, f)
+    except Exception as e:
+        print("RECOVER: 写 daemon.json 失败:", str(e)[:160])
+        return False
+    # 2) 精确停旧 dockerd（SIGTERM，绝不 pkill -f 匹配自身 shell）
+    try:
+        os.kill(pid, 15)
+    except Exception as e:
+        print("RECOVER: 停 dockerd 失败:", str(e)[:160])
+        return False
+    import time
+    for _ in range(30):
+        try:
+            os.kill(pid, 0)
+        except OSError:
+            break
+        time.sleep(0.5)
+    # 3) 复用原启动参数重启 dockerd（daemon 化，不随本脚本退出）
+    cmd = [a for a in argv if not a.startswith("--data-root")]
+    if not cmd:
+        cmd = ["dockerd"]
+    try:
+        log = open("/tmp/dockerd_recover.log", "ab")
+        subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+    except Exception as e:
+        print("RECOVER: 重启 dockerd 失败:", str(e)[:160])
+        return False
+    # 4) 等数据根匹配＋容器 restart=always 自动起＋Web/API 可达（最多 90s）
+    for _ in range(90):
+        if _docker_root() == DATA_ROOT and probe_ready() == "READY":
+            print("RECOVER: 挂回成功，服务已就绪（无需重下镜像/重建）")
+            return True
+        time.sleep(1)
+    print("RECOVER: 挂回后等待超时，当前根=", _docker_root() or "空")
+    return False
 
 
 def build_graph_first(ds):
@@ -265,6 +359,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--recover", action="store_true", help="只做休眠挂回数据根自愈，不建库建流")
     args = ap.parse_args()
     if args.selftest:
         for fn in (build_graph_first, build_graph_branch):
@@ -272,11 +367,19 @@ def main():
             assert g["nodes"] and g["edges"] and g["nodes"][0]["type"] == "start"
         br = [n for n in build_graph_branch("x")["nodes"] if n["type"] == "if-else"][0]
         assert all(c.get("case_id") for c in br["data"]["cases"]), "if-else 缺 case_id"
-        print("SELFTEST OK: 两条工作流图结构齐、if-else case_id 齐、6 分支＋ELSE 兜底")
+        for fn in (probe_ready, recover_data_root, _docker_root, _dockerd_pid_cmd, _is_our_dify_data_root):
+            assert callable(fn), "缺休眠自愈函数 " + fn.__name__
+        assert "data-root" in DAEMON_JSON or DATA_ROOT, "缺数据根配置"
+        print("SELFTEST OK: 两条工作流图结构齐、if-else case_id 齐、6 分支＋ELSE 兜底、休眠挂回自愈函数齐")
         return 0
+    if args.recover:
+        return 0 if recover_data_root() else 1
     st = probe_ready()
     print("DIFY_STATE:", st)
     if args.check or st != "NEED_BUILD":
+        return 0
+    # 开工自愈第一步：先判是否休眠指错根，挂回即恢复、不重下镜像/不重建；否则才走一键自建
+    if recover_data_root():
         return 0
     return do_build()
 

@@ -90,7 +90,10 @@
 
 **落地机制（助手每次新会话开工自动执行，不等用户说）**：
 1. **开工自检**：`update.sh pull` 已挂 `dify_ready_gate.sh`，秒级幂等报三态——`READY`（服务＋API 可达）／`NEED_BUILD`（未就绪）／`NO_DOCKER`（环境无 docker）。
-2. **缺就自己建**：`NEED_BUILD` 且环境具备（有 docker、磁盘空间足够）→ 助手按 `community/自建Dify办单前核对工具.md` 与 `community/tools/dify_bootstrap.py` 一键建好（装 Dify→导公开仓脱敏坑库→建两条工作流→发布→生成 Key→实测 `succeeded`），**不问用户、不等话术**；已 `READY` 秒退、不重复建、不堆积。
+2. **缺就自己建／先挂回自愈**：`NEED_BUILD` 且环境具备（有 docker、磁盘空间足够）→ 助手按 `community/自建Dify办单前核对工具.md` 与 `community/tools/dify_bootstrap.py` 处理，**不问用户、不等话术**：
+   - **第一步·休眠挂回自愈**：沙箱休眠重启后 dockerd 常指回默认根 `/var/lib/docker`，而原数据根（如 `/workspace/.docker-data`）里 13 镜像＋15 容器配置完整、容器 `restart=always`；`recover_data_root()` 严格判服务不可达＋目标根是装过的旧根＋当前指错根，才精确停旧 dockerd（禁 `pkill -f` 防自杀）→ 确保 `daemon.json` 指向旧根 → 复用原参数重启 → 等容器自动起＋Web/API 可达，**秒级挂回、不重下镜像、不重建**。
+   - **第二步·真新沙箱才一键新建**：非休眠错指根（旧根不存在）→ 装 Dify→导公开仓脱敏坑库→建两条工作流→发布→生成 Key→实测 `succeeded`。
+   - 已 `READY` 秒退、不重复建、不堆积。
 3. **环境不具备优雅跳过**：`NO_DOCKER`／空间不足／网络受限 → 报知缺口并跳过，**不卡办单、不临场硬写、不白耗**。
 4. **报知**：开工回报带一句工具状态（已就绪／已自动建＋实测／环境不具备跳过）。
 5. **凭证边界**：管理员账号与 API Key **只报本船船长本人、绝不进仓/公开资料库**；不因此登录办单平台、不碰单据红线；沙箱自用、不对外发布、不接外部 LLM。
