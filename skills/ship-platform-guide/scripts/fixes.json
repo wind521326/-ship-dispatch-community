@@ -912,7 +912,7 @@
     {
       "id": "工具·Dify自检闸门挂进办单开工门preflight_gate.sh(GF-19，伙伴07:07办单仍不知Dify根因：一.68只挂update.sh pull、伙伴真实入口是开工门从不动update.sh＝无强制执行点)",
       "fix": "preflight_gate.sh第⑤步放行前必跑dify_ready_gate.sh报三态并落read:shared:dify_ready_gate留痕、不改RC；selftest加场景10守着；一.68与onboarding四·补口径改『update.sh pull与办单开工门preflight_gate.sh均已挂』；坑库GF-19登记",
-      "file": "skills/ship-platform-guide/scripts/preflight_gate.sh",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/preflight_gate.sh",
       "key": "dify_ready_gate"
     }
   ]
