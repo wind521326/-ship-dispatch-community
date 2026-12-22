@@ -2,8 +2,9 @@
 # Dify 办单前核对工具 · 开工就绪自检闸门（2026-12-23 用户选 A 定，硬规矩；整改锚点 DIFY_AUTOBUILD／DIFY_SLEEP_RECOVER 休眠挂回自愈）
 # 定位：幂等、秒级、零积分探测，只报状态不静默；不代替工具动作。
 # 用法：
-#   bash dify_ready_gate.sh           # 开工自检，输出 READY / NEED_BUILD / NO_DOCKER
-#   bash dify_ready_gate.sh --selftest # 自检判据结构
+#   bash dify_ready_gate.sh              # 开工自检，输出 READY / NEED_BUILD / NO_DOCKER
+#   bash dify_ready_gate.sh --autobuild  # 开工门第⑤步调用：NEED_BUILD 且环境具备时脚本直接自建，不等助手自觉
+#   bash dify_ready_gate.sh --selftest   # 自检判据结构
 # 伙伴助手开工读到 NEED_BUILD 且环境具备（有 docker + 空间）→ 按启动记忆硬规矩自动调
 # community/tools/dify_bootstrap.py：先自愈挂回休眠错指的数据根、否则一键自建，不问用户、不等话术；
 # 环境不具备则报知跳过、不卡办单。
@@ -38,17 +39,35 @@ dify_recover_hint() {
   return 0
 }
 
+# 脚本级自动建（A 根治，2026-12-23）：NEED_BUILD 且环境具备时直接调 dify_bootstrap.py，
+#   不依赖 LLM 助手转述或自觉；bootstrap 内部先 recover_data_root 挂回自愈、否则一键自建。
+#   只用公开仓脱敏工具，凭证不进仓；NO_DOCKER／无 bootstrap 则跳过不卡办单。
+dify_autobuild() {
+  local bs="${1:-}"
+  [ -n "$bs" ] && [ -f "$bs" ] || { echo "  [Dify自检] 未找到 dify_bootstrap.py，无法自建（报知跳过）"; return 1; }
+  command -v docker >/dev/null 2>&1 || { echo "  [Dify自检] 环境无 docker，跳过自建（不卡办单）"; return 1; }
+  echo "  [Dify自检] 未就绪且环境具备 → 脚本直接调 dify_bootstrap.py 自建/挂回自愈（不等助手自觉）"
+  python3 "$bs" 2>&1 | sed 's/^/  [Dify自建] /' | tail -20
+  return 0
+}
+
 if [ "${1:-}" = "--selftest" ]; then
   type dify_probe >/dev/null 2>&1 || { echo "SELFTEST FAIL: 缺 dify_probe"; exit 1; }
   type dify_recover_hint >/dev/null 2>&1 || { echo "SELFTEST FAIL: 缺 dify_recover_hint"; exit 1; }
+  type dify_autobuild >/dev/null 2>&1 || { echo "SELFTEST FAIL: 缺 dify_autobuild（A 根治脚本级自建）"; exit 1; }
   # 用不可达端口验证 NEED_BUILD 判据不被误报 READY
   out=$(DIFY_BASE="http://127.0.0.1:1" dify_probe 2>/dev/null)
   case "$out" in READY) echo "SELFTEST FAIL: 不可达端口误报 READY"; exit 1;; esac
-  echo "SELFTEST OK: dify_probe 判据齐（READY/NEED_BUILD/NO_DOCKER）＋休眠挂回提示，不可达不误报"
+  echo "SELFTEST OK: dify_probe 判据齐（READY/NEED_BUILD/NO_DOCKER）＋休眠挂回提示＋dify_autobuild 脚本级自建，不可达不误报"
   exit 0
 fi
 
 ST=$(dify_probe)
+# A 根治：--autobuild 模式下 NEED_BUILD 直接脚本级自建，建完复测三态
+if [ "${1:-}" = "--autobuild" ] && [ "$ST" = "NEED_BUILD" ]; then
+  dify_autobuild "${2:-}"
+  ST=$(dify_probe)
+fi
 case "$ST" in
   READY)      echo "  [Dify自检] 办单前核对工具：已就绪（服务＋API 可达）" ;;
   NO_DOCKER)  echo "  [Dify自检] 办单前核对工具：环境无 docker，跳过（不卡办单）" ;;

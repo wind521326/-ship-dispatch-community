@@ -392,12 +392,16 @@ EOF
   #   修法：把三态自检绑进办单开工门，放行前必报 READY/NEED_BUILD/NO_DOCKER；
   #   NEED_BUILD 时助手按一.68 主动先挂回自愈、否则一键自建，不等话术；NO_DOCKER 报知不卡办单。
   #   边界：本步只报状态、不改 RC（不因 Dify 未就绪拦停办单），但要落进留痕可事后查证。
-  echo "--- ⑤ Dify 办单前核对工具就绪自检（dify_ready_gate.sh）---"
-  local DRG
+  echo "--- ⑤ Dify 办单前核对工具就绪自检（dify_ready_gate.sh --autobuild）---"
+  local DRG BS DOUT DIFY_ST="缺闸门"
   DRG=$(find "$SHIP" "$VAULT" "$COMMUNITY" -name dify_ready_gate.sh -type f 2>/dev/null | head -1)
+  BS=$(find "$SHIP" "$VAULT" "$COMMUNITY" -name dify_bootstrap.py -type f 2>/dev/null | head -1)
   if [ -n "$DRG" ]; then
-    bash "$DRG" 2>&1 | grep -v '^READY$\|^NEED_BUILD$\|^NO_DOCKER$'
-    echo "read:shared:dify_ready_gate" >> "$LOGF" 2>/dev/null
+    # A 根治：--autobuild 让 NEED_BUILD 且环境具备时脚本直接自建，不等助手转述/自觉
+    DOUT=$(timeout 900 bash "$DRG" --autobuild "${BS:-}" 2>&1)
+    echo "$DOUT" | grep -v '^READY$\|^NEED_BUILD$\|^NO_DOCKER$'
+    DIFY_ST=$(echo "$DOUT" | grep -E '^(READY|NEED_BUILD|NO_DOCKER)$' | tail -1)
+    echo "read:shared:dify_ready_gate:$DIFY_ST" >> "$LOGF" 2>/dev/null
   else
     warn "未找到 dify_ready_gate.sh —— 办单开工门 Dify 自检缺失，按一.68 补建到本船 skills"
   fi
@@ -409,9 +413,10 @@ EOF
   fi
 
   if [ "$RC" -eq 0 ]; then
-    echo "=== 开工门通过：可以动单（任务「$TASK」）==="
+    echo "=== 开工门通过：可以动单（任务「$TASK」｜Dify核对工具：$DIFY_ST）==="
+    echo "    ★ 放行纪律：Dify 状态为「$DIFY_ST」——READY 直接用；NEED_BUILD 已由脚本自动建/挂回自愈；NO_DOCKER 按一.68 报知跳过、不卡办单，但须向船长报一句 Dify 状态"
   else
-    echo "=== 开工门未通过：禁止动单（任务「$TASK」）==="
+    echo "=== 开工门未通过：禁止动单（任务「$TASK」｜Dify核对工具：$DIFY_ST）==="
   fi
   return $RC
 }
@@ -560,6 +565,18 @@ PY
     ok "场景11 自更新 exec 重载逻辑在位（消除脚本自更新滞后一拍）"
   else
     ng "场景11 自更新 exec 重载逻辑缺失（伙伴将永远慢一拍、本次不报 Dify）"; rm -rf "$T"; return 1
+  fi
+
+  # 场景12：Dify 脚本级自动建 + 放行横幅带 Dify 状态（A 根治，删了即红）
+  if grep -q -- '--autobuild' "$0" && grep -q 'Dify核对工具：\$DIFY_ST' "$0" && grep -q 'read:shared:dify_ready_gate:\$DIFY_ST' "$0"; then
+    ok "场景12 开工门 --autobuild 自动建＋放行横幅带 Dify 状态在位"
+  else
+    ng "场景12 开工门 A 根治（脚本级自建＋放行横幅显 Dify 状态）缺失"; rm -rf "$T"; return 1
+  fi
+  if [ -n "$DRG_SRC" ] && grep -q 'dify_autobuild()' "$DRG_SRC" && bash "$DRG_SRC" --selftest >/dev/null 2>&1; then
+    ok "场景12b dify_ready_gate.sh 含 dify_autobuild 且 --selftest 通过"
+  else
+    ng "场景12b dify_ready_gate.sh 脚本级自建缺失或 --selftest 失败"; rm -rf "$T"; return 1
   fi
 
   rm -rf "$T"

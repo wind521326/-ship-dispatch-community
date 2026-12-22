@@ -920,6 +920,12 @@
       "fix": "do_preflight启动记HASH_BEFORE、第①步pull后比对HASH_AFTER，变化则PFG_REEXEC=1 exec bash重载新版从头跑(防二次exec死循环)，本次即执行第⑤步Dify自检；selftest加场景11守着；两仓同版；坑库GF-20登记",
       "file": "skills/ship-platform-guide/scripts/preflight_gate.sh",
       "key": "PFG_REEXEC=1 exec bash"
+    },
+    {
+      "id": "工具·Dify自检A根治：脚本级自动建＋放行横幅显Dify状态(GF-21，伙伴07:40办单截图仍『开工门绿灯』零Dify：第⑤步只打印一行[Dify自检]被助手压成绿灯过滤、一.68主动自建是行为要求无脚本强制点)",
+      "fix": "dify_ready_gate.sh新增--autobuild与dify_autobuild()：NEED_BUILD且有docker+bootstrap时脚本直接调dify_bootstrap.py自建/挂回自愈、建完复测三态；preflight_gate.sh第⑤步以--autobuild调用、三态落read:shared:dify_ready_gate:<ST>留痕、顶进放行横幅『开工门通过…｜Dify核对工具：<ST>』＋放行纪律一行；selftest加场景12/12b守着；一.68与onboarding四·补口径同步；坑库GF-21登记",
+      "file": "skills/ship-platform-guide/scripts/preflight_gate.sh",
+      "key": "Dify核对工具："
     }
   ]
 }

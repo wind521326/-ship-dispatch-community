@@ -89,7 +89,7 @@
 **用户拍板 A**：伙伴助手开工自检发现 Dify 自查工具未就绪，**自己主动建好，不等小白发话术**。小白全程不用发任何指令。
 
 **落地机制（助手每次新会话开工自动执行，不等用户说）**：
-1. **开工自检**：`update.sh pull` 与**办单开工门 `preflight_gate.sh`** 均已挂 `dify_ready_gate.sh`，秒级幂等报三态——`READY`（服务＋API 可达）／`NEED_BUILD`（未就绪）／`NO_DOCKER`（环境无 docker）。
+1. **开工自检**：`update.sh pull` 与**办单开工门 `preflight_gate.sh`** 均已挂 `dify_ready_gate.sh --autobuild`，秒级幂等报三态——`READY`（服务＋API 可达）／`NEED_BUILD`（未就绪）／`NO_DOCKER`（环境无 docker）。**A 根治（GF-21，脚本级强制）**：办单开工门第⑤步以 `--autobuild` 调用，`NEED_BUILD` 且环境具备时**脚本直接调 `dify_bootstrap.py`** 自建/挂回自愈、不依赖助手转述或自觉；Dify 状态顶进放行横幅「开工门通过…｜Dify核对工具：<三态>」，助手概括「开工门绿灯」时绕不过 Dify。
 2. **缺就自己建／先挂回自愈**：`NEED_BUILD` 且环境具备（有 docker、磁盘空间足够）→ 助手按 `community/自建Dify办单前核对工具.md` 与 `community/tools/dify_bootstrap.py` 处理，**不问用户、不等话术**：
    - **第一步·休眠挂回自愈**：沙箱休眠重启后 dockerd 常指回默认根 `/var/lib/docker`，而原数据根（如 `/workspace/.docker-data`）里 13 镜像＋15 容器配置完整、容器 `restart=always`；`recover_data_root()` 严格判服务不可达＋目标根是装过的旧根＋当前指错根，才精确停旧 dockerd（禁 `pkill -f` 防自杀）→ 确保 `daemon.json` 指向旧根 → 复用原参数重启 → 等容器自动起＋Web/API 可达，**秒级挂回、不重下镜像、不重建**。
    - **第二步·真新沙箱才一键新建**：非休眠错指根（旧根不存在）→ 装 Dify→导公开仓脱敏坑库→建两条工作流→发布→生成 Key→实测 `succeeded`。
