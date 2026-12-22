@@ -777,9 +777,45 @@
     },
     {
       "id": "token台账堆积+版本痕迹仍被跟踪+跨平台目录命名近似+README目录段过时+根软链未注明",
-      "fix": "用户按豆包对私有仓8条建议拍板『P1-1每账号保留最新一条无疑问，其他按助手判断』。落地P1/P2共5项：①P1-1 token台账按总纲第204行重写为每账号仅留最新一条、清全部历史会话与失效旧值、顶部注明仅留最新、保留最近一轮登录次数取证(不含token值)；②P1-2 三版本痕迹文件git rm --cached移出跟踪本地保留；③P1-3 assets/crossplat→install-pack、assets/crossplatform→platform-migration，同步生成器常量与校验串、两目录README互指路；④P2-4/5 README目录结构重画为船名子目录＋docs归档＋assets三分层、注明根层全软链真身看船名子目录、过期交接状态改为指路活台账。P2-6按正确对象复核双写三份逐字一致未脱节故不改；P3-7/8暂缓。发布14过0败、联动26过0败。",
+      "fix": "用户按豆包对私有仓8条建议拍板『P1-1每账号保留最新一条有疑问吗？其他按你判断来』。落地P1/P2共5项：①P1-1 platform-tokens.md按总纲第204行重写为每账号仅留最新一条({{船长}}bfd729cf/{{大副}}09ad3b78/{{轮机长}}3820cdb6)，136行压16行、清全部历史会话与失效旧值及一处明文密码，顶部注明仅留最新、保留最近一轮登录次数取证(不含token值、符合第47行)；②P1-2 .asset_version/.share_pkg_version/.last_library_upload三文件git rm --cached移出跟踪、本地保留；③P1-3 assets/crossplat→install-pack、assets/crossplatform→platform-migration，同步gen_desens.py/gen_crossplatform.py/publish_assets.sh/sync_rules.sh常量与校验串、两目录README互指路；④P2-4/5 README第四节目录结构重画为{{船名}}/＋docs/复盘/＋docs/archive/＋assets三分层、注明根层全软链真身看{{船名}}/、第六节过期211交接状态改为指路活台账。P2-6经按正确对象(私有references/community↔公开skills/ship-platform-guide/references/community)复核三份md5全同、脱敏后逐字一致、双写未脱节(上轮错拿公开community/正本比才误判)故不改；P3-7/8暂缓。发布14过0败、联动26过0败。",
       "file": "{{船名}}/skills/ship-platform-guide/references/platform-tokens.md",
       "key": "每账号仅留最新一条"
+    },
+    {
+      "id": "豆包工作台核查P0-1·闸门脚本路径硬编码换目录假红灯",
+      "fix": "新建 lib_path.sh 统一路径解析库(显式参数→环境变量SHIP_RULES_ROOT→脚本相对路径上溯→多候选探测按remote优先)，selftest四场景(非标准带空格路径)全绿；collab_check/ledger_guard/handoff_check/rule_guard/auto_push/publish_assets/sync_rules/prework_gate/prepare_public_repo 全部改调 resolve_pkg_root，不再写死船名绝对路径(仅留注释与兜底)。挂进 sync_rules.sh E段自检。换沙箱非标准克隆路径不假红灯。",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/lib_path.sh",
+      "key": "resolve_pkg_root"
+    },
+    {
+      "id": "豆包P0-2·台账留痕过重(508K/单条上千字)",
+      "fix": "增量瘦身、不毁历史取证链：daily-time-ledger.md 顶部加结构化字段规范(新记录6字段+一句话结论、长文移docs/复盘/)；ledger_guard.sh 增字段齐全校验(每条>=6列、前5列非空，不约束正文长度、不追溯历史)。历史359行原样保留(超时闸门overtime_guard与20处引用依赖)，不拆文件不制造返工。",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/ledger_guard.sh",
+      "key": "字段齐全（每条记录 >=6 列、前5列非空，不约束正文长度）"
+    },
+    {
+      "id": "豆包P1·开工门读坑闭环回访+超时前置预警",
+      "fix": "新建 pitfall_visit_gate.py report [天数]：读 preflight-logs/*.actions 出每单读了哪几篇坑+篇内条数，周统计零命中坑篇供复核(是否过时/映射关键词失效)，selftest两场景全绿；time_budget_guard.py check 增80%红线前置预警线(达80%即提示立即收尾勿返工、返工坑当轮入库)。两者挂进sync_rules.sh E段自检。",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/pitfall_visit_gate.py",
+      "key": "开工门读坑回访闸门"
+    },
+    {
+      "id": "豆包P0-3·双写对齐(私有community与公开community版本漂移)",
+      "fix": "实测方向并非豆包所说单向『私有落后公开』而是两边各有新内容：README私有多二之二/二之三/二之四/三/四5节、公开多思想高度段及坑库制度17条，onboarding公开多一之二/四/五3节。按取并集(禁单向覆盖)：合成并集版写回两仓，三份community文件md5全同、实名0命中。新建dual_write_parity.py闸门(探测两仓、逐文件md5校验、漂移即红、selftest正反例全绿)挂进sync_rules.sh E段。",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/dual_write_parity.py",
+      "key": "双写一致性闸门"
+    },
+    {
+      "id": "豆包P1·闸门按措辞grep改写即误报",
+      "fix": "给总纲5处关键条款加稳定锚点〔锚点:RG-19LIST/PART-ASC/OVERTIME-LEDGER/DUAL-EDIT/NO-FORCE〕，rule_guard.sh 5处判定改锚点优先、保留原措辞兜底兼容旧仓；实测措辞改写而锚点在时闸门仍绿、不再误报。",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/rule_guard.sh",
+      "key": "〔锚点:RG-OVERTIME-LEDGER〕"
+    },
+    {
+      "id": "规则变更·航次会议发起填报记录人统一改大副{{大副}}",
+      "fix": "2026-12-22用户定：航次会议由大副{{大副}}账号发起、填报、记录人=大副{{大副}}，其他保持不变(主持人{{船长}}/7人签到/提交至{{船长}}/发起非红线/最后确认红线不变)。改总纲角色+红线表+发起类+新增「航次会议账号分工变更」条、会议技能description/第一节登录/第二节记录人/第四节流程/HY-05注记、坑库HY-05双仓同步；联动29过0败、坑库镜像一致。",
+      "file": "{{船名}}/00-规则总纲.md",
+      "key": "航次会议账号分工变更"
     }
   ]
 }
