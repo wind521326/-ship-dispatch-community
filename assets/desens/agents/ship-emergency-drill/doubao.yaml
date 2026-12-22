@@ -1,0 +1,7 @@
+interface:
+  display_name: "应急演习记录"
+  short_description: "{{船名}} 应急训练与演习记录"
+  default_prompt: "使用 $ship-emergency-drill 帮我完成……"
+
+policy:
+  allow_implicit_invocation: true

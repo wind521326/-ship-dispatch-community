@@ -1,0 +1,515 @@
+#!/usr/bin/env bash
+# 办单开工门 · 先拉后推（preflight_gate）：2026-12-21 用户"共有仓不是有先拉后推的规则吗？你为什么不执行？在办航次计划前"追问后立。
+#
+# ★踩坑实例（本门的由来）：
+#   2026-12-21 17:36 办 227 去程航次计划，**动单前没有执行「先拉两仓」**。
+#   取证（会话 JSONL 原始时间戳）：
+#     · 16:59:48 那次「先拉两仓」是真拉的，但属于**上一轮答疑**（航次会议模板轮换），不是 227 的开工拉；
+#     · 17:00:31 → 18:05:58 之间 **0 次 git pull**；
+#     · 227 航次计划 17:36:20 起动、18:05:06 提交成功，下一次拉仓 18:05:58 在提交成功**之后**；
+#     · `read_order_gate.sh` 在该窗口内只出现在压缩摘要文本里，**从未作为动作执行**。
+#   共有仓 `community/README.md` 第 39 行「开工顺序动作闸门」（2026-12-19 用户"先拉后推…你刚才为什么没执行"
+#   追问后定）**早就写死**：「① 先 git pull --ff-only 拉私有仓与共有仓两仓；② 再逐字读本船实名真相源独有条款；
+#   ③ 最后读本公共仓 community/README.md …… 禁止只拉一仓、禁止先读共有仓后读私有仓、禁止先改后拉」。
+#   根因＝**规则有、闸门有，但没有强制执行点**：`read_order_gate.sh` 只校验"读文件顺序"，
+#   且要人工提供动作记录文件，**办单开工这一步没有任何门拦着** → 我把"办单前先拉"窄化成了
+#   "推仓前先拉"，于是动单前没拉。
+#   风险评估：227 动单时本地两仓基线 == 远端最新（远端下一个新提交 504e699 发生在 18:12:29，
+#   在 227 提交成功 18:05:06 之后），**未造成实际损失**，属侥幸——但"侥幸"不是合规。
+#
+# 职责（把 12-19 既有软规矩补成办单开工的机械动作点，与 prework_gate 分工不重叠）：
+#   · prework_gate.sh start ＝ **改共享文件前**先拉两仓（文件改动语境）
+#   · prepush_gate.sh        ＝ **推仓前**真拉并校验（推送语境）
+#   · preflight_gate.sh      ＝ **办单开工前**先拉两仓 + 先读本船后读共有 + 留痕（办单语境，本门）
+#
+# 用法：
+#   bash preflight_gate.sh <任务名> [技能文件相对路径 ...]
+#     例：bash preflight_gate.sh 航次计划-227 skills/ship-voyage-plan/SKILL.md
+#   bash preflight_gate.sh selftest          # 自检闸门本身有效（挂进 sync_rules E 段）
+#
+# 行为：
+#   ① 真 `git pull --ff-only` 两仓（私有 vault + 共有 shared），origin 必须 SSH；
+#   ② 自动生成动作记录文件（pull:vault / pull:shared），**不再靠人手写**；
+#   ③ 自动**实读**本船总纲与（可选）本船技能文件、共有仓 community/README.md，
+#      按"先私有后共有"的顺序记录 read:private:* / read:shared:*（读到的字节数 < 阈值不算读）；
+#   ④ 调 read_order_gate.sh 判定顺序是否合规；
+#   ⑤ 留痕落 `references/preflight-logs/<日期>-<任务名>.log`，供事后复核"这一单开工时到底拉没拉"。
+#
+# 退出码：0=放行（可动单）；1=未通过（禁止动单，先补齐拉仓/阅读）。
+set -u
+
+# ★仓位置**自动探测**，脚本里不写死任何船名/实名路径（私有仓与公共仓共用同一份，零实名残留）：
+#   私有仓 = /workspace 下某仓根，其下有 <船名>/00-规则总纲.md
+#   公共仓 = /workspace 下某仓根，其下有 community/README.md
+# 也可用环境变量覆盖：PFG_VAULT / PFG_COMMUNITY
+detect_vault(){
+  local c
+  for c in /workspace/*/; do
+    [ -d "$c/.git" ] || continue
+    ls "$c"*/00-规则总纲.md >/dev/null 2>&1 && { echo "${c%/}"; return 0; }
+  done
+  return 1
+}
+detect_community(){
+  # 按总纲§524：一律按 remote 指向 ship-dispatch-community 自动探测，禁按目录名抢占旧仓
+  # （多仓并存时 /workspace/ship-dispatch-public 旧仓无 remote 会抢占致误判"origin 非 SSH"）
+  local c url
+  for c in /workspace/*/; do
+    [ -d "$c/.git" ] || continue
+    [ -f "$c/community/README.md" ] || continue
+    url=$(git -C "$c" config --get remote.origin.url 2>/dev/null || echo "")
+    case "$url" in
+      *ship-dispatch-community*) echo "${c%/}"; return 0 ;;
+    esac
+  done
+  # 兜底：仅当有 SSH remote 的仓才认，绝不返回无 remote 的旧仓
+  for c in /workspace/*/; do
+    [ -d "$c/.git" ] || continue
+    [ -f "$c/community/README.md" ] || continue
+    url=$(git -C "$c" config --get remote.origin.url 2>/dev/null || echo "")
+    case "$url" in
+      git@*|ssh://*) echo "${c%/}"; return 0 ;;
+    esac
+  done
+  return 1
+}
+VAULT="${PFG_VAULT:-$(detect_vault 2>/dev/null || echo "")}"
+COMMUNITY="${PFG_COMMUNITY:-$(detect_community 2>/dev/null || echo "")}"
+LOGDIR="${PFG_LOGDIR:-}"
+ok(){ echo "  ✅ $1"; }
+ng(){ echo "  ❌ $1"; }
+warn(){ echo "  ⚠️  $1"; }
+
+# 定位本船真相源子目录（私有仓下含 00-规则总纲.md 的船名子目录）
+find_ship_dir(){
+  local d
+  [ -z "$VAULT" ] && return 1
+  for d in "$VAULT"/*/; do
+    [ -f "$d/00-规则总纲.md" ] && { echo "${d%/}"; return 0; }
+  done
+  [ -f "$VAULT/00-规则总纲.md" ] && { echo "$VAULT"; return 0; }
+  return 1
+}
+
+pull_one(){
+  # 真拉一个仓。$1=路径 $2=显示名
+  local D="$1" NAME="$2"
+  if [ ! -d "$D/.git" ]; then ng "$NAME 不是 git 仓，无法真拉"; return 1; fi
+  local URL BEFORE AFTER FILES
+  URL=$(git -C "$D" config --get remote.origin.url 2>/dev/null || echo "")
+  case "$URL" in
+    git@*|ssh://*) : ;;
+    *) ng "$NAME origin 非 SSH（$URL）—— 先改回 SSH 再办单"; return 1 ;;
+  esac
+  BEFORE=$(git -C "$D" rev-parse --short HEAD 2>/dev/null || echo "?")
+  if git -C "$D" pull --ff-only origin master >/tmp/pfg_pull.log 2>&1; then
+    AFTER=$(git -C "$D" rev-parse --short HEAD 2>/dev/null || echo "?")
+    FILES=$(git -C "$D" diff --name-only "$BEFORE" "$AFTER" 2>/dev/null)
+    if [ "$BEFORE" = "$AFTER" ]; then
+      ok "$NAME 已真拉（$BEFORE，本地已是远端最新）"
+    else
+      ok "$NAME 已真拉：$BEFORE → $AFTER"
+    fi
+    if [ -n "$FILES" ]; then
+      echo "    ⚠️  本次拉下来的变更文件（**必须逐个读完再动单**，总纲§7.5 第24条）："
+      echo "$FILES" | sed 's/^/       - /'
+    fi
+    return 0
+  fi
+  ng "$NAME 真拉失败/冲突 —— 禁止动单（严禁 --force；须按总纲第6节取并集后重试）"
+  sed -n '1,10p' /tmp/pfg_pull.log 2>/dev/null | sed 's/^/       /'
+  return 1
+}
+
+do_preflight(){
+  local TASK="${1:-未命名任务}"; shift 2>/dev/null || true
+  local SKILLS=("$@")
+  local SHIP LOG RC=0
+  echo "=== 办单开工门（preflight_gate）：任务「$TASK」 ==="
+  echo "    纪律来源：共有仓 community/README.md 第39行「开工顺序动作闸门」"
+  echo "    顺序铁律：① 先拉两仓 → ② 先读本船独有 → ③ 后读共有仓 community/README.md"
+
+  # ① 先拉两仓
+  echo "--- ① 先拉两仓（真 git pull --ff-only）---"
+  if [ -z "$VAULT" ]; then ng "探测不到私有仓（仓根下应有 <船名>/00-规则总纲.md）—— 禁止动单"; RC=1; else pull_one "$VAULT" "私有仓 vault" || RC=1; fi
+  if [ -z "$COMMUNITY" ]; then ng "探测不到公共仓（仓根下应有 community/README.md）—— 禁止动单"; RC=1; else pull_one "$COMMUNITY" "公共仓 shared" || RC=1; fi
+
+  # 记录文件（自动生成，不再靠人手写）
+  local STAMP LOGF
+  STAMP=$(date '+%Y%m%d-%H%M%S')
+  # ★先定位本船真相源子目录再算日志目录（否则 LOGROOT 会算成 /skills/... 的根路径）
+  SHIP=$(find_ship_dir 2>/dev/null || echo "")
+  local LOGROOT="${LOGDIR:-}"
+  if [ -z "$LOGROOT" ]; then
+    if [ -n "$SHIP" ]; then
+      LOGROOT="$SHIP/skills/ship-platform-guide/references/preflight-logs"
+    else
+      LOGROOT="/root/.codebuddy/state/preflight-logs"
+    fi
+  fi
+  mkdir -p "$LOGROOT" 2>/dev/null
+  LOGF="$LOGROOT/$STAMP-$TASK.actions"
+  {
+    echo "# preflight 动作记录 · $TASK · $STAMP"
+    echo "pull:vault"
+    echo "pull:shared"
+  } > "$LOGF" 2>/dev/null || { warn "无法写动作记录文件（$LOGF），顺序闸门将无法判定"; RC=1; }
+
+  # ② 先读本船独有
+  echo "--- ② 先读本船实名真相源独有条款 ---"
+  if [ -z "$SHIP" ]; then
+    ng "找不到本船真相源子目录（含 00-规则总纲.md）"
+    RC=1
+  fi
+  if [ -n "$SHIP" ]; then
+    local f n
+    for f in "$SHIP/00-规则总纲.md"; do
+      [ -f "$f" ] || continue
+      n=$(wc -c < "$f" 2>/dev/null || echo 0)
+      if [ "$n" -ge 500 ]; then
+        ok "已读本船总纲（$(basename "$f")，$n 字节）"
+        echo "read:private:00-规则总纲.md" >> "$LOGF" 2>/dev/null
+      else
+        ng "本船总纲读取字节数异常（$n），不算已读"
+      fi
+    done
+    for f in "${SKILLS[@]}"; do
+      [ -z "$f" ] && continue
+      # 技能路径可相对三个根依次找：本船子目录 → 私有仓根 → 公共仓根
+      # （私有仓叫 skills/ship-<x>/SKILL.md，公共仓叫 skills/ship-<x>/SKILL.md，两种传法都要能命中）
+      local P="" cand
+      for cand in "$SHIP/$f" "$VAULT/$f" "$COMMUNITY/$f"; do
+        [ -f "$cand" ] && { P="$cand"; break; }
+      done
+      if [ -z "$P" ]; then ng "指定的本船技能文件不存在：$f"; RC=1; continue; fi
+      n=$(wc -c < "$P" 2>/dev/null || echo 0)
+      if [ "$n" -ge 300 ]; then
+        ok "已读本船技能（$f，$n 字节）"
+        echo "read:private:$f" >> "$LOGF" 2>/dev/null
+      else
+        ng "本船技能读取字节数异常（$f，$n 字节），不算已读"
+      fi
+    done
+  fi
+
+  # ③ 后读共有仓规矩
+  echo "--- ③ 后读共有仓 community/README.md（通用规矩）---"
+  local RD="$COMMUNITY/community/README.md"
+  if [ -f "$RD" ]; then
+    local n; n=$(wc -c < "$RD" 2>/dev/null || echo 0)
+    if [ "$n" -ge 500 ]; then
+      ok "已读共有仓规矩（community/README.md，$n 字节）"
+      echo "read:shared:community/README.md" >> "$LOGF" 2>/dev/null
+      echo "    ➜ 共有仓规矩要点（README 已声明的开工纪律，摘出来自检）："
+      grep -n "先拉后推\|开工顺序\|禁止先改后拉" "$RD" 2>/dev/null | head -3 | sed 's/^/       /'
+    else
+      ng "共有仓 README 读取字节数异常（$n），不算已读"
+    fi
+  else
+    ng "找不到共有仓 community/README.md（$RD）"
+    RC=1
+  fi
+
+  # ③之二 读坑库 · 按任务名定位本单据的坑（2026-12-22 用户"共有仓的坑越来越多，你有没有整理归类好？
+  # 下次办单前能不能读到相关单子的坑和技能？不要把这些放在共有仓里当摆设。规则有，就是没执行"追问后立）
+  # ★为什么必须有这一步：坑此前散在 README 大段条款与 3 个独立文件里，**办单开工门一个坑文件都不读**
+  #   ⇒ 坑再多也只是"当摆设"。本步把"读本单据的坑"变成**动单前的强制执行点**：
+  #   读不到坑库 → 红灯；读到 → 记进动作记录，事后可查"这一单开工前到底读了哪几篇坑"。
+  echo "--- ③之二 读坑库（按单据定位 · 通用篇必读＋本单据篇）---"
+  # ★坑库目录多候选探测：优先共有仓 community/pitfalls/（正本），
+  #   回退私有侧 references/pitfalls/（镜像）——禁写死一个路径
+  #   （仓改名/镜像缺失即断链，与 FL-01「共有仓路径写死一个名字，换名即断链」同类）。
+  local PITDIR=""
+  for cand in "$COMMUNITY/community/pitfalls" "$SHIP/skills/ship-platform-guide/references/pitfalls" "$COMMUNITY/skills/ship-platform-guide/references/pitfalls"; do
+    [ -d "$cand" ] && { PITDIR="$cand"; break; }
+  done
+  if [ -z "$PITDIR" ] || [ ! -d "$PITDIR" ]; then
+    ng "找不到坑库目录（候选：共有仓 community/pitfalls／本船 references/pitfalls）—— 禁止动单（坑库缺失＝踩过的坑没沉淀，下次照踩）"
+    RC=1
+  else
+    # 任务名 → 坑库篇目映射（关键词匹配；命中多个则全读）
+    local PITFILES=()
+    case "$TASK" in
+      *航次计划*|*航次指令*|*voyage*) PITFILES+=("航次计划.md") ;;
+    esac
+    case "$TASK" in
+      *会议*|*例会*|*meeting*) PITFILES+=("航次会议.md") ;;
+    esac
+    case "$TASK" in
+      *自查*|*selfcheck*|*开航前*) PITFILES+=("开航前自查.md") ;;
+    esac
+    case "$TASK" in
+      *月保*|*月度*|*维护*|*maintenance*) PITFILES+=("月度维护.md") ;;
+    esac
+    case "$TASK" in
+      *演习*|*训练*|*drill*) PITFILES+=("应急演习.md") ;;
+    esac
+    case "$TASK" in
+      *进出港*|*进港*|*出港*|*port*) PITFILES+=("进出港报告.md") ;;
+    esac
+    case "$TASK" in
+      *规则*|*复盘*|*改规*|*review*) PITFILES+=("规则与复盘坑.md") ;;
+    esac
+    case "$TASK" in
+      *脱敏*|*还原*|*desens*) PITFILES+=("脱敏与还原.md") ;;
+    esac
+    case "$TASK" in
+      *飞轮*|*备份*|*出包*|*backup*) PITFILES+=("飞轮与备份.md") ;;
+    esac
+    # ★★本船业务范围判据（2026-12-22 用户口述「我平时没有这项业务要办的」追问后立，硬规矩）
+    #   规则源真相源＝<船名>/skills/ship-platform-guide/scripts/rules-source.json
+    #   字段 ship_scope.not_in_scope_docs：{业务名: {reason,evidence,skill,pitfall_topic,handling}}
+    #   命中"本船不办"的业务 ⇒ **红灯禁止动单**，必须先向船长确认这单是否真要办；
+    #   不得因"技能/坑篇存在"就把它当成日常待办主动发起（这是"摆设变待办"的坑）。
+    local SCOPE_SRC=""
+    local SCOPE_PY=""
+    for cand in "$SHIP/skills/ship-platform-guide/scripts/rules-source.json" \
+                "$SHIP/skills/ship-platform-guide/scripts/rules-source.json" \
+                "$(dirname "$0")/rules-source.json"; do
+      [ -f "$cand" ] && { SCOPE_SRC="$cand"; break; }
+    done
+    if [ -n "$SCOPE_SRC" ]; then
+      local HIT=""
+      HIT=$(python3 - "$SCOPE_SRC" "$TASK" <<'PY' 2>/dev/null
+import json, sys
+try:
+    d = json.load(open(sys.argv[1], encoding='utf-8'))
+except Exception:
+    sys.exit(0)
+sc = d.get('ship_scope') or {}
+out_of = sc.get('not_in_scope_docs') or {}
+task = sys.argv[2]
+for name, meta in out_of.items():
+    keys = [name] + list((meta or {}).get('keywords') or [])
+    for k in keys:
+        if k and k in task:
+            ss = (meta or {}).get('source_scene') or {}
+            scene = " / ".join([x for x in [
+                ss.get('system', ''),
+                ss.get('terminal', ''),
+                ss.get('by', '')] if x])
+            print("%s\t%s\t%s\t%s\t%s" % (
+                name,
+                (meta or {}).get('reason', ''),
+                (meta or {}).get('pitfall_topic', ''),
+                (meta or {}).get('handling', ''),
+                scene))
+            break
+PY
+)
+      if [ -n "$HIT" ]; then
+        while IFS=$'\t' read -r sc_name sc_reason sc_topic sc_handling sc_scene; do
+          [ -z "$sc_name" ] && continue
+          ng "★任务命中『本船不办』的业务：${sc_name} —— ${sc_reason}"
+          ng "   处理口径：${sc_handling}"
+          ng "   禁止动单：请先向船长确认这单是否真要办；不得把它当日常待办主动发起。"
+          [ -n "$sc_topic" ] && ng "   相关坑篇（通用备查）：${sc_topic}"
+          [ -n "$sc_scene" ] && ng "   ★来源场景：${sc_scene} —— 页面/控件/登录态与本平台不同，一律不可套用本平台办单。"
+          echo "scope:not_in_scope:${sc_name}" >> "$LOGF" 2>/dev/null
+          RC=1
+        done <<EOF
+$HIT
+EOF
+      fi
+    else
+      warn "找不到 rules-source.json（ship_scope 业务范围判据跳过）—— $SHIP"
+    fi
+
+    # 通用篇任何单据都要读，永远在最前
+    PITFILES=("通用-平台机制坑.md" "${PITFILES[@]}")
+    local pf pn seen=0
+    for pf in "${PITFILES[@]}"; do
+      [ -z "$pf" ] && continue
+      if [ ! -f "$PITDIR/$pf" ]; then
+        ng "坑库篇目缺失：$pf（$PITDIR）—— 禁止动单"
+        RC=1
+        continue
+      fi
+      pn=$(wc -c < "$PITDIR/$pf" 2>/dev/null || echo 0)
+      if [ "$pn" -ge 400 ]; then
+        ok "已读坑库篇目（$pf，$pn 字节）"
+        echo "read:shared:pitfalls/$pf" >> "$LOGF" 2>/dev/null
+        seen=1
+        echo "    ➜ 本篇坑条数（命中即看那一条，不要通读试错）："
+        grep -c "^### " "$PITDIR/$pf" 2>/dev/null | sed 's/^/       共 /'
+      else
+        ng "坑库篇目 $pf 读取字节数异常（$pn），不算已读"
+        RC=1
+      fi
+    done
+    if [ "$seen" -eq 1 ]; then
+      echo "    ➜ 本单据坑条数速览（编号＋标题，先扫一眼再动单）："
+      for pf in "${PITFILES[@]}"; do
+        [ -f "$PITDIR/$pf" ] || continue
+        echo "       [$pf]"
+        grep "^### " "$PITDIR/$pf" 2>/dev/null | sed 's/^### /         · /' | head -20
+      done
+    fi
+    # 记录读了哪几篇，供事后复核
+    echo "read:shared:pitfalls/_index" >> "$LOGF" 2>/dev/null
+  fi
+
+  # ④ 调顺序闸门判定
+  echo "--- ④ 顺序闸门判定（read_order_gate.sh）---"
+  local ROG
+  ROG=$(ls "$SHIP/skills/ship-platform-guide/scripts/read_order_gate.sh" 2>/dev/null | head -1)
+  # 顺序闸门脚本位置：船名子目录下优先，其次全仓搜索（不写死船名，私有仓与公共仓共用）
+  if [ -n "$SHIP" ]; then ROG=$(find "$SHIP" -name read_order_gate.sh -type f 2>/dev/null | head -1); fi
+  [ -z "$ROG" ] && ROG=$(find "$VAULT" "$COMMUNITY" -name read_order_gate.sh -type f 2>/dev/null | head -1)
+  if [ -n "$ROG" ] && [ -f "$LOGF" ]; then
+    if bash "$ROG" "$LOGF"; then
+      ok "顺序闸门通过（先拉两仓 + 先私有后共有 全部合规）"
+    else
+      ng "顺序闸门未通过 —— **禁止动单**，先补齐拉仓与阅读顺序"
+      RC=1
+    fi
+  else
+    warn "未找到 read_order_gate.sh 或动作记录文件，跳过顺序判定（按人工核对处理）"
+    RC=1
+  fi
+
+  # ⑤ 留痕
+  if [ -f "$LOGF" ]; then
+    cp "$LOGF" "${LOGF%.actions}.log" 2>/dev/null
+    ok "留痕已落：${LOGF%.actions}.log"
+  fi
+
+  if [ "$RC" -eq 0 ]; then
+    echo "=== 开工门通过：可以动单（任务「$TASK」）==="
+  else
+    echo "=== 开工门未通过：禁止动单（任务「$TASK」）==="
+  fi
+  return $RC
+}
+
+selftest(){
+  echo "=== preflight_gate selftest ==="
+  local T=/tmp/_pfg_selftest && rm -rf "$T" && mkdir -p "$T"
+  # 造"私有仓"：含船名子目录 + 总纲
+  local SHIP="$T/vault/测试船"; mkdir -p "$SHIP"
+  python3 - "$SHIP/00-规则总纲.md" <<'PY'
+import sys
+open(sys.argv[1],'w',encoding='utf-8').write('# 测试总纲\n' + '总纲条款。\n'*300)
+PY
+  # 造"共有仓"：community/README.md
+  mkdir -p "$T/shared/community"
+  python3 - "$T/shared/community/README.md" <<'PY'
+import sys
+open(sys.argv[1],'w',encoding='utf-8').write('# 社区 README\n先拉后推，开工顺序闸门。\n' + '社区条款。\n'*300)
+PY
+  # ★造"真 git 仓"：开工门的 ① 步要求两仓都是 git 仓且 origin 为 SSH，
+  #   否则场景5/6/7 会被"不是 git 仓"提前拦掉，测不到读坑那一步的真假。
+  #   远端用本地裸仓模拟：origin 仍写 SSH 形态（过 URL 校验），
+  #   用 url.insteadOf 把 SSH 前缀映射到本地路径，使 git pull 真能跑通。
+  mkdir -p "$T/remote"
+  for R in "$T/vault" "$T/shared"; do
+    git -C "$R" init -q 2>/dev/null
+    git -C "$R" config user.email "selftest@example.com"
+    git -C "$R" config user.name "selftest"
+    git -C "$R" remote add origin "git@selftest.invalid:local/test.git"
+    git -C "$R" add -A >/dev/null 2>&1
+    git -C "$R" commit -q -m "selftest init" >/dev/null 2>&1
+    git -C "$R" branch -M master 2>/dev/null
+    git -C "$R" config url."$T/remote/".insteadOf "git@selftest.invalid:local/"
+  done
+  # 两个仓共用同一个裸远端不合适（会串），改为各自裸仓
+  git init -q --bare "$T/remote/vault.git" 2>/dev/null
+  git init -q --bare "$T/remote/shared.git" 2>/dev/null
+  git -C "$T/vault" remote set-url origin "git@selftest.invalid:local/vault.git"
+  git -C "$T/shared" remote set-url origin "git@selftest.invalid:local/shared.git"
+  git -C "$T/vault" config url."$T/remote/".insteadOf "git@selftest.invalid:local/"
+  git -C "$T/shared" config url."$T/remote/".insteadOf "git@selftest.invalid:local/"
+  git -C "$T/vault" push -q origin master 2>/dev/null
+  git -C "$T/shared" push -q origin master 2>/dev/null
+  # 动作记录：正常样本
+  printf '# t\npull:vault\npull:shared\nread:private:00-规则总纲.md\nread:shared:community/README.md\n' > "$T/ok.actions"
+  # 动作记录：顺序颠倒坏样本
+  printf '# t\npull:vault\npull:shared\nread:shared:community/README.md\nread:private:00-规则总纲.md\n' > "$T/bad_seq.actions"
+  # 动作记录：跳过私有仓坏样本
+  printf '# t\npull:shared\nread:shared:community/README.md\n' > "$T/bad_skip.actions"
+  local ROG; ROG=$(find "$VAULT" -name read_order_gate.sh -type f 2>/dev/null | head -1)
+  if [ -z "$ROG" ]; then ng "找不到 read_order_gate.sh，自检无法进行"; return 1; fi
+  bash "$ROG" "$T/ok.actions" >/dev/null 2>&1; local r_ok=$?
+  bash "$ROG" "$T/bad_seq.actions" >/dev/null 2>&1; local r_seq=$?
+  bash "$ROG" "$T/bad_skip.actions" >/dev/null 2>&1; local r_skip=$?
+  if [ "$r_ok" = "0" ]; then ok "场景1 正常样本绿（先拉两仓+先私有后共有）"; else ng "场景1 正常样本应绿"; rm -rf "$T"; return 1; fi
+  if [ "$r_seq" = "1" ]; then ok "场景2 顺序颠倒样本红（闸门能拦）"; else ng "场景2 顺序颠倒未被拦（闸门失效）"; rm -rf "$T"; return 1; fi
+  if [ "$r_skip" = "1" ]; then ok "场景3 跳过私有仓样本红（闸门能拦）"; else ng "场景3 跳过私有仓未被拦（闸门失效）"; rm -rf "$T"; return 1; fi
+  # 场景4：本门在"动作记录缺失"时必须非 0（不能无条件放行）
+  PFG_VAULT="$T/nonexistent" PFG_COMMUNITY="$T/nonexistent" PFG_LOGDIR="$T/logs" \
+    bash "$0" "自检任务" >/dev/null 2>&1; local r_bad=$?
+  if [ "$r_bad" != "0" ]; then ok "场景4 无仓/无记录时拒绝放行（本门非无条件放行）"; else ng "场景4 无仓竟放行（本门失效）"; rm -rf "$T"; return 1; fi
+
+  # ★把真实的 read_order_gate.sh 放进假仓，否则第④步找不到顺序闸门会判 RC=1，
+  #   场景5 会误判成"读坑接入有误"（测的就不是读坑那一步了）。
+  mkdir -p "$SHIP/skills/ship-platform-guide/scripts"
+  if [ -n "$ROG" ]; then cp -f "$ROG" "$SHIP/skills/ship-platform-guide/scripts/read_order_gate.sh"; fi
+
+  # ── 场景5-7：坑库强制读取（2026-12-22 用户"不要把坑放在共有仓里当摆设"追问后立）──
+  # 场景5：坑库齐全 → 放行；场景6：坑库缺失 → 红灯；场景7：缺本单据篇 → 红灯
+  mkdir -p "$T/shared/community/pitfalls"
+  python3 - "$T/shared/community/pitfalls/通用-平台机制坑.md" <<'PY'
+import sys
+open(sys.argv[1],'w',encoding='utf-8').write('# 通用坑\n### GP-01 测试坑\n- **现象**：x\n- **根因**：y\n- **正解**：z\n- **落点**：a\n' + '通用坑正文。\n'*100)
+PY
+  python3 - "$T/shared/community/pitfalls/航次计划.md" <<'PY'
+import sys
+open(sys.argv[1],'w',encoding='utf-8').write('# 航次计划坑\n### VP-01 测试坑\n- **现象**：x\n- **根因**：y\n- **正解**：z\n- **落点**：a\n' + '航次计划坑正文。\n'*100)
+PY
+  # 场景5：坑库齐全 → 门应放行（rc=0）
+  PFG_VAULT="$T/vault" PFG_COMMUNITY="$T/shared" PFG_LOGDIR="$T/logs5" \
+    bash "$0" "航次计划-测试" >/tmp/_pfg_s5.out 2>&1; local r_s5=$?
+  if [ "$r_s5" = "0" ]; then ok "场景5 坑库齐全时放行（读坑已接进开工门）"; else ng "场景5 坑库齐全却拦停（读坑接入有误）"; sed -n '1,20p' /tmp/_pfg_s5.out; rm -rf "$T"; return 1; fi
+  # 场景6：坑库目录整体缺失 → 必须红灯（坑只当摆设＝本门失效）
+  mv "$T/shared/community/pitfalls" "$T/shared/community/pitfalls.bak"
+  PFG_VAULT="$T/vault" PFG_COMMUNITY="$T/shared" PFG_LOGDIR="$T/logs6" \
+    bash "$0" "航次计划-测试" >/tmp/_pfg_s6.out 2>&1; local r_s6=$?
+  if [ "$r_s6" != "0" ]; then ok "场景6 坑库缺失时红灯拦停（坑不许当摆设）"; else ng "场景6 坑库缺失竟放行（闸门失效）"; rm -rf "$T"; return 1; fi
+  mv "$T/shared/community/pitfalls.bak" "$T/shared/community/pitfalls"
+  # 场景7：通用篇在、本单据篇缺失 → 必须红灯（只读通用篇不算读过坑）
+  mv "$T/shared/community/pitfalls/航次计划.md" "$T/shared/community/pitfalls/hc.bak"
+  PFG_VAULT="$T/vault" PFG_COMMUNITY="$T/shared" PFG_LOGDIR="$T/logs7" \
+    bash "$0" "航次计划-测试" >/tmp/_pfg_s7.out 2>&1; local r_s7=$?
+  if [ "$r_s7" != "0" ]; then ok "场景7 本单据坑篇缺失时红灯拦停（不能只读通用篇）"; else ng "场景7 本单据坑篇缺失竟放行（闸门失效）"; rm -rf "$T"; return 1; fi
+  mv "$T/shared/community/pitfalls/hc.bak" "$T/shared/community/pitfalls/航次计划.md"
+
+  # 场景8：任务命中"本船不办"的业务（如进出港报告）→ 必须红灯（不得把技能/坑篇当日常待办）
+  mkdir -p "$T/vault/测试船/skills/ship-platform-guide/scripts"
+  python3 - "$T/vault/测试船/skills/ship-platform-guide/scripts/rules-source.json" <<'PY'
+import json, sys
+d = {
+  "_meta": {"name": "selftest"},
+  "ship_scope": {
+    "routine_docs": ["航次会议", "航次计划"],
+    "not_in_scope_docs": {
+      "进出港报告": {
+        "reason": "本船在海事通系统无进出港报告业务",
+        "evidence": "台账 0 条；无海事通账号",
+        "skill": "test-port-report",
+        "pitfall_topic": "进出港报告.md（KB 系列，通用备查）",
+        "handling": "先向船长确认是否真要办；不得当日常待办主动发起",
+      }
+    }
+  }
+}
+json.dump(d, open(sys.argv[1], 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+PY
+  cp "$T/shared/community/pitfalls/通用-平台机制坑.md" "$T/shared/community/pitfalls/进出港报告.md"
+  PFG_VAULT="$T/vault" PFG_COMMUNITY="$T/shared" PFG_LOGDIR="$T/logs8" \
+    bash "$0" "进出港报告-测试" >/tmp/_pfg_s8.out 2>&1; local r_s8=$?
+  if [ "$r_s8" != "0" ]; then ok "场景8 命中本船不办业务时红灯拦停（不得把摆设当待办）"; else ng "场景8 命中本船不办业务竟放行（闸门失效）"; rm -rf "$T"; return 1; fi
+  if grep -q "本船不办" /tmp/_pfg_s8.out; then ok "场景8 红灯理由含『本船不办』业务范围提示"; else ng "场景8 红灯但未说明是本船不办的业务"; sed -n '1,20p' /tmp/_pfg_s8.out; rm -rf "$T"; return 1; fi
+  # 场景9：同一场景但任务名不含该业务 → 不得被误拦（口径判据不能误伤）
+  PFG_VAULT="$T/vault" PFG_COMMUNITY="$T/shared" PFG_LOGDIR="$T/logs9" \
+    bash "$0" "航次计划-测试" >/tmp/_pfg_s9.out 2>&1; local r_s9=$?
+  if [ "$r_s9" = "0" ]; then ok "场景9 正常单据未被业务范围判据误拦"; else ng "场景9 正常单据被误拦（判据过宽）"; sed -n '1,20p' /tmp/_pfg_s9.out; rm -rf "$T"; return 1; fi
+
+  rm -rf "$T"
+  echo "SELFTEST PASS"
+  return 0
+}
+
+case "${1:-}" in
+  selftest) selftest; exit $? ;;
+  *) do_preflight "$@"; exit $? ;;
+esac

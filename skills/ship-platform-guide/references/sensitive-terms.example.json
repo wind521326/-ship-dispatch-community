@@ -1,0 +1,9 @@
+{
+  "_说明": "本船泄露扫描词表（各船自配）。把本船真实的姓名/船名/账号/口令填进来，history_leak_scan.py 与 shared_guard.py 会据此扫当前树与全部历史。",
+  "_红线": "本文件含实名与口令，严禁提交进任何版本控制（已在 .gitignore 排除）。放本地即可。",
+  "_填法": "owner_names=仓库所有者本人（其 Gitee 用户名本就公开，属知会级）；other_names=其他船员/岸基同事（任何位置出现都是硬伤）；ship_names=本船船名（含英文名/呼号）；passwords=各账号明文口令。",
+  "owner_names": [],
+  "other_names": [],
+  "passwords": [],
+  "ship_names": []
+}

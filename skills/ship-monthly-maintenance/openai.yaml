@@ -1,0 +1,7 @@
+interface:
+  display_name: "月度保养计划"
+  short_description: "{{船名}} 甲板与轮机月度保养计划"
+  default_prompt: "使用 $ship-monthly-maintenance 帮我完成……"
+
+policy:
+  allow_implicit_invocation: true

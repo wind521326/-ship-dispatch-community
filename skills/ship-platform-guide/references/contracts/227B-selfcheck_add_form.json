@@ -1,0 +1,217 @@
+{
+ "ok": true,
+ "target": {
+  "src": "https://hytx.cjris.com.cn:8085/webpages/TemplateHtmls/cbkhqzc/def/dopage.html?zcid={{人员id}}&do=add&r={{会话随机串}}",
+  "url": "https://hytx.cjris.com.cn:8085/webpages/TemplateHtmls/cbkhqzc/def/dopage.html?zcid={{人员id}}&do=add&r={{会话随机串}}"
+ },
+ "warnings": [
+  "未找到 do=edit 表单帧，退回「首个含表单锚点(tx_zhc / tx_czqryj / dqgk / zcsel_ / rdo_)的帧」——有踩 do=see 双表单的风险",
+  "窗口无 calcFxz —— 设完可能性/严重度不会算风险值（坑⑪）"
+ ],
+ "counts": {
+  "inputs": 49,
+  "selects": 44,
+  "textareas": 2,
+  "buttons": 9,
+  "xmSelects": 0,
+  "riskRows": 0,
+  "layers": 0
+ },
+ "selfcheck_anchor": "zcsel_<zcmxid> 43 项岗位下拉 + rdo_<guid> 检查项 radio + tex_zgms 整改描述",
+ "zcsel_count": 43,
+ "zcsel_sample": [
+  {
+   "id": "zcsel_ef3a775c-4ff8-09c3-415f-8cdcd8973b38",
+   "options": [
+    "船长",
+    "大副",
+    "轮机长",
+    "大管轮",
+    "机工",
+    "水手"
+   ]
+  },
+  {
+   "id": "zcsel_ebf3ffcb-e996-b01b-fa9c-3683e4317e33",
+   "options": [
+    "船长",
+    "大副",
+    "轮机长",
+    "大管轮",
+    "机工",
+    "水手"
+   ]
+  }
+ ],
+ "other_selects": [
+  {
+   "id": "sel_cbid",
+   "name": "sel_cbid",
+   "options": [
+    "{{船名}}",
+    "{{船名}}288",
+    "{{船名}}388",
+    "{{船名}}",
+    "峨山轮",
+    "怀安海集",
+    "金信龙",
+    "荣昌18",
+    "信龙达",
+    "禹王9"
+   ]
+  }
+ ],
+ "textareas": [
+  {
+   "id": "tex_zgms",
+   "name": ""
+  },
+  {
+   "id": "tx_czqryj",
+   "name": "tx_czqryj"
+  }
+ ],
+ "buttons": [
+  {
+   "id": "btn_TqxAdd",
+   "text": "新增",
+   "hidden": false,
+   "laySubmit": ""
+  },
+  {
+   "id": "",
+   "text": "+ 选择文件（可多选）",
+   "hidden": false,
+   "laySubmit": ""
+  },
+  {
+   "id": "",
+   "text": "批量移除",
+   "hidden": false,
+   "laySubmit": ""
+  },
+  {
+   "id": "",
+   "text": "应用",
+   "hidden": false,
+   "laySubmit": ""
+  },
+  {
+   "id": "",
+   "text": "取消上传",
+   "hidden": true,
+   "laySubmit": ""
+  },
+  {
+   "id": "",
+   "text": "开始上传 0 个文件",
+   "hidden": false,
+   "laySubmit": ""
+  },
+  {
+   "id": "btn_save",
+   "text": "保存",
+   "hidden": false,
+   "laySubmit": ""
+  },
+  {
+   "id": "btn_submit",
+   "text": "发起自查",
+   "hidden": false,
+   "laySubmit": ""
+  },
+  {
+   "id": "cancel_dlg",
+   "text": "取消",
+   "hidden": false,
+   "laySubmit": ""
+  }
+ ],
+ "submitButton": {
+  "id": "btn_submit",
+  "name": "BtnSubmit",
+  "tag": "button",
+  "type": "button",
+  "value": "",
+  "disabled": false,
+  "readonly": false,
+  "display": "inline-block",
+  "visibility": "visible",
+  "pointerEvents": "auto",
+  "displayNone": false,
+  "visibilityHidden": false,
+  "pointerEventsNone": false,
+  "hidden": false,
+  "text": "发起自查"
+ },
+ "inputs_sample": [
+  {
+   "id": "",
+   "name": "",
+   "type": "text"
+  },
+  {
+   "id": "dqgk",
+   "name": "dqgk",
+   "type": "text"
+  },
+  {
+   "id": "xygk",
+   "name": "xygk",
+   "type": "text"
+  },
+  {
+   "id": "",
+   "name": "",
+   "type": "text"
+  },
+  {
+   "id": "",
+   "name": "",
+   "type": "text"
+  },
+  {
+   "id": "",
+   "name": "",
+   "type": "text"
+  },
+  {
+   "id": "",
+   "name": "",
+   "type": "text"
+  },
+  {
+   "id": "",
+   "name": "",
+   "type": "text"
+  },
+  {
+   "id": "",
+   "name": "",
+   "type": "text"
+  },
+  {
+   "id": "",
+   "name": "",
+   "type": "text"
+  },
+  {
+   "id": "",
+   "name": "",
+   "type": "text"
+  },
+  {
+   "id": "",
+   "name": "",
+   "type": "text"
+  }
+ ],
+ "windowApi": {
+  "calcFxz": false,
+  "onDel": false,
+  "syncRowFromDom": false,
+  "reloadZxyzSelect": false,
+  "eval": true
+ },
+ "note": "2026-12-22 实测：开航前自查发起表单（dopage.html?do=add）。probe 返回 ok=true；inputs 49 / selects 44（其中 zcsel_ 43＝43 项岗位下拉，其余为页面级下拉）/ textareas 2 / buttons 9 / xmSelects 0 / riskRows 0（自查表单无风险评估）/ layers 0（无弹层）。无 calcFxz 属正常（自查不填风险值）。"
+}

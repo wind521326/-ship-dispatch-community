@@ -1,0 +1,6 @@
+# preflight 动作记录 · 回归实测2 · 20261221-195439
+pull:vault
+pull:shared
+read:private:00-规则总纲.md
+read:private:skills/ship-voyage-plan/SKILL.md
+read:shared:community/README.md

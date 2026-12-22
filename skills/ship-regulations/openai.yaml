@@ -1,0 +1,7 @@
+interface:
+  display_name: "法规依据库"
+  short_description: "{{船名}} 适用法律法规与引用口径"
+  default_prompt: "使用 $ship-regulations 帮我完成……"
+
+policy:
+  allow_implicit_invocation: true

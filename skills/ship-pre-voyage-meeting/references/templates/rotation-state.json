@@ -1,0 +1,21 @@
+{
+ "note": "各航线段落轮换指针，办会后自动+1、到底回绕；fish=商渔船F段(冬季跳过F7)，brief=宣贯段B变体（2026-12-22：新增 back_ww＝默认西口线34.92；back-w＝备用线{{备用线航程}}，两者指针独立）",
+ "winter": {
+  "out": 6,
+  "back-e": -1,
+  "back-w": 0,
+  "back_ww": 0
+ },
+ "other": {
+  "out": -1,
+  "back-e": -1,
+  "back-w": -1,
+  "back_ww": 0
+ },
+ "brief": {
+  "out": 2,
+  "back-e": -1,
+  "back-w": 0,
+  "back_ww": 0
+ }
+}

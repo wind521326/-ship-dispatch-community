@@ -1,0 +1,437 @@
+{
+  "_meta": {
+    "ship": "{{船名}}",
+    "funcCode": "gskhqzc",
+    "updated": "2026-11-26",
+    "source": "页面实测 dump（{{船长}}账号，do=add 表单，船舶={{船名}}，27 项已加载）",
+    "note": "zcitems 的 id（zcmxid）每次新建随机生成（guid()），不可跨单复用；办单时从页面 iframe.contentWindow.khqzcobj.zcitems 实时读取。",
+    "verified": "2026-11-26 三阶段全流程实跑通过（208B）：发起→{{大副}}15项→{{船长}}6项→{{轮机长}}6项→船长确认，27项=是24/不适用3/否0，列表已完结",
+    "verified_detail": {
+      "run": "208B 返程，dqgk={{卸货港}} Voyage 208B，xygk={{装货港}}，tex_zgms=无，27 项岗位保持平台默认（cz6/df15/ljz6，与{{船长}}6/{{大副}}15/{{轮机长}}6 分工一致）",
+      "entry_actual": "列表页 #BtnAdd 用**原生 click** 有效（dotype 接口返回 yes 后才绑定）；BtnAdd 内部 guid() 生成 zcid 再 getInfo，勿自造",
+      "auto_load": "账号已绑定{{船名}} 时（yhxx.cbid=47dedf28…）表单打开即自动 selcbloadsets，27 项直接加载，无需手切船、无需注入 yhxx",
+      "save_result": "btn_save 保存成功、弹层关闭、列表新增一行「待提交 / 编辑·删除」",
+      "list_display": "列表把「{{卸货港}} Voyage 208B」按空格拆成两列显示，属正常展示，值本身正确"
+    }
+  },
+  "entry": {
+    "menu": "7 船上操作方案的制定 → 开航前自查",
+    "list_outer": "/webpages/GJXCZ/CBZCJCList.html?r=<rand>",
+    "list_iframe": "/webpages/GJXCZ/khqzclist.html",
+    "form": "/webpages/TemplateHtmls/cbkhqzc/def/dopage.html?zcid=<uuid>&do=add",
+    "form_dir_rule": "getInfo 先试 /TemplateHtmls/cbkhqzc/<yhxx.gsdw>/dopage.html，404 回落 def/",
+    "open_way": {
+      "recommended": "从列表页 window 调 getInfo(zcid,'add')（jQuery 绑定，原生 click 无效）",
+      "zcid": "必须由后台/入口产生真实单号；自造 uuid 可渲染表单但不建议保存",
+      "direct_src_pitfall": "直接设 htmlwin.src 打开时 parent.yhxx 缺失 → 27 项不加载。若必须直开，先给父页 contentWindow 注入 yhxx（取自 top.frames[0].frames[0].frames[0].yhxx）"
+    }
+  },
+  "header": [
+    {
+      "id": "sel_cbid",
+      "type": "select",
+      "label": "船舶",
+      "value_{{船名}}": "{{人员id}}",
+      "note": "账号未绑定船舶时默认停在第一个({{船名}}=16169839…)；切船必须调页面函数 selcbloadsets(cbid,true) 或点 layui 下拉，纯 DOM change 不会加载 27 项"
+    },
+    {
+      "id": "dqgk",
+      "type": "text",
+      "label": "当前港",
+      "rule": "港口名 + ' Voyage ' + 航次号（去程 208 / 返程 208B）"
+    },
+    {
+      "id": "xygk",
+      "type": "text",
+      "label": "下一港",
+      "rule": "只写地名，不带航次号"
+    },
+    {
+      "id": "tex_zgms",
+      "type": "textarea",
+      "label": "已发现问题的整改描述",
+      "rule": "统一填 无"
+    },
+    {
+      "id": "tx_czqryj",
+      "type": "textarea",
+      "label": "船长确认意见",
+      "rule": "必带航次号，见 SKILL 第六节"
+    },
+    {
+      "id": "tx_czqrrq",
+      "type": "text",
+      "label": "确认日期",
+      "rule": "只填 YYYY-MM-DD，禁止时分"
+    }
+  ],
+  "items_runtime": {
+    "object": "iframe.contentWindow.khqzcobj.zcitems[i]",
+    "fields": [
+      "zcmxid",
+      "zccode",
+      "postcode",
+      "zcval",
+      "zcuid",
+      "zcuname",
+      "zcgroup",
+      "groupname",
+      "zccontent"
+    ],
+    "count": 27,
+    "groups": [
+      {
+        "name": "船员履职",
+        "n": 5
+      },
+      {
+        "name": "驾驶台",
+        "n": 6
+      },
+      {
+        "name": "救生、消防部分",
+        "n": 6
+      },
+      {
+        "name": "甲板部分",
+        "n": 5
+      },
+      {
+        "name": "机舱部分",
+        "n": 5
+      }
+    ]
+  },
+  "phase_rules": {
+    "phase1_assign(yxzt=wait,hjbm=001)": {
+      "controls": "每项 select#zcsel_<zcmxid>（岗位指派，非 radio）",
+      "post_options": [
+        "船长",
+        "大副",
+        "轮机长",
+        "大管轮",
+        "机工",
+        "水手"
+      ],
+      "save_reads": "saveobj 从 DOM 读 sel_cbid/dqgk/xygk + 每项 zcsel_ 的 option:selected（岗位名/岗位id）",
+      "defaults_postcode": {
+        "cz": "船长",
+        "df": "大副",
+        "ljz": "轮机长"
+      },
+      "validate": "27 项岗位必须全部有值，否则报'还有没指派岗位检查'"
+    },
+    "phase2_check(yxzt=run,hjbm=002)": {
+      "controls": "每项 radio name=rdo_<zcmxid>，value 1=是 / 2=否 / 3=不适用",
+      "note": "各岗位人员登录后在待办里只看到自己岗位项；同职务多人只需 1 人完成"
+    },
+    "phase3_captain_confirm": {
+      "controls": [
+        "tx_czqryj",
+        "tx_czqrrq"
+      ],
+      "note": "全 27 项填齐后操作列才出现'确认'"
+    }
+  },
+  "buttons": [
+    {
+      "id": "btn_save",
+      "text": "保存"
+    },
+    {
+      "id": "btn_submit",
+      "text": "提交/发起/确认"
+    },
+    {
+      "id": "cancel_dlg",
+      "text": "取消"
+    },
+    {
+      "id": "btn_TqxAdd",
+      "text": "新增(动态环节自定义项)"
+    }
+  ],
+  "ui_notes": [
+    "layui radio 的 input 隐藏，需点 nextElementSibling（div.layui-form-radio）；勾完核 input.checked 与 .layui-form-radioed 计数",
+    "滚动容器 #cbkhqzcdiv",
+    "页面层级随打开方式变化，用递归查找 #tx_czqryj 定位 document"
+  ],
+  "items_sample": [
+    {
+      "no": 1,
+      "id": "{{人员id}}",
+      "code": "tycylz001",
+      "group": "cylz",
+      "groupname": "船员履职",
+      "lb": "ty",
+      "text": "值班船员按规定得到充分休息，身体状况良好，严禁疲劳驾驶"
+    },
+    {
+      "no": 2,
+      "id": "{{人员id}}",
+      "code": "tycylz002",
+      "group": "cylz",
+      "groupname": "船员履职",
+      "lb": "ty",
+      "text": "值班船员开航前12小时内未饮酒"
+    },
+    {
+      "no": 3,
+      "id": "{{人员id}}",
+      "code": "tycylz003",
+      "group": "cylz",
+      "groupname": "船员履职",
+      "lb": "ty",
+      "text": "船舶是否制定驾驶员航行值班期间禁用手机（平板电脑）等电子设备从事与岗位无关事项的制度，船员承诺值班期间不使用手机等电子设备"
+    },
+    {
+      "no": 4,
+      "id": "{{人员id}}",
+      "code": "tycylz004",
+      "group": "cylz",
+      "groupname": "船员履职",
+      "lb": "ty",
+      "text": "向船上乘客（非船员）等宣传安全须知和应急救生、逃生要求"
+    },
+    {
+      "no": 5,
+      "id": "{{人员id}}",
+      "code": "tycylz005",
+      "group": "cylz",
+      "groupname": "船员履职",
+      "lb": "ty",
+      "text": "船员承诺履行值班规则，保持正规瞭望，不违规冒险航行"
+    },
+    {
+      "no": 6,
+      "id": "{{人员id}}",
+      "code": "tyjst001",
+      "group": "jst",
+      "groupname": "驾驶台",
+      "lb": "ty",
+      "text": "船舶证书、文书、图书资料、船员证书（电子证书）是否齐全有效"
+    },
+    {
+      "no": 7,
+      "id": "{{人员id}}",
+      "code": "tyjst002",
+      "group": "jst",
+      "groupname": "驾驶台",
+      "lb": "ty",
+      "text": "船舶配员是否满足最低配员要求"
+    },
+    {
+      "no": 8,
+      "id": "{{人员id}}",
+      "code": "tyjst003",
+      "group": "jst",
+      "groupname": "驾驶台",
+      "lb": "ty",
+      "text": "导助航、通信设备是否状态良好、工作正常"
+    },
+    {
+      "no": 9,
+      "id": "{{人员id}}",
+      "code": "tyjst004",
+      "group": "jst",
+      "groupname": "驾驶台",
+      "lb": "ty",
+      "text": "号灯、号型、声响信号等是否功能良好"
+    },
+    {
+      "no": 10,
+      "id": "{{人员id}}",
+      "code": "tyjst005",
+      "group": "jst",
+      "groupname": "驾驶台",
+      "lb": "ty",
+      "text": "船舶自动识别系统(AIS)是否工作正常，是否及时更新船舶动态参数"
+    },
+    {
+      "no": 11,
+      "id": "{{人员id}}",
+      "code": "tyjst006",
+      "group": "jst",
+      "groupname": "驾驶台",
+      "lb": "ty",
+      "text": "是否完成离港前保安检查"
+    },
+    {
+      "no": 12,
+      "id": "{{人员id}}",
+      "code": "tyjsxf001",
+      "group": "jsxf",
+      "groupname": "救生、消防部分",
+      "lb": "ty",
+      "text": "救生（助）艇、救生筏及其属具是否配备齐全、登乘装置、应急照明状况是否良好"
+    },
+    {
+      "no": 13,
+      "id": "{{人员id}}",
+      "code": "tyjsxf002",
+      "group": "jsxf",
+      "groupname": "救生、消防部分",
+      "lb": "ty",
+      "text": "个人救生设备（救生圈、救生衣、浸水保温服等）是否配备齐全、状况是否良好"
+    },
+    {
+      "no": 14,
+      "id": "{{人员id}}",
+      "code": "tyjsxf003",
+      "group": "jsxf",
+      "groupname": "救生、消防部分",
+      "lb": "ty",
+      "text": "探火和报警装置（驾驶台、机舱、控制室等）状况是否良好"
+    },
+    {
+      "no": 15,
+      "id": "{{人员id}}",
+      "code": "tyjsxf004",
+      "group": "jsxf",
+      "groupname": "救生、消防部分",
+      "lb": "ty",
+      "text": "主、应急消防泵及其管系状况是否良好"
+    },
+    {
+      "no": 16,
+      "id": "{{人员id}}",
+      "code": "tyjsxf005",
+      "group": "jsxf",
+      "groupname": "救生、消防部分",
+      "lb": "ty",
+      "text": "固定式、移动式灭火装置、个人消防装备状况是否良好"
+    },
+    {
+      "no": 17,
+      "id": "{{人员id}}",
+      "code": "tyjsxf006",
+      "group": "jsxf",
+      "groupname": "救生、消防部分",
+      "lb": "ty",
+      "text": "防火分隔、防火门、防火挡板、速闭阀等装置状况是否良好"
+    },
+    {
+      "no": 18,
+      "id": "{{人员id}}",
+      "code": "tyjbbf001",
+      "group": "jbbf",
+      "groupname": "甲板部分",
+      "lb": "ty",
+      "text": "船体及甲板结构状况是否良好"
+    },
+    {
+      "no": 19,
+      "id": "{{人员id}}",
+      "code": "tyjbbf002",
+      "group": "jbbf",
+      "groupname": "甲板部分",
+      "lb": "ty",
+      "text": "风雨密、水密装置、设备、设施状况是否良好"
+    },
+    {
+      "no": 20,
+      "id": "{{人员id}}",
+      "code": "tyjbbf003",
+      "group": "jbbf",
+      "groupname": "甲板部分",
+      "lb": "ty",
+      "text": "货物积载、隔离、绑扎、系固是否符合要求"
+    },
+    {
+      "no": 21,
+      "id": "{{人员id}}",
+      "code": "tyjbbf004",
+      "group": "jbbf",
+      "groupname": "甲板部分",
+      "lb": "ty",
+      "text": "系泊设备状态是否良好"
+    },
+    {
+      "no": 22,
+      "id": "{{人员id}}",
+      "code": "tyjbbf005",
+      "group": "jbbf",
+      "groupname": "甲板部分",
+      "lb": "ty",
+      "text": "载重线和水尺标识清晰，船舶未处于超载状态"
+    },
+    {
+      "no": 23,
+      "id": "{{人员id}}",
+      "code": "tyjcbf001",
+      "group": "jcbf",
+      "groupname": "机舱部分",
+      "lb": "ty",
+      "text": "主辅机及其附属系统工作状况是否良好"
+    },
+    {
+      "no": 24,
+      "id": "{{人员id}}",
+      "code": "tyjcbf002",
+      "group": "jcbf",
+      "groupname": "机舱部分",
+      "lb": "ty",
+      "text": "锅炉及其附属设备工作状况是否良好"
+    },
+    {
+      "no": 25,
+      "id": "{{人员id}}",
+      "code": "tyjcbf003",
+      "group": "jcbf",
+      "groupname": "机舱部分",
+      "lb": "ty",
+      "text": "主电源和应急电源是否工作正常"
+    },
+    {
+      "no": 26,
+      "id": "{{人员id}}",
+      "code": "tyjcbf004",
+      "group": "jcbf",
+      "groupname": "机舱部分",
+      "lb": "ty",
+      "text": "操舵装置工作状态是否良好"
+    },
+    {
+      "no": 27,
+      "id": "{{人员id}}",
+      "code": "tyjcbf005",
+      "group": "jcbf",
+      "groupname": "机舱部分",
+      "lb": "ty",
+      "text": "防污染设备工作是否正常"
+    }
+  ],
+  "na_items_rules": {
+    "must_show_each_time": "每次办单先把『不适用』项单独列出给用户核对（用户 2026-11-26 要求），不许默认勾选、不许夹在 27 项里一笔带过",
+    "items": [
+      {
+        "no": 11,
+        "group": "驾驶台",
+        "text": "是否完成离港前保安检查",
+        "why": "国内沿海航行不做 ISPS 保安检查"
+      },
+      {
+        "no": 4,
+        "group": "船员履职",
+        "text": "向船上乘客（非船员）等宣传安全须知和应急救生、逃生要求",
+        "why": "本航次无乘客"
+      },
+      {
+        "no": 24,
+        "group": "机舱",
+        "text": "锅炉及其附属设备工作状况是否良好",
+        "why": "{{原船}}无锅炉"
+      }
+    ],
+    "others": "其余 24 项一律『是』，全表不得出现『否』；整改描述统一『无』"
+  },
+  "verified_detail": {
+    "full_flow_20261126": {
+      "zcid": "{{人员id}}",
+      "sequence": "{{船长}}发起（#selRy 仅{{船长}}可确定）→ {{大副}}『自查检查』15项（驾驶台序号5离港前保安检查=不适用，其余14=是）→ {{船长}}『自查检查』6项（船员履职序号4向乘客宣传=不适用，其余5=是）→ {{轮机长}}『自查检查』6项（机舱序号2锅炉=不适用，其余5=是）→ {{船长}}『确认』页填 tx_czqryj + tx_czqrrq 点确认 → 已完结",
+      "ui_fact": "检查项 radio 只有 name=rdo_<zcmxid>，**没有 id 属性**——按 id 前缀统计会得 0；要用 input[type=radio][name^=rdo_] 定位，点其 nextElementSibling(div.layui-form-radio)",
+      "account_switch": "每个账号都要重新登录（验证码由助手代填并自己点登录，非不得已才请用户接管），按减登录纪律每人只登一次、{{船长}}标签贯穿发起/6项/确认；登录后直接走 7 船上操作方案的制定→开航前自查 进列表，操作列文案随节点变化：自查检查 / 确认 / 撤销 / 查看",
+      "final": "列表：已完结，自查检查人={{大副}},{{船长}},{{轮机长}}，船长确认时间 2026-11-26"
+    }
+  }
+}

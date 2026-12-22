@@ -1,0 +1,7 @@
+interface:
+  display_name: "航前会议"
+  short_description: "{{船名}} 航前会议单办理"
+  default_prompt: "使用 $ship-pre-voyage-meeting 帮我完成……"
+
+policy:
+  allow_implicit_invocation: true

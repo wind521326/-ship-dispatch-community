@@ -1,0 +1,7 @@
+interface:
+  display_name: "开航前自查"
+  short_description: "{{船名}} 27 项开航前自查办理"
+  default_prompt: "使用 $ship-pre-departure-selfcheck 帮我完成……"
+
+policy:
+  allow_implicit_invocation: true

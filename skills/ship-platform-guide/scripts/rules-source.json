@@ -1,0 +1,97 @@
+{
+ "_meta": {
+  "name": "参数类硬规矩唯一真相源",
+  "since": "2026-12-17",
+  "rule": "凡量化/枚举/授权类规则(耗时阈值、三单格式、代点授权矩阵、上传节奏)只在本文件维护一处；闸门(review_guard.py/dispatch_guard.py)从本文件读执行口径，gen_rules.py 生成现行参数卡并校验各叙述文件漂移。改参数=改本文件+跑 sync_rules.sh，禁止在总纲/规范/检查表/SKILL/闸门多处手改同一口径。",
+  "truth_location": "skills/ship-platform-guide/scripts/rules-source.json"
+ },
+ "time_limits_minutes": {
+  "航次计划": 8,
+  "开航前自查": 5,
+  "航次会议": 3,
+  "_since": "2026-12-17 用户第10条：计划8/自查5/会议3；会议由5收紧到3"
+ },
+ "three_docs_format": {
+  "voyage_no_in_title": true,
+  "voyage_no_prefix_each_task_line": true,
+  "bold_voyage_no": true,
+  "bold_all_datetime": true,
+  "meeting_time_fields": [
+   "会议结束jlsj",
+   "确认栏chj_optime_2"
+  ],
+  "plan_time_field": "预计离泊时间",
+  "selfcheck_field": "不适勾选N项(真读checked且value=3)",
+  "title_format": "【复盘行动 · <任务名>·航次<号>】",
+  "_since": "2026-12-17 用户：航次号+日期时间加粗、航次号写每条任务行前、三时间+不适项数真读"
+ },
+ "voyage_plan_delegate": {
+  "_since": "2026-12-17 用户第18条：登录船长+大副账号，办完航次计划到红线后巡列表首页三按钮(船长审批/船长确认/参与人确认)",
+  "船长确认": {
+   "mode": "auto_delegate",
+   "need_ask": false,
+   "date_rule": "同岸基审核日期(zdy_rq_003)",
+   "opinion": "已确认",
+   "order": "按航次号升序(如223→223B→224→224B)"
+  },
+  "参与人确认": {
+   "mode": "auto_delegate",
+   "need_ask": false,
+   "accounts": [
+    "{{船长}}",
+    "{{大副}}"
+   ],
+   "order": "按航次号升序"
+  },
+  "船长审批": {
+   "mode": "ask_then_delegate",
+   "need_ask": true,
+   "report_before_ask": [
+    "航次号",
+    "该航次预离时间"
+   ],
+   "date_rule": "同预计离泊时间的日期",
+   "_since": "2026-12-17 由'红线不点'改为'先报航次号+预离时间询问、放行才代点'"
+  }
+ },
+ "upload_rhythm_days": 7,
+ "upload_policy": {
+  "to_library": [
+   "脱敏包",
+   "跨平台通用包"
+  ],
+  "local_only": [
+   "实名规则包",
+   "一键接手包(含明文口令)"
+  ],
+  "_since": "2026-12-16 用户：4套zip本地每次更新、每7日上传资料库一次"
+ },
+ "ship_scope": {
+  "_since": "2026-12-22 用户口述「进出港报告里面有坑的内容吗？我平时没有这项业务要办的」→本船业务范围落成机器可判口径；同日用户再口述「这个是我让助手改代码时，产生的坑，它是在手机上办另外业务的，不是我们在网站平台办单的」→补「来源场景」字段并更正 reason 口径",
+  "routine_docs": [
+   "航次会议",
+   "航次计划",
+   "船舶开航前自查"
+  ],
+  "on_demand_docs": [
+   "应急演习",
+   "月度维护"
+  ],
+  "not_in_scope_docs": {
+   "进出港报告": {
+    "reason": "本船日常不办进出港报告（海事通业务，{{原船}}无此账号与业务记录）",
+    "evidence": "本船时间台账搜「进出港／海事通」0 条；token 台账无海事通账号；坑库 KB 篇 2 条来源场景＝手机端另一业务（用户手动上报，非本平台网站办单）",
+    "skill": "ship-port-report",
+    "pitfall_topic": "进出港报告.md（KB 系列，来源＝手机端另一业务，仅通用备查、不可套用本平台页面）",
+    "handling": "任务名命中进出港时先提示本船不办该项业务，请用户确认是否真要办；不得当成日常待办主动发起；该坑篇页面/控件口径不可套用本平台",
+    "source_scene": {
+     "system": "海事通（网页端／移动端）",
+     "terminal": "手机端",
+     "by": "用户手动上报（非助手办理）",
+     "note": "非本平台 hytx 网站办单"
+    }
+   }
+  },
+  "_source_scene_rule": "★每个坑篇必须写清来源场景三要素：①在哪个系统/哪套登录态 ②在哪个操作终端产生 ③助手办还是用户手动办；来源场景不是本平台网站办的，一律标注「通用备查」且禁止当作本平台待办（总纲 §7.5 第39条）"
+ }
+}

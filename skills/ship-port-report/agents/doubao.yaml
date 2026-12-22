@@ -1,0 +1,7 @@
+interface:
+  display_name: "进出港报告办理"
+  short_description: "船舶进出港报告、变更、撤销的办理与核查"
+  default_prompt: "使用 $ship-port-report 帮我完成……"
+
+policy:
+  allow_implicit_invocation: true

@@ -1,0 +1,7 @@
+interface:
+  display_name: "航次计划"
+  short_description: "{{船名}} 航次计划编制与审批全流程"
+  default_prompt: "使用 $ship-voyage-plan 帮我完成……"
+
+policy:
+  allow_implicit_invocation: true

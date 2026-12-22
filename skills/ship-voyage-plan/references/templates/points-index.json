@@ -1,0 +1,6 @@
+{
+ "_note": "三条固定航线的点位已统一到 ship-nautical-knowledge/references/routes/，本索引供航次计划取点",
+ "out": "../../../ship-nautical-knowledge/references/routes/route-out.json",
+ "back_e": "../../../ship-nautical-knowledge/references/routes/route-back-e.json",
+ "back_w": "../../../ship-nautical-knowledge/references/routes/route-back-w.json"
+}

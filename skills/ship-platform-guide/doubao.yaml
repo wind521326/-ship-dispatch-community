@@ -1,0 +1,7 @@
+interface:
+  display_name: "平台操作指南"
+  short_description: "{{船名}} 平台菜单、登录与操作口径"
+  default_prompt: "使用 $ship-platform-guide 帮我完成……"
+
+policy:
+  allow_implicit_invocation: true

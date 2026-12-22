@@ -1,0 +1,392 @@
+{
+  "version": 1,
+  "updated": "2026-11-25",
+  "note": "字段 id 稳定、页面 ref 不稳定。填表一律按 id 或标签文本定位，禁止用 d3:e432 这类快照 ref 填字段。id 未知的项写 null，运行时走 label 兜底（在同 label/th/td 文本所在行找 input）。",
+  "pages": {
+    "instruction_form": {
+      "file": "TemplateHtmls/gscbhczl/def/dopage.html",
+      "title": "航次指令",
+      "unique_text": "航次指令",
+      "fields": {
+        "hc": {
+          "id": "hc",
+          "label": "航次",
+          "type": "text"
+        },
+        "jhzxsj": {
+          "id": "jhzxsj",
+          "label": "计划执行时间",
+          "type": "datetime",
+          "format": "YYYY-MM-DD HH:mm:ss"
+        },
+        "cfg": {
+          "id": "cfg",
+          "label": "出发港",
+          "type": "text"
+        },
+        "mdg": {
+          "id": "mdg",
+          "label": "目的港",
+          "type": "text"
+        },
+        "jg": {
+          "id": "tjg",
+          "label": "途经港",
+          "type": "text",
+          "_rule": "2026-12-07 用户定：本船固定航线，途经港一律留空，不问用户、不生成、不核对。"
+        },
+        "hwlx": {
+          "id": "nzxhwmc",
+          "label": "货物名称",
+          "type": "text"
+        },
+        "hdl": {
+          "id": "zhl",
+          "label": "载货量",
+          "type": "text"
+        },
+        "nssj": {
+          "id": "nszsj",
+          "label": "拟受载时间",
+          "type": "text"
+        },
+        "qtyj": {
+          "id": "qtxx",
+          "label": "其他信息",
+          "type": "textarea"
+        },
+        "yj_1": {
+          "id": "yj_1",
+          "label": "发起意见",
+          "type": "textarea"
+        },
+        "optime_1": {
+          "id": "optime_1",
+          "label": "发起日期",
+          "type": "date",
+          "note": "默认当天，勿改"
+        },
+        "ship": {
+          "id": null,
+          "label": "船舶",
+          "type": "text",
+          "note": "默认{{船名}}，只读"
+        }
+      },
+      "buttons": {
+        "submit": "发起",
+        "save": "保存",
+        "cancel": "取消"
+      }
+    },
+    "plan_form": {
+      "file": "TemplateHtmls/gscbhcjh/def/hcdopage.html",
+      "title": "航次计划",
+      "unique_text": "航行计划表",
+      "fields": {
+        "hc": {
+          "id": "tx_hc",
+          "label": "航次"
+        },
+        "ylsj": {
+          "id": "tx_khsj",
+          "label": "预离时间"
+        },
+        "ydsj": {
+          "id": "tx_ydsj",
+          "label": "预抵时间"
+        },
+        "tx_zhc": {
+          "id": "tx_zhc",
+          "label": "总航程",
+          "type": "text",
+          "unit": "海里"
+        },
+        "cg": {
+          "id": "tx_cfgmc",
+          "label": "始发港"
+        },
+        "mdg": {
+          "id": "tx_mdgmc",
+          "label": "目的港"
+        },
+        "hwlx": {
+          "id": "tx_nzxhwmc",
+          "label": "货物名称"
+        },
+        "hdl": {
+          "id": "tx_zhl",
+          "label": "载货量"
+        },
+        "cybzry": {
+          "id": "selcybzry",
+          "label": "参与编制人员",
+          "type": "xm-multi"
+        },
+        "tbrq": {
+          "id": "tx_tbrq",
+          "label": "填报日期"
+        },
+        "zksl": {
+          "id": "tx_zksl",
+          "label": "载客数量"
+        },
+        "smyszdgd": {
+          "id": "tx_smyszdgd",
+          "label": "水面以上最大高度"
+        },
+        "qtxx": {
+          "id": "tx_qtxx",
+          "label": "其他"
+        }
+      },
+      "plan_table": {
+        "row_input_order": [
+          "序号",
+          "纬度",
+          "经度",
+          "航向",
+          "距离",
+          "预抵时间",
+          "关系海图",
+          "备注"
+        ],
+        "fill": [
+          "序号",
+          "纬度",
+          "经度",
+          "航向",
+          "距离",
+          "备注"
+        ],
+        "leave_empty": [
+          "预抵时间"
+        ],
+        "normalize": {
+          "lat": "29-53.786N 格式（度-分.三位分），去除度分符号",
+          "lon": "121-56.034E 格式",
+          "course": "纯数字或数字+°，与历史单同格式"
+        },
+        "inputs": [
+          "weidu[]",
+          "jingdu[]",
+          "hx[]",
+          "hc[]",
+          "ydsj[]",
+          "gshtb[]",
+          "bz[]"
+        ],
+        "add_btn": "#BtnAdd（htmlwin 内）",
+        "del": "行末 .btn_del → onDel(n) → layui 确认框点确定",
+        "rows": "目标 18 行；建行会多出 1 行，用批量删除/onDel 删多余行"
+      },
+      "safe_info_items": [
+        "航行区域通航环境",
+        "水文气象",
+        "航路与转向点",
+        "桥梁与水上构筑物",
+        "渔船与通航密集区",
+        "通信与VTS报告",
+        "应急预案与救生"
+      ],
+      "buttons": {
+        "save": "#btn_save",
+        "submit": "#btn_submit"
+      },
+      "safety_info_ids": {
+        "复杂水域与通航构筑物": "tax_fzsyhthgzwxx",
+        "定线制警戒区与靠泊规定": "tax_tsaqyglgd",
+        "水文气象": "tax_swtqyb",
+        "航行通告与事故警示": "tax_jsxx",
+        "货物信息": "tax_hwxx",
+        "船舶设备状况": "tax_sbqk",
+        "战区海盗区": "tax_qtfxqk"
+      }
+    },
+    "risk_block": {
+      "row_count_target": "5~6 行（按航段实际风险，参考同航线历史单）",
+      "row_prefix": {
+        "unit": "sel_zyzdy_",
+        "unit_type": "select 普通下拉（随行联动）",
+        "factor": "sel_zxyz_",
+        "factor_type": "select 普通下拉（依赖 unit）",
+        "likelihood": "div_knx_",
+        "likelihood_type": "xm-select 单选",
+        "severity": "div_fxsj_",
+        "severity_type": "xm-select 单选",
+        "events": "xm-select 1.2.4 多选（在 factor 同一行内，需按行 DOM 定位）"
+      },
+      "rules": {
+        "risk_value": "可能性×严重度，必须 ≤20",
+        "events_per_row": "3~5 项",
+        "factor_lookup": "按文本反查 GUID，禁止硬塞通用字典 GUID",
+        "row_locate": "按 sel_zxyz_N 的选中文本定位行，禁止按下标"
+      },
+      "add_btn": "#btn_addzyzdy",
+      "unit_note": "子单元字典只有 航次计划(hcjh)/装卸货作业/值班/气象/特殊航段/船舶会让/安全管理/关键设备/水文/燃润料/明火/清舱 等；清单里的『通航密集区/狭窄水道/渔船作业区』不是子单元，应选 航次计划(hcjh)，把具体场景放进因子",
+      "likelihood_note": "div_knx_N 是 xm-select 两级：极高10 / 高7-9 / 中等4-6 / 低2-3 / 极低1；叶子值是数字字符串（L=3 即低档3）。★2026-12-21 227 实测校正（2026-12-21 19:2x 复核取证后更正）：knxselects[N].options.data 的【顶层 5 项 name/value 是父级分组标签】极高=jg、高=g、中等=zd、低=d、极低=jd，而【真正要设的叶子档位值是数字字符串 1-10】（data 每个父级节点下挂 children，children 里才是 1-10 的数字叶子）。227 去程成功那轮就是 setValue([\"2\"])+calcFxz(0) 算出风险值 10、setValue([\"3\"])+calcFxz(2) 算出 15，数字叶子值是被平台认可的正解；父级 jg/g/zd/d/jd 是分组显示名，【不要拿它当要 setValue 的值域】（塞分组码会算不出风险值）。setValue 后必须回读 getValue() 看 name/value，再调 calcFxz(N) 才回写 inp_fxz_N/inp_fxdj_N",
+      "severity_note": "sel_hgyzd_N 普通 select，值 1/2/5/10",
+      "events_note": "div_fxsj_N = W.xmselects[N]，可用 setValue([GUID]) 批量设。★2026-12-21 227 实测：读回报 events 全空数组常是【异步渲染假阴性】，不是没设上——两次读一致才作数",
+      "calc": "设完 knxselects[N].setValue([L]) 与 sel_hgyzd_N 后调 W.calcFxz(N) 才会写 inp_fxz_N/inp_fxdj_N。★2026-12-21 227 实测：setValue 后不调 calcFxz，可能性已选中但 inp_fxz 仍为空，必须两行连着调",
+      "obj_api": "htmlwin 的 window 暴露 knxselects[N]、xmselects[N]、calcFxz(n)、onDel(n)、syncRowFromDom(n)，可直接调用。★2026-12-21 227 实测：knxselects[N]（可能性）与 xmselects[N]（致险事件）是【两组不同实例】，不要用 xmSelect.get(el) 去猜——那个返回的不是可 setValue 的实例；直接取 window.knxselects[N] 即可",
+      "form_locator": "★2026-12-21 227 实测：同一 ID 的 do=see（详情）与 do=edit（编辑）两个表单 frame 并存，递归找『第一个含 tx_zhc 的表单』会选中 see 帧；发起必须精确定位 do=edit 的表单 frame",
+      "submit_button": "★2026-12-21 227 实测：btn_submit 是 display:none 的 layui 隐藏按钮，靠 layui.form.on('submit(btn_submit)') 绑定，直接 .click() 无反应；用 __oneshot.launch() 正规入口",
+      "order_note": "保存后服务端会按自己规则重排行序（209 保存后行序由 通航密集→狭窄→渔船→疏忽→大风 变成 疏忽→渔船→大风→通航密集→狭窄），因子/事件/L 随行整体移动，回读时按行核组合而非按序号核"
+    },
+    "approval": {
+      "captain_opinion": {
+        "id": "zdy_yj_002",
+        "label": "船长审批意见"
+      },
+      "captain_date": {
+        "id": "zdy_rq_002"
+      },
+      "shore_check": {
+        "id": "zdy_sfshqr",
+        "label": "已审核确认",
+        "type": "checkbox"
+      },
+      "shore_opinion": {
+        "id": "zdy_yj_003"
+      },
+      "shore_date": {
+        "id": "zdy_rq_003"
+      },
+      "master_confirm_opinion": {
+        "id": "zdy_yj_004"
+      },
+      "master_confirm_date": {
+        "id": "zdy_rq_004"
+      },
+      "default_next_person": "{{海务}}[海务部]",
+      "must_choose": [
+        "{{海务}}",
+        "{{海务}}"
+      ]
+    },
+    "voyage_plan_208b": {
+      "file": "TemplateHtmls/gscbhczl/{gsdw}/dopage.html?id=<id>&do=edit&hjbm=001",
+      "header_ids": [
+        "tx_hc",
+        "tx_nzxhwmc",
+        "tx_zhl",
+        "tx_yjhxsj",
+        "tx_khsj",
+        "tx_ydsj",
+        "tx_zhc",
+        "tx_cfgmc",
+        "tx_mdgmc",
+        "tx_tbrq",
+        "tx_cwxgd",
+        "sfg_scs",
+        "sfg_wcs",
+        "mdg_scs",
+        "mdg_wcs",
+        "tax_tjg",
+        "tx_cy",
+        "tx_cs",
+        "tx_smyszdgd",
+        "tx_qtxx",
+        "tx_tbrq"
+      ],
+      "safety_info_ids": [
+        "tax_fzsyhthgzwxx",
+        "tax_tsaqyglgd",
+        "tax_swtqyb",
+        "tax_jsxx",
+        "tax_hwxx",
+        "tax_sbqk",
+        "tax_qtfxqk"
+      ],
+      "plan_table": {
+        "inputs": [
+          "weidu[]",
+          "jingdu[]",
+          "hx[]",
+          "hc[]=航程",
+          "ydsj[]=预抵(留空)",
+          "gshtb[]",
+          "bz[]"
+        ],
+        "add_btn": "含转向点表内的 #BtnAdd",
+        "rows": "表行数-3"
+      },
+      "risk": {
+        "add_btn": "btn_addzyzdy",
+        "row_inputs": {
+          "子单元": "sel_zyzdy_N",
+          "致险因子": "sel_zxyz_N(随子单元联动)",
+          "风险描述": "txt_fxms_N",
+          "风险事件": "div_fxsj_N(xm多选)",
+          "可能性": "div_knx_N(1-10)",
+          "严重度": "sel_hgyzd_N(1/2/5/10)",
+          "风险值": "inp_fxz_N(自动)",
+          "等级": "inp_fxdj_N(自动)",
+          "管控措施": "txt_gkcs_N"
+        },
+        "xm_rule": "点 .xm-label 展开;没有 .xm-tips;选中态 class 含 selected;读 .label-content;必须用 pickXmMultiAsync 异步队列(同步连点只保最后一项)"
+      },
+      "buttons": {
+        "save": "btn_save",
+        "submit": "btn_submit"
+      },
+      "note": "保存成功后 htmlwin 被清空(src 为空),用列表 searchList() 复核"
+    }
+  },
+  "lists": {
+    "instruction_list": {
+      "file": "webpages/GJXCZ/CBHCZLList.html",
+      "tab": "#li1"
+    },
+    "plan_list": {
+      "file": "webpages/CBHCJHList.html",
+      "tab": "#li2"
+    }
+  },
+  "buttons_by_text": [
+    "发起",
+    "接收",
+    "编辑",
+    "保存",
+    "提交",
+    "审批",
+    "编制人确认",
+    "确认",
+    "查询",
+    "查看",
+    "参与人确认"
+  ],
+  "known_gaps": [
+    "计划表 input 的 name/id 未采（运行时按行内 input 顺序填，已由 row_input_order 覆盖）",
+    "安全信息七项各自的 input id 未采（走 label 兜底）",
+    "航次计划页字段 id 待 208B 首跑后补齐"
+  ],
+  "calibration_log": [
+    {
+      "page": "instruction_form",
+      "when": "2026-11-25 22:5x",
+      "unmatched": 0,
+      "mismatch": 0,
+      "filled": [
+        "hc",
+        "jhzxsj",
+        "cfg",
+        "mdg",
+        "zhl"
+      ]
+    },
+    {
+      "page": "plan_form",
+      "when": "2026-11-26 15:3x",
+      "voyage": "209",
+      "filled": [
+        "表头11项",
+        "7项安全信息",
+        "18点",
+        "5行风险",
+        "参与编制人员({{船长}}+{{大副}})"
+      ],
+      "unmatched": 0
+    }
+  ]
+}

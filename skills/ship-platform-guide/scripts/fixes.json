@@ -1,0 +1,773 @@
+{
+  "_说明": "整改落地机器台账。每条=一项已落地措施；key 必须真实存在于 file，fix_guard.py verify 逐条核验，漏项非0拦截。禁止手写概括数字，报告表格一律由 fix_guard.py report 生成。",
+  "2026-12-17": [
+    {
+      "id": "沟通打断（最大类）",
+      "fix": "三单一口气连跑到红线前再统一收尾，中途禁插复盘/答疑/改规则",
+      "file": "skills/ship-voyage-plan/references/runbook.md",
+      "key": "★一口气连跑到三单红线前再统一收尾"
+    },
+    {
+      "id": "账号切换与token重登",
+      "fix": "开工一次性探活全部账号token，失效的统一开工时重登",
+      "file": "skills/ship-voyage-plan/references/runbook.md",
+      "key": "★开工一次性探活全部账号"
+    },
+    {
+      "id": "会话中断恢复",
+      "fix": "压缩/中断后只读事实卡+台账+列表状态三件套，禁翻历史禁重问要素",
+      "file": "skills/ship-voyage-plan/references/runbook.md",
+      "key": "★会话压缩/中断后的快速恢复闸门"
+    },
+    {
+      "id": "平台往返iframe全树重扫",
+      "fix": "frame路径一次定位全程复用，后续eval直达禁每次递归walk",
+      "file": "skills/ship-voyage-plan/references/runbook.md",
+      "key": "★frame 路径一次定位、全程复用"
+    },
+    {
+      "id": "复盘用无返工代替快",
+      "fix": "复盘第2段必填耗时去向表（端到端对三档红线+五类分摊+点名最大类），禁无返工=快",
+      "file": "00-规则总纲.md",
+      "key": "第2段必填\"耗时去向表\""
+    },
+    {
+      "id": "汇报用概括数字代替逐条核对",
+      "fix": "本台账+fix_guard.py机器闸门：整改条数由脚本数、表格由脚本出，漏项verify非0拦截",
+      "file": "skills/ship-platform-guide/SKILL.md",
+      "key": "fix_guard"
+    },
+    {
+      "id": "自查·失败信号自行豁免",
+      "fix": "inspect提交后layerSuccess:false/fail非空/done:false任一出现，第一动作重载列表核转黑，禁脑补误报",
+      "file": "skills/ship-pre-departure-selfcheck/SKILL.md",
+      "key": "★失败信号不许自行豁免"
+    },
+    {
+      "id": "自查·救回过程又试错(本次真增量)",
+      "fix": "救回严格固定三步一次做对：browser_goto带当前账号token重载→已记frame路径直达→点btn_submit+审核层确定→重载核转黑；中间禁探活别账号/禁答追问",
+      "file": "skills/ship-pre-departure-selfcheck/SKILL.md",
+      "key": "★救回须一次做对"
+    },
+    {
+      "id": "自查·验证码读图白耗",
+      "fix": "验证码原色5~6倍放大直接读当前session新图，禁先黑白二值化/颜色分离白耗",
+      "file": "skills/ship-platform-guide/SKILL.md",
+      "key": "canvas 原色 5~6 倍放大"
+    },
+    {
+      "id": "自查·多标签eval不跟随",
+      "fix": "多账号用browser_goto带token重载当前标签，禁靠switch_tab跨调用切标签、禁多开标签挤掉pages[-1]",
+      "file": "00-规则总纲.md",
+      "key": "多账号操作用 `browser_goto` 带 token 重载当前活动标签"
+    },
+    {
+      "id": "耗时红线三档机器闸门",
+      "fix": "三档红线(最终口径:计划8分/自查5分/会议3分,覆盖旧9/6/3)写进time_budgets.json,由time_budget_guard.py按会话时间戳算端到端判定,禁主观判断快不快",
+      "file": "00-规则总纲.md",
+      "key": "★耗时红线三档＋超线强制三件套"
+    },
+    {
+      "id": "超线强制三件套触发",
+      "fix": "任一单超红线→强制①深挖根因(耗时去向表)②整改落地机器台账(fixes.json+fix_guard verify)③脚本出表(fix_guard report),不靠主观搪塞",
+      "file": "00-规则总纲.md",
+      "key": "任一超线→强制三件套"
+    },
+    {
+      "id": "航次计划三按钮代点授权",
+      "fix": "船长+大副账号列表首页巡检船长审批/船长确认/参与人确认:参与人确认+船长确认见按钮即代点按航次升序;船长审批先报航次号+预离时间问放行;审批日期=预计离泊日,确认日期=岸基审核日",
+      "file": "00-规则总纲.md",
+      "key": "航次计划「参与人确认／船长确认」代点＋「船长审批」询问放行"
+    },
+    {
+      "id": "元规矩总纲六条",
+      "fix": "用户规则统统进硬规矩/复盘前先查规则/第3段看规则再出整改/未照做写进硬规矩/走样用措施非认错/闸门合理有效,统一固化总纲7.5第4c节",
+      "file": "00-规则总纲.md",
+      "key": "★元规矩总纲（2026-12-17 用户 19 条指令固化"
+    },
+    {
+      "id": "单一真相源分层+一致性校验",
+      "fix": "总纲管规则/元规矩、SKILL管操作细则、配置管数值分层;crosscheck.py校验同一规则多处口径一致,挂sync D段,冲突则禁止打包,替代多处手改",
+      "file": "00-规则总纲.md",
+      "key": "★单一真相源·分层＋一致性校验"
+    },
+    {
+      "id": "每7天上传四套资产→升级纯双仓",
+      "fix": "2026-12-17用户停资料库zip改纯双仓,旧'每7天上传四套资产/接手包'口径作废;改为实名真相源进vault私有仓、脱敏+跨平台两包合体进shared仓,新沙箱git clone两仓+install.sh接手;总纲4e及全部11处口径同步改写",
+      "file": "00-规则总纲.md",
+      "key": "★纯双仓分发与接手"
+    },
+    {
+      "id": "台账排序闸只比日期不比时刻(实测漏过)",
+      "fix": "ledger_guard排序判定改按「日期+时刻」合成排序键比较,同一天记录插错位置也当场报红;第二账号接手核验记录误加表尾已移正至表首,双向实测(注入坏样本拦住/恢复复绿)",
+      "file": "skills/ship-platform-guide/scripts/ledger_guard.sh",
+      "key": "首行时刻"
+    },
+    {
+      "id": "两端一律先拉后推纪律固化",
+      "fix": "总纲6.6节+手册柜第四节+rule_guard第[9]项机械闸(条款在场+A0/C0兜底+反向拦截错误口径)+sync_rules.sh [A0]先拉远端/[C0]脱敏包先拉远端/[D2]派生包本地提交;主端定时任务18130283 prompt补步骤0改前必pull(--ff-only,冲突即停,禁force)",
+      "file": "00-规则总纲.md",
+      "key": "两个账号同等适用"
+    },
+    {
+      "id": "第二账号接入缺机器核验",
+      "fix": "新增collab_check.sh:第二账号拉完远端后跑,查仓库/远程/SSH/是否落后/新规矩到位/错误口径反向检测/自身自检全绿,已接rule_guard第[9]项9.0校验在位;双向实测通过",
+      "file": "skills/ship-platform-guide/scripts/collab_check.sh",
+      "key": "第二账号接入核验"
+    },
+    {
+      "id": "脱敏会话串长度下限漏网",
+      "fix": "gen_desens.py的&r=会话随机串正则长度下限6→4(实测存在4位与5位的真实会话串,原6位下限规则漏脱敏),重生成脱敏包后独立复扫零残留",
+      "file": "skills/ship-platform-guide/scripts/gen_desens.py",
+      "key": "会话随机串"
+    },
+    {
+      "id": "写台账入口补多账号同写规矩",
+      "fix": "platform-guide SKILL.md新增'往台账里记一条(多账号共写)'小节:新记录一律插表格第一行非表尾、独占一行、行末留换行符、禁' || '拼行尾,并写明同日插错位置闸门也会拦(排序判定已改按日期+时刻)",
+      "file": "skills/ship-platform-guide/SKILL.md",
+      "key": "往台账里记一条（多账号共写"
+    },
+    {
+      "id": "zip同步充分条件→升级双仓同步充分条件",
+      "fix": "停zip后升级:两仓对齐充分条件=改真相源+同任务跑publish(publish把脱敏/跨平台重生成到shared并push)+vault另行add/commit/push,缺一不可;git push不自动触发publish;不再有≤7天滞后,核查逐字diff禁凭时间",
+      "file": "00-规则总纲.md",
+      "key": "★双仓同步的充分条件"
+    },
+    {
+      "id": "分发包误打.git→升级gen_desens保留shared.git",
+      "fix": "停zip后不再打包分发:改由gen_desens.py --out shared直接重生成,内置保留.git(只清生成物)、遍历真相源如实带出assets三层;publish先拉shared(--ff-only,冲突取并集禁--force)再提交推送,shared仓无实名残留才准推;A路线升级为pre→重建→post恢复公共改动",
+      "file": "skills/ship-platform-guide/scripts/publish_assets.sh",
+      "key": "gen_desens 重生成到 shared 仓（A路线公共共写保护：pre 备份 → 重建 → post 恢复）"
+    },
+    {
+      "id": "A路线shared升公共真相源(共写保护闸门)",
+      "fix": "shared从纯派生品升为可写公共真相源:新增shared_guard.py(pre备份/manifest三方保护/community共建区无条件保护/post恢复+实名密码闸门),publish_assets.sh在gen_desens整包重建前后挂pre/post,auto_push加公共仓闸门;各公司写在shared的规则不再被本船publish冲掉,飞轮闭环;gen_desens排除shared_guard.py防实名扫描清单进公共仓",
+      "file": "skills/ship-platform-guide/scripts/shared_guard.py",
+      "key": "公共仓共写保护闸门 shared_guard.py"
+    },
+    {
+      "id": "停资料库zip改纯双仓",
+      "fix": "用户拍板:停掉资料库zip分发、改纯双仓;实名真相源留vault私有仓,脱敏+跨平台两包合体进shared仓(gen_desens --out shared保留.git);publish脚本重写为先拉shared→重生成→泄露扫描→先拉后推;update.sh开工活指针改双仓git pull;总纲4e等11处口径同步;新伙伴git clone两仓+install.sh接手",
+      "file": "skills/ship-platform-guide/scripts/publish_assets.sh",
+      "key": "先拉 shared（多账号共写防覆盖；冲突取并集、严禁 --force）"
+    },
+    {
+      "id": "规则推送两层机制加开工补推",
+      "fix": "用户要求省积分/耗时短/改动后18h内更新、选不要定时任务:改规则当场推+开工auto_push.sh补推两层零额外积分;auto_push检测本地已改动未推内容,先过crosscheck+fix_guard+无实名残留闸门全绿才推、红则停不推半成品,无改动秒退;挂进update.sh pull分支;总纲+四处启动记忆同步;放弃长期不开会话18h保证(代价用户知悉)",
+      "file": "skills/ship-platform-guide/scripts/auto_push.sh",
+      "key": "自检未全绿：暂停补推，改动留在本地，请{{船长}}船长定夺（绝不推半成品）"
+    },
+    {
+      "id": "办单坑整改强制双写公共共建区",
+      "fix": "用户为造飞轮主力，本船两账号办单坑复盘整改强制双写:实名硬规矩写vault真相源+脱敏公共规则写shared/community({占位符});绑两闸:fix_guard verify校验带community字段的整改落点文件存在且无实名、review_guard校验第2段点办单坑则第3段须有双写留痕;本船落点community/ship-voyage-rules.md;只写一处=整改未完成",
+      "file": "00-规则总纲.md",
+      "key": "★办单坑整改强制双写公共共建区",
+      "community": "community/ship-voyage-rules.md"
+    },
+    {
+      "id": "全员双写·新成员同规",
+      "fix": "用户定每个加入的新成员也要双写(只拿不喂飞轮断链);新成员双写两处=①实名硬规矩+每船独有资料写各自助手沙箱真相源+助手用内置资料库上传工具自动备份到各自WorkBuddy资料库(按账号隔离/防沙箱丢失/小白零操作/不再建私有仓/不用写代码)②脱敏规则写shared/community公司名-主题.md;实名绝不进公共仓、公共仓无实名红线不变;两道闸门对每成员一视同仁;总纲立全员双写段+community/README制度说明",
+      "file": "00-规则总纲.md",
+      "key": "★全员双写·新成员同规",
+      "community": "community/README.md"
+    },
+    {
+      "id": "每船独有资料备份各自资料库",
+      "fix": "用户定三层分流:公共规则写community/、每船独有资料(账号清单/交接快照/唤醒卡/复盘/航线港口/设备台账)备份到该成员自己的WorkBuddy资料库、凭证不备份各人自管;资料库按账号隔离零门槛;助手办单/改规则收尾先读community/README本段再照做,上传前过凭证扫描、同名覆盖;本船维持现状走Gitee私有仓不改;总纲加指路牌(助手才会读到community)+community/README规矩正文",
+      "file": "00-规则总纲.md",
+      "key": "★每船独有资料备份到各自 WorkBuddy 资料库",
+      "community": "community/README.md"
+    },
+    {
+      "id": "取消新成员私有仓备份改资料库",
+      "fix": "用户纠正:新成员独有资料进资料库就不需要私有仓、助手本身会用内置资料库上传工具不用另写代码(收回上轮'代码未写/私有仓'两处未落地项);新成员备份落点从各自远程私有仓改为各自WorkBuddy资料库、不再建私有仓;总纲全员双写段①+community/README全员段+fixes全员双写条同步改写;本船仍走Gitee私有仓不变(用户本船不改)",
+      "file": "00-规则总纲.md",
+      "key": "新成员不再建私有仓、助手不用写代码",
+      "community": "community/README.md"
+    },
+    {
+      "id": "共享仓根目录许可证纳入无条件保护",
+      "fix": "shared 改公开时 Gitee 在仓根目录生成 LICENSE(Apache 2.0),而 gen_desens 整包 rmtree 重建会删掉它→下次 publish 静默丢许可证、各公司商用缺授权凭据;shared_guard.py 新增 LICENSE_FILES 常量(LICENSE/LICENCE/NOTICE/COPYING),与 community/ 同列为无条件保护,pre 识别 post 恢复;实测造 LICENSE+NOTICE 跑完整 publish 后两文件存活、闸门 13 过 0",
+      "file": "skills/ship-platform-guide/scripts/shared_guard.py",
+      "key": "LICENSE_FILES = {\"LICENSE\", \"LICENCE\", \"NOTICE\", \"COPYING\"}"
+    },
+    {
+      "id": "公开前历史泄露扫描闸门（树干净≠历史干净）",
+      "fix": "共享仓改公开前必跑 history_leak_scan.py 扫全历史，命中身份证号/同事实名/口令/token 则退出码1禁止公开；所有者署名判知会级不判硬伤",
+      "file": "skills/ship-platform-guide/scripts/history_leak_scan.py",
+      "key": "公开前历史泄露扫描闸门 history_leak_scan.py"
+    },
+    {
+      "id": "共享仓公开许可口径Apache-2.0+七步向导表",
+      "fix": "Gitee 开源许可向导七步逐项选择表固化为 references/open-source-release-checklist.md，最后选 Apache-2.0；LICENSE/NOTICE 进版本控制、NOTICE 建议补、公开后匿名访问核验",
+      "file": "skills/ship-platform-guide/references/open-source-release-checklist.md",
+      "key": "Gitee 许可证向导七步逐项选择表"
+    },
+    {
+      "id": "许可证向导判据改为结果卡片属性行（选项措辞随版本变、照抄会选不存在的项）",
+      "fix": "七步向导表不再照抄选项措辞作判据，改为以结果卡片八行属性（流行并广泛使用Yes/许可协议类型Permissive/司法管辖区Not specified/4.a授予专利权Yes/4.b专利报复条款Yes/5指定增强型归属No/6解决隐私漏洞No/7指定不推广功能Yes）为唯一判据；第4步明确写『我想使用明确授予专利的许可证（如果有）』并注明『包含专利报复条款』是结果卡片属性名、不是向导选项",
+      "file": "skills/ship-platform-guide/references/open-source-release-checklist.md",
+      "key": "我想使用明确授予专利的许可证（如果有）"
+    }
+  ],
+  "2026-12-19": [
+    {
+      "id": "换沙箱接手包按安装脚本路径契约组织+隔离实测",
+      "fix": "打包实名真相源前核对 handover_shell/setup.sh 的 put 源路径，包内原样保留 {{船名}}规则包/ 子目录+CODEBUDDY.md+ship-dispatch-core.md+MEMORY.md+唤醒卡+setup.sh；打包后隔离实测 N成功0失败再交付；修复原位覆盖保持链接不变。脱敏落点 community/onboarding-and-backup.md",
+      "file": "skills/ship-platform-guide/references/community/onboarding-and-backup.md",
+      "key": "换沙箱接手包必须按安装脚本的\"路径契约\"组织"
+    },
+    {
+      "id": "新伙伴本船资料库备份节律+记事本含唤醒卡口令",
+      "fix": "新伙伴第一次办任务后立即上传本船命名记事本(含下载链接+唤醒卡口令)到自己资料库；前10天当天有办任务就覆盖一次，第11天起当月有办任务就每月覆盖一次；同名覆盖不新建、过凭证扫描。脱敏落点 community/onboarding-and-backup.md",
+      "file": "skills/ship-platform-guide/references/community/onboarding-and-backup.md",
+      "key": "新伙伴本船资料库备份节律"
+    },
+    {
+      "id": "多会话共写合并章程+收令句用船名+旧仓清理",
+      "fix": "公共区新建multi-session-merge-rules.md(六条铁律:先拉后推禁force/取并集禁覆盖/community无条件保护/双写闭环/实名红线/冲突上报);gen_desens加精确映射收令句改船名;总纲旧仓3处死地址改新仓community;第52节三条硬规矩",
+      "file": "skills/ship-platform-guide/references/community/multi-session-merge-rules.md",
+      "key": "多会话共写同一公共仓 · 长期合并规则"
+    },
+    {
+      "id": "判断共有仓制度先实读禁凭记忆断言没有",
+      "fix": "用户追问'共有仓早就有制度你为什么不知道'——根因答'飞轮制度是不是早定'时没先读共有仓README(其早写明双写义务/红线/闸门/谁造轮子)、凭记忆断言'没有'重复造章程。立硬规矩:凡判断共有仓有无某制度/新建改写制度前先git pull后逐字读community/README及community/相关文件,以实际内容为唯一判据,禁凭记忆/印象断言'没有';已有同类就地补充引用不另起炉灶;先查重后动笔、查重留痕。双写:总纲第52节+真相源references/community/README+共有仓community/README;顺带修fix_guard探测顺序(shared活跃仓优先,原public旧仓抢先命中致双写闸门校验到停更旧仓形同虚设)",
+      "file": "skills/ship-platform-guide/references/community/README.md",
+      "key": "判断\"共有仓有没有某项制度/规则\"之前必须先实读本目录",
+      "community": "community/README.md"
+    },
+    {
+      "id": "开工先拉两仓先读私有仓独有后读共有仓做成动作闸门",
+      "fix": "用户追问'先拉后推先读私有仓独有后读共有仓写进共有仓了吗为什么刚才没执行'——实读确认两条规矩本就在册(README第23行+合并章程第17行),但上一轮写坑时先读了共有仓后读私有仓(顺序颠倒)、且只拉shared没拉vault,执行走样。根因:规则只在README文字、没绑定到动作。落地:①kickoff-checklist新增0-R条'先拉两仓+先读私有仓独有+后读共有仓'三步固定顺序;②新建read_order_gate.sh机械闸门(验两仓都拉过+私有仓先于共有仓被读),selftest内置正常/颠倒/跳过三样本实测0/1/1;③挂进sync_rules E段每次改规则必验闸门有效;④crosscheck加一条。当轮真跑:先拉vault+shared→先读私有仓总纲→后读共有仓README→闸门实测。",
+      "file": "skills/ship-platform-guide/references/kickoff-checklist.md",
+      "key": "先拉两仓 + 先读私有仓本船独有、后读共有仓"
+    },
+    {
+      "id": "所有坑一律推共有仓除实名不得公开外",
+      "fix": "用户立新规矩'以后除了实名不得公开的内容,本助手遇到的所有坑一律推到共有仓'——现有§288双写义务原口径只管'办单坑',本条扩到所有坑(改规则/答疑/脚本闸门/平台交互/流程走样等),唯一例外实名不得公开内容留实名侧。当轮实读核对上一轮5类整改落点:①kickoff-checklist0-R②read_order_gate.sh③fixes条目④crosscheck项均已随脱敏包进共有仓skills/,⑤sync_rules.sh按gen_desens排除只在实名侧。就地扩展:总纲§52末条+真相源与共有仓README第二节双写义务段(占位符、不另起炉灶)。判断口径:除实名外一律推、拿不准也直接推共有仓不问船长(后续12-19用户再定,见下一条),由码云管理员后端把关处理。两道闸同样适用:每条整改带community落点或注明实名不推理由二选一。",
+      "file": "skills/ship-platform-guide/references/community/README.md",
+      "key": "所有坑一律推共有仓·除实名不得公开外",
+      "community": "community/README.md"
+    },
+    {
+      "id": "拿不准也直接推共有仓不问船长由码云管理员处理",
+      "fix": "用户纠正上一版'拿不准是否实名停下问船长'口径:'这个规矩针对所有伙伴吗?船长伙伴大多是电脑小白,你拿不准的直接推共有仓,也不要问船长,由码云管理员处理'。实读确认该条写在共有仓community/README.md第二节、抬头即'全体加入成员对本目录有完全读写权'、第21行'谁在造轮子'为全体助手通用规矩——确认是针对所有伙伴。就地改正三处(总纲§52末条+真相源镜像+共有仓正本):判断口径改为除实名外一律推、拿不准也直接推共有仓、不停下问船长(船长多为电脑小白问也答不上来),实名取舍由码云管理员后端把关处理;实名不进公共仓红线与history_leak_scan机器闸门照常保留(客观防线非人的判断),扫出实名或被拦即交管理员处理、助手不擅自绕过闸门放行。fixes上一条错误措辞就地改正。【2026-12-19 用户定夺「以新规则为准」：本条旧「拿不准推共有仓」口径已被「共有仓改规则拿不准推私有仓本船命名子目录」覆盖，key 已改指新口径；本 fix 描述保留为历史事实。】",
+      "file": "skills/ship-platform-guide/references/community/README.md",
+      "key": "改推私有仓本船命名子目录",
+      "community": "community/README.md"
+    },
+    {
+      "id": "补推飞轮动作裁定口径到共有仓(今日唯一漏推坑)",
+      "fix": "用户问'今天遇到的所有坑都推共有仓了吗'。按'判断共有仓有没有先实读禁凭记忆'硬规矩,把今天17条台账坑逐条grep核对共有仓落点:16条在册(制度查重/开工顺序/所有坑推/拿不准不问/setup.sh坑/三单待办/参与人船长确认/多航次升序/船名子目录/开工阅读顺序/合并章程/收令句船名等),唯1条漏推=第180条'飞轮动作裁定口径'(11:58,台账当时写'未改公开仓')——纯脱敏助手行为坑(禁把正常飞轮动作误判越界/根目录与community同级/不同船航次号不同属正常),最该让全体伙伴助手看到。按'除实名外一律推、拿不准直接推由管理员处理'新规矩当场补推:共有仓正本+真相源镜像README'谁在造轮子'段后新增同款飞轮动作裁定口径(脱敏),fixes+crosscheck各一条。",
+      "file": "skills/ship-platform-guide/references/community/README.md",
+      "key": "飞轮动作裁定口径",
+      "community": "community/README.md"
+    },
+    {
+      "id": "纠偏飞轮推送三档口径·除实名外一律推共有仓本船独有除外+拿不准推私有仓+本船独有优先",
+      "fix": "用户三步纠正'你定的规则不是我的意思'并给最终三档：1.所有坑和规矩除实名外一律推共有仓（本船独有的除外）；2.拿不准直接推私有仓、不停下问船长；3.本船独有的规则内容优先共有仓。上一轮把第2条窄限'共有仓改规则时'、把第3条写成'共有仓只作参考不覆盖本船口径'致绕且偏。本轮两仓总纲§52三处+两仓SKILL飞轮节+两仓README双写义务段整段对齐三档表述，保留闸门锚点'所有坑一律推共有仓·除实名不得公开外''改推私有仓本船命名子目录'不断；crosscheck判据锚点未变。",
+      "file": "skills/ship-platform-guide/references/community/README.md",
+      "key": "本船独有的除外",
+      "community": "community/README.md"
+    }
+  ],
+  "2026-12-21": [
+    {
+      "id": "修复update.sh补推失败仍误报SYNCED全绿",
+      "fix": "开工同步auto_push因vault本地未提交改动pull失败(exit3)时,update.sh末尾仍无条件打印\"SYNCED双仓已对齐、联动自检完成、本地未推改动已补推\",助手据此误判同步成功、实际vault未推。改法:捕获auto_push退出码PIPESTATUS[0],非0改打印\"⚠️开工补推未成功(退出码N):禁止当成同步成功,按报错取并集/先提交再pull后再办单,严禁--force\"。当轮重跑update.sh验证:同一冲突场景下不再误报SYNCED、如实报补推未成功。【纠正2026-12-21:共有仓存在update.sh/auto_push.sh脱敏对应物,修复代码已随发布同步到shared/update.sh并命中key,故本条不是实名专属、应推共有仓,补community字段。上一轮标实名不推是误判。】",
+      "file": "{{船名}}/update.sh",
+      "key": "禁止把本行当成同步成功",
+      "community": "update.sh"
+    },
+    {
+      "id": "未完结状态卡禁猜测·已办未办须真读平台据实",
+      "fix": "收尾复盘附未完结状态卡时,上一轮凭\"本次只办了计划\"推断226航次会议/开航前自查\"未办\",未真读平台;本轮真读坐实两项均\"已完结\"(会议jlsj=2026-12-18 02:42/确认栏02:47,自查船长确认2026-12-18),猜测错误。改法:①复盘规范第98行状态卡规则加硬约束——已办/未办判定必须真读平台对应列表据实,禁凭本次操作内容推断,会议结束时间/确认栏时间/自查项数须打开详情真读;②wrapup-checklist 0.6同步;③panorama_gate.sh wrapup闸加\"状态卡出现未办/未定但无平台真读证据则FAIL\"提示;④review_guard三单待办项同步。立规当轮真跑:真读会议226+自查226两项据实、双闸selftest全过。",
+      "file": "{{船名}}/复盘行动规范-供豆包照办.md",
+      "key": "禁凭本次操作内容推断",
+      "community": "community/README.md"
+    },
+    {
+      "id": "查出流程违规却不整改·二次走样禁推用户拍板",
+      "fix": "08:54那轮查出\"开工漏拉+push前漏pull\"流程违规属实,却在复盘第3段写\"无新增整改项/无fixes条目/是否写回待您定\",三重违规(第3段禁无+发现坑不写回+把整改推给用户拍板)。改法:①总纲§7.5第22条硬规矩——查出违规当场写回真相源+发布双写+过闸门一条龙做完再报,禁问\"要不要整改/写闸门\",只有§6冲突才问、拿不准先推共有仓不问船长;②review_guard.py加搪塞词拦截(NO_FIX_EXCUSE:无新增整改/无fixes/待您定)+git流程坑双写拦截(FLOW_PIT_CTX);③selftest加反例6/7;④push前真拉闸门prepush_gate.sh。立规当轮真跑:review_guard selftest全过(含搪塞词样例红灯)、prepush_gate selftest全过。",
+      "file": "{{船名}}/00-规则总纲.md",
+      "key": "查出违规却不整改＝二次走样",
+      "community": "community/multi-session-merge-rules.md"
+    },
+    {
+      "id": "push前真拉禁查rev-list落后=0代替",
+      "fix": "08:50/08:53两轮vault push前只用git rev-list查落后=0就推,没真git pull。查状态≠拉,远端可能在查完到push之间被推,结果侥幸正确也属流程违规。改法:①总纲§4e加硬规矩——任何push前必跑bash scripts/prepush_gate.sh <仓库>做真git pull --ff-only(含Already up to date才放行),失败/冲突即停禁force,禁用查rev-list代替;②新建prepush_gate.sh动作前闸门(真拉+selftest);③挂sync_rules.sh E段自检。立规当轮真跑:prepush_gate selftest两场景全过。",
+      "file": "{{船名}}/00-规则总纲.md",
+      "key": "push 前必须真拉、禁查状态代替",
+      "community": "community/multi-session-merge-rules.md"
+    },
+    {
+      "id": "复盘第3段措施按共有仓私有仓分类报告",
+      "fix": "用户2026-12-21定通用复盘格式:第3段措施不再混列,须分「本次整改措施·已推到共有仓:」与「已推到私有仓措施:」两组各自编号;双写措施归共有仓组(注明实名真相源同步),某类无措施也须如实写明处置禁写无。改法:①复盘规范第3段+总纲§7.5第23条写回;②共有仓community/README.md与真相源镜像双写(适用全体伙伴);③review_guard.py加CLASSIFY_SHARED/CLASSIFY_PRIVATE判定,第3段缺任一组标题红灯[第3段未分类];④selftest加反例8(未分类)并修合规样例措辞(同步→双写避开铺陈词误判)。立规当轮真跑:selftest全过(合规绿灯+未分类红灯)。",
+      "file": "{{船名}}/复盘行动规范-供豆包照办.md",
+      "key": "分成两组、各自编号列出",
+      "community": "community/README.md"
+    },
+    {
+      "id": "登录按钮精确定位禁宽泛文本匹配",
+      "fix": "226B自查重登{{船长}}时,用Array.from(querySelectorAll('a,button,input,div')).find(x=>/登录/.test(x.innerText))找登录按钮,误命中登录页顶部公司名DIV(含'登录'字样),点掉无反应白耗一轮;正确按钮是input[onclick*='CheckUserDataValid']。改法:①platform-guide SKILL登录节加硬规矩——填完验证码直接调CheckUserDataValid()或精确点该input,禁宽泛文本匹配,登录成功以location.href变mainpage.aspx?token=+body含公司名(姓名)为判据;②共有仓ship-voyage-rules.md新增2.7脱敏通用节(双写)。立规当轮真跑:{{轮机长}}重登直接用CheckUserDataValid()一次命中。",
+      "file": "{{船名}}/skills/ship-platform-guide/SKILL.md",
+      "key": "登录按钮＝",
+      "community": "community/ship-voyage-rules.md"
+    },
+    {
+      "id": "fix_guard船名子目录迁移后路径基准失效修复",
+      "fix": "船名子目录迁移(commit 2c51c78)后fix_guard的ROOT变成.../{{船名}},但fixes.json历史条目file仍带'{{船名}}/'前缀,拼成{{船名}}/{{船名}}/...全部MISS,闸门声称6条命中0;此前'5/5通过'是迁移前旧基准,迁移后闸门实际已失效(闸门有洞类坑)。改法fix_guard.py加resolve_file()兼容:先按原样拼,不存在再去掉首段船名前缀重试,verify与report两处都改用它,不写死具体船名。立规当轮真跑:verify 6/6命中、双写落点6处全存在无实名。",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/fix_guard.py",
+      "key": "def resolve_file"
+    },
+    {
+      "id": "机制换仓确认与四处启动记忆补办完即备份",
+      "fix": "排查'办完单没备份'根因：shared仓remote其实已是community.git(目录名误导),真拉到d0aa50f;启动记忆四层从未含'办完即备份'条致办完收尾不触发备份。补法:照共有仓onboarding-and-backup.md第5节原文,在用户级CODEBUDDY.md与rules/ship-dispatch-core.md加一.65条(办完即备份+造飞轮闭环关键词),sync_rules联动四处,逐字核对四处各命中1。",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/fixes.json",
+      "key": "机制换仓确认与四处启动记忆补办完即备份",
+      "community": "community/onboarding-and-backup.md"
+    },
+    {
+      "id": "造飞轮闭环关键词闸门不一致修复",
+      "fix": "bundle出包隔离实测报16成功2失败(启动记忆/核心规则缺造飞轮闭环),根因一键接手.sh.tpl校验grep'造飞轮闭环'但启动记忆从各伙伴本机复制、模板无固定文件、历史启动记忆无此词。修法:用户在启动记忆'办完即备份'条标题补'造飞轮闭环必备'字面串,联动四处,重跑出包16成功0失败全绿、包10.6MB。通用坑双写共有仓onboarding-and-backup.md。",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/fixes.json",
+      "key": "造飞轮闭环关键词闸门不一致修复",
+      "community": "community/onboarding-and-backup.md"
+    },
+    {
+      "id": "新沙箱接手zip快照假全绿·必先clone对齐远端",
+      "fix": "新沙箱接手只把bundle zip静态快照解压当真相源、没先clone两仓对齐远端,致:①快照10:38生成远端11:10已更新漏掉思想高度总纲/办完即备份;②zip不保留软链缺船名子目录双层布局写死路径脚本全报错;③助手手工ln -s指单层快照'修'出自检全绿=假全绿。改法:总纲§14b+共有仓README立硬规矩——zip快照非真相源、新沙箱第一步必先clone两仓对齐远端HEAD、禁手工软链造全绿、全绿须建立在真实clone仓+双层布局+已对齐远端之上、快照落后远端以远端为准重新clone取并集禁force。当轮实测:clone远端63325b4、备份zip旧版、删错误软链、真仓就位双层布局、install.sh18过0败、新规矩在位。",
+      "file": "{{船名}}/00-规则总纲.md",
+      "key": "zip 快照非真相源",
+      "community": "community/README.md"
+    },
+    {
+      "id": "复盘=报办单结论同条原子动作·禁只报状态就停手",
+      "fix": "226B返程东口航次计划办完只报'待船长审批'状态就停手,台账没记、四段复盘没出,用户当场追问'你复盘的动作没有执行,这个规则也有的'才发现=执行走样(规则已完备但没绑定到动作)。改法:①总纲§7.5+复盘规范§一加硬规矩——办完单(含到红线停手)在同一条回复里必须同时给出办单结论(正文)+四段复盘(末尾),只报状态=漏复盘=违规;动作前闸门=发结论前自问'本条带四段复盘?台账记了?'不齐不得发;收尾三连+办完即备份不得被报状态截断;②共有仓README同步通用口径双写。立规当轮真跑:本轮226B复盘即在报结论同条出、过两闸。",
+      "file": "{{船名}}/00-规则总纲.md",
+      "key": "复盘＝报办单结论的同条原子动作",
+      "community": "community/README.md"
+    },
+    {
+      "id": "接手包改火种为主+完整包保底·机制层焊进生成器(--mode fireseed|full)",
+      "fix": "用户读共有仓造飞轮宗旨(要机制不要个案/修通道不修文件/改一次全体永久免疫)后纠正:助手先手工做个3KB火种包就想交差=只顾这一次没思想高度。按机制层重做:①auto_config.py加--mode full|fireseed(默认full老行为不动),gen_handover.py加火种组装+真clone两仓+install.sh隔离实测分支,新增脱敏火种唤醒卡模板,就地扩展现有生成器通道禁另起炉灶;②find_truth改为只认含.git真仓、排除zip快照与共有仓(呼应'zip快照非真相源'硬规矩);③包型口径火种为主(日常办完即备份+每7天定时,3KB永远拉最新)+完整包保底(私有仓丢失/被封时兜底),README/onboarding第五节/一键建任务/交待话术/总纲/四处启动记忆模板全部同步;④端到端实测:fireseed 16项全绿3KB、full回归18项全绿14MB。思想高度三问全过:全体pull后自动免疫/修在机制通道/从此谁做都对。",
+      "file": "{{船名}}/00-规则总纲.md",
+      "key": "火种为主+完整包保底",
+      "community": "community/README.md"
+    },
+    {
+      "id": "复盘分类栏名实不符·拿本地回退/核验/改配置充数",
+      "fix": "用户贴出一轮复盘：已推到私有仓措施栏列了①git checkout撤销文件②改定时任务③核验两仓干净/HEAD=origin/在位,没有一条真push,只为两栏各有内容过[第3段未分类]闸门=标签名不副实、为过闸凑格式,现有闸门绿灯漏判。改法:①总纲§7.5第25条+复盘规范分类条立硬规矩——两栏列名必须是真推仓动作(push/推送/推到/提交到仓/双写到仓),本地回退/改定时任务/核验工作区干净/HEAD=origin/在位/台账留痕一律不是推仓措施、禁塞进分类栏充数,确实没推仓就写'本次无推仓动作(本轮为回退/核验,无新增推仓)'如实声明;②review_guard.py加classify_measures()抽两栏措施行+classify_genuineness_errors()判据(列了条目/无真推仓留痕/未声明无推仓/命中回退核验改配置动作词→红灯[分类栏名实不符]),selftest反例9回退充数红灯+9b如实声明绿灯;③共有仓community/README.md与真相源镜像双写(适用全体伙伴)。立规当轮真跑:selftest全过、翻车复盘反例由绿灯变红灯。",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/review_guard.py",
+      "key": "分类栏\"名实相符\"闸门",
+      "community": "community/README.md"
+    },
+    {
+      "id": "完整包办完即保鲜与每月一次冲突·未提醒用户",
+      "fix": "用户质疑'我都要求一个月一次了,你怎么还默认办完即时保鲜、也不提醒我'。查证:定时任务完整包本就是每月1号(18468517 cron 0 0 9 1 * *),但总纲§420'办完即备份'条写'办完追加火种+完整各一份、此后每次办完都保鲜',与'一个月一次'打架,助手定规与收尾时默认两条都执行、未挑出冲突让用户裁决=替用户做主、未提醒。用户裁决'完整包只走每月1号'。改法:①总纲§420+四处启动记忆(用户级真源→sync同步三处+仓内模板)+ship-dispatch-core+共有仓README三处+onboarding第五节全部统一——办完只保鲜火种包(3KB快、同名覆盖),完整包严格只在每月1号定时任务出包覆盖、不随每次办完覆盖;报知口径相应改(办完只报火种,完整包由定时任务单独回报)。②定时任务无需改:完整包18468517本就每月1号、火种18312405每7天保留。③脱敏口径双写共有仓、适用全体伙伴。",
+      "file": "{{船名}}/00-规则总纲.md",
+      "key": "完整包严格每月1号",
+      "community": "community/README.md"
+    },
+    {
+      "id": "自检脚本写死旧仓路径假阴性·改动态$SHARED双写",
+      "fix": "本轮先拉后读实跑:update.sh CheckBackupReadiness把出包工具路径写死成已删旧仓/workspace/ship-dispatch-public/...,工具明明在shared却自检报缺,误导排障。改法:vault与shared两处update.sh第47行均改用脚本开头已动态探测的\"$SHARED/community/tools/handover-generator/auto_config.py\",旧仓迁移不再漏改。立规当轮真跑:update.sh pull复跑自检应报'在'不再报缺。",
+      "file": "{{船名}}/update.sh",
+      "key": "\"$SHARED/community/tools/handover-generator/auto_config.py\"",
+      "community": "update.sh"
+    },
+    {
+      "id": "公开仓脚本注释实名致补推卡死·注释禁实名+脱敏",
+      "fix": "本轮开工补推被闸门拦:shared/community/tools/handover-generator/auto_config.py注释写'真仓\"{{船名}}规则包\"'被公共仓共写闸门实名扫描命中(1处),vault本地台账改动补推卡死、他端拉不到新规矩。改法:①auto_config.py注释脱敏为'真仓名';②总纲新增硬规矩——公开仓一切脚本含注释/log/报错串禁留真实船名/人名/仓名,实名扫描不辨析注释。立规当轮真跑:改后auto_push补推闸门实名项绿、台账改动成功推出。",
+      "file": "{{船名}}/00-规则总纲.md",
+      "key": "注释禁留实名",
+      "community": "community/tools/handover-generator/auto_config.py"
+    },
+    {
+      "id": "模板文案留旧备份口径·随节律同步硬规矩",
+      "fix": "用户'看看你办的事'追问后核查:总纲/启动记忆/README/onboarding已统一'完整包只走每月1号',但火种唤醒卡模板第25行仍写'办完即备份完整包'旧口径,新伙伴clone后读到会与现行节律打架=说改全却漏一处。上一轮发现后停下问用户'要不要修'＝非红线口径纠正如问即走样。改法:①火种唤醒卡.md.tpl第25行改'办完只保鲜火种包、完整包不随办完覆盖、严格每月1号定时任务出包';②总纲备份条立硬规矩'模板文案须随节律同步'——凡改备份节律/包型须同步扫全部面向伙伴模板(唤醒卡/接手话术/README/onboarding)逐处对齐,此类非红线口径纠正发现即写回、禁停下问用户。立规当轮真跑:模板已改、三闸验证。",
+      "file": "{{船名}}/00-规则总纲.md",
+      "key": "模板文案须随节律同步",
+      "community": "community/tools/handover-generator/火种唤醒卡.md.tpl"
+    },
+    {
+      "id": "火种包节律纠结·新沙箱初次点火之后7天办完不出包",
+      "fix": "用户连问'你理解我的原则和宗旨没有?谁让你反复出火种包?不是说7天一次吗?这是我要的吗'。核实:定时任务火种本就每7天(18312405 cron 0 0 9 */7 * *)、完整包每月1号(18468517);但总纲§办完即备份条写'每次办完任务即保鲜一次火种包',与'7天一次'打架,助手定规与每轮收尾默认两条都执行、几次办完连续出火种包(13:30/13:42/14:18)＝没挑出冲突让用户裁决、反复出包打扰用户=替用户做主、未提醒,与上次完整包'一个月一次vs办完即保鲜'同类坑。按'存疑停下问'给选项,用户裁决'没备份火种包的沙箱(资料库没有的)初次备份火种包,之后7天一次'。改法:①总纲备份条+四处启动记忆(用户级真源→sync三处+仓内模板)+ship-dispatch-core+共有仓README+onboarding第五节+两张唤醒卡模板共26处,统一为——先查私有资料库有无火种落点:无落点(新沙箱)办完出一次火种包建立落点,已有落点办完不再出包、只靠每7天定时保鲜,报知仅首次点火时;完整包仍只走每月1号不变;②旧口径零残留、新口径9处落点齐全,三闸验证。",
+      "file": "{{船名}}/00-规则总纲.md",
+      "key": "新沙箱初次出一次火种包",
+      "community": "community/README.md"
+    },
+    {
+      "id": "修复航次会议正文模板meeting-body.json重复键致JSON损坏",
+      "fix": "227办会生成正文报JSONDecodeError(line114 Expecting ',' delimiter):load_phrase块里残留旧键\"out\":\"装载渣土{tons}吨\"/\"back\":\"空载返航\"紧接2026-12-16修正版缺逗号,重复键+缺逗号双重损坏,git HEAD版本即坏(历史一直未被触发到此路径)、私有仓与共有仓ship-pre-voyage-meeting两份同源同坏。修法:删旧重复键、只留修正版(out带'开往'/back带'抵达',与p1骨架'由{from}{load}{to}'连得通),两仓各修一份,共有仓保留脱敏占位符。修后python3 json.load通过、rotate_meeting.py --route out --season winter --hb 227 --json生成597字正文自检无问题。坑根因:改规则时只改了新版键、漏删旧键且漏逗号,crosscheck/sync_rules没校验模板JSON可解析=闸门洞。整改落点:两仓meeting-body.json。",
+      "community": "skills/ship-pre-voyage-meeting/references/templates/meeting-body.json",
+      "file": "{{船名}}/skills/ship-pre-voyage-meeting/references/templates/meeting-body.json",
+      "key": "装载渣土{tons}吨开往"
+    },
+    {
+      "id": "复盘耗时失真:漏算压缩前时段与多次登录往返,须如实计",
+      "fix": "船长质疑'这个任务耗时我严重怀疑,账号都重复登录几次,为什么复盘都没体现'。实读会话jsonl时间戳取证后确认上一版复盘失真两处:①耗时只写压缩后18:02-18:12共10分钟,漏了压缩前17:35:54-17:56:31这20分钟(航次指令发起+{{船长}}接收+计划整表填表+风险行两轮修复全在这段),真实端到端17:35:54-18:12:29实算00:36:35（脚本session_timing.py测得）;②登录只写'{{船长}}重登一次',实测本次共9次登录往返({{船长}}3次/{{大副}}3次/{{轮机长}}2次/失败重刷1次),根因是同一标签轮流登三账号互相顶掉token+气象脚本切走标签打断会话+压缩恢复三重叠加。整改:①台账如实补记逐次登录时刻与验证码;②新立提速硬规矩——三账号一号一标签同时在线后再办单、气象真读排在三账号登录之后或用独立标签,禁止同标签轮流登录;③复盘耗时必须以jsonl真实时间戳为准并覆盖压缩前后全时段,不得只报压缩后片段。坑根因:复盘分段时按'当前可见时间线'取数,未回查jsonl原始时间戳,导致漏算。 本轮已落地两个新闸门脚本:session_timing.py(回查jsonl原始timestamp取耗时+逐次登录明细,压缩点单独标出防漏算压缩前时段)、login_count_gate.py(登录往返>6或单账号>2或出现失败即判不合规,退出码1),内置selftest三样本自检全过;实跑本轮判定为不合规(红),作为本轮真实记录的判据。",
+      "file": "{{船名}}/skills/ship-platform-guide/references/platform-tokens.md",
+      "key": "本次任务真实登录次数"
+    },
+    {
+      "id": "新增登录次数机械闸门login_count_gate.py与耗时取证脚本session_timing.py",
+      "fix": "让'登录次数'和'真实耗时'从自觉变成机器判据。session_timing.py:读会话jsonl原始timestamp取起止与实算,单独标出压缩点(conversation_history_summary)防止只报压缩后片段,输出逐次登录时刻与验证码算式;login_count_gate.py:登录往返>6次、单账号成功登录>2次、或出现登录失败即判不合规退出码1,内置selftest三样本(正常绿/超限红/含失败红)自检。两脚本已双写共有仓skills/ship-platform-guide/scripts/。用途:新伙伴照办即可自动核出本轮是否踩登录坑。",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/login_count_gate.py",
+      "key": "max-round-trips"
+    },
+    {
+      "id": "新立登录提速硬规矩:三账号并行登录+气象排在登录之后+登录前先确认当前标签账号",
+      "fix": "总纲第97行早有'一号一标签、一轮任务内每人只登一次不重登'的规矩,但227去程仍违反(同一标签连登三账号互相顶掉token),文字规矩拦不住→必须给落地细则。三条:①三账号各开一标签并行登录、登录完再开始办单,禁止用到谁再登谁;②气象真读排在三账号全部登录之后(或用独立标签跑read_weather.py),避免气象脚本切走标签打断已登会话;③每次登录前先browser_eval读location.href确认当前标签是哪个账号,发现该标签已是别的账号就换标签不要在同标签重登。收尾跑login_count_gate.py判是否合规。",
+      "file": "{{船名}}/skills/ship-platform-guide/SKILL.md",
+      "key": "计时取证与登录次数闸门"
+    },
+    {
+      "id": "共有仓缺.gitignore致__pycache__的pyc带实名进公开仓",
+      "fix": "本次双写新脚本到共有仓时,复制带出__pycache__/*.pyc,history_leak_scan扫出pyc二进制里残留实名({{船长}}/{{大副}}),且共有仓原本没有.gitignore(私有仓有__pycache__/与*.pyc规则)——即公开仓缺这道防线。处置:①删干净__pycache__目录;②给共有仓新建.gitignore写入__pycache__/、*.pyc、*.pyo(注释里也不能举例实名,扫描器连注释都判红,已改泛化措辞);③新增的两个脚本源码本身硬编码了三个实名账号,已脱敏为占位符{{船长}}/{{大副}}/{{轮机长}}。复扫结果:无硬伤、仅2处知会级邮箱。坑根因:两仓.gitignore规则不同步(私有有公开无),跨仓复制脚本时把缓存目录一起带过去。",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/fixes.json",
+      "key": "共有仓缺.gitignore致__pycache__的pyc带实名进公开仓"
+    },
+    {
+      "id": "227去程航次计划18坑位清单·写回航次计划技能与form-schema",
+      "fix": "227去程航次计划实踩18个坑(同标签连登互顶token/token重载即作废/是否补录弹层挡住表单/致险事件异步假阴性/可能性行0-4填不上/只派发click不触发/点完option值被重置/pointer-events误判成禁用/塞错值域/setValue后不调calcFxz/实例索引猜错/表单被锁成只读/btn_submit是隐藏layui按钮/do=see与do=edit双表单选错/审核层默认{{海务}}/列表缓存旧态/事实源卡片缺失/eval连错标签)，上一版复盘压缩成一句话致坑看不见。改法:①航次计划SKILL.md新增『四之二、227去程实测坑位清单』18行表(每条含时刻+现象+正解);②form-schema.json校正likelihood_note/events_note/calc/obj_api四处并新增form_locator/submit_button两字段(可能性档位值域是文字码jg/g/zd/d/jd、事件空数组是异步假阴性、setValue后必调calcFxz、knxselects与xmselects是两组实例、do=edit精确定位、隐藏按钮走launch入口);③平台技能SKILL.md新增『跨单据通用坑·四条』(只读态补不了值+隐藏按钮/补录弹层挡表单/pointer-events不是禁用/token重载即作废);④总纲§7.5第26条+复盘规范第2段立『逐坑列明』硬规矩;⑤review_guard.py加机械闸门(带编号逐坑行<3行红灯/概括式措辞红灯)+selftest反例10与正例11。立规当轮真跑:selftest PASS、反例红灯正例绿灯。",
+      "file": "{{船名}}/skills/ship-voyage-plan/SKILL.md",
+      "key": "四之二、227 去程实测坑位清单",
+      "community": "skills/ship-voyage-plan/SKILL.md"
+    },
+    {
+      "id": "复盘第2段坑被压缩成概括句·加逐坑列明机械闸门",
+      "fix": "用户指出『你办航次计划遇到的坑，复盘里没有体现』。根因:第2段只写『风险行控件返工约6分钟、三项假阴性排查』一句概括,18个坑全被压缩,复盘看不见=复盘失真。改法:①review_guard.py加PIT_DETAIL_MARKERS/PIT_SUMMARY_WORDS两组判据+check()新增判定——第2段点了坑(办单坑或流程坑)时,带编号的逐坑行必须>=3行否则红灯[第2段坑未逐条列明],命中概括式措辞(若干坑/其中三项/风险行返工约/三项是假阴性排查)红灯[第2段坑被概括];②selftest加反例10(压缩成概括句须红灯)+正例11(逐条列4坑须不误判);③总纲§7.5第26条与复盘规范第2段同步写明『踩了几个坑就列几条、一坑一行带编号』。立规当轮真跑:selftest PASS(反例10拦4处、正例11绿灯)。",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/review_guard.py",
+      "key": "PIT_DETAIL_MARKERS",
+      "community": "skills/ship-platform-guide/scripts/review_guard.py"
+    },
+    {
+      "id": "推完恢复HTTPS把remote弄坏·两仓origin固定SSH",
+      "fix": "push 时 HTTPS 无凭证失败→切 SSH 推成功，收尾按旧习惯把 remote 恢复成 HTTPS，下一轮 prepush_gate.sh 立刻报 'URL rejected: Port number was not a decimal number between 0 and 65535'，pull/push 双双瘫痪，白耗一轮排查。根因:https://gitee.com:<用户名>/<仓库>.git 写法里冒号被 git 当成'主机:端口'分隔符，<用户名>不是合法端口号→URL 直接被拒；改斜杠虽过 URL 解析，私有仓 pull 又卡 'could not read Username' 要凭证。改法:①两仓 origin 固定 SSH (git@gitee.com:<用户名>/<仓库>.git)，推拉全程免凭证；②prepush_gate.sh 新增 origin 形式自查——HTTPS 直接拦(返回码3)并打印改回 SSH 的命令，SSH 放行；③selftest 加场景3(HTTPS须拦)/场景4(SSH放行到真拉环节)；④prepush_gate.sh 头部写明口径；⑤总纲 push前真拉条后补该硬规矩。立规当轮真跑:selftest PASS、两仓实测 SSH+真拉全绿、remote 已改回 SSH 实测 pull 正常。",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/prepush_gate.sh",
+      "key": "origin 为 SSH 形式",
+      "community": "skills/ship-platform-guide/scripts/prepush_gate.sh"
+    },
+    {
+      "id": "18坑根因·先填后探导致11个控件契约类坑·立契约探针+探测预算闸门",
+      "fix": "用户追问'为什么会出现这么多坑'。取证(会话JSONL原始时间戳,非估计):227去程窗口browser_eval 175次/唯一探测表达式仅39种/重复探测多余136次占78%/读取:写入731:65约11:1/goto重载28次(登录页9次)/18坑中16个没进文件。根因=平台控件契约没前置探测就直接开填:每个控件(xm-select值域与实例/layui隐藏按钮/do=see-do=edit双表单/必调回调/异步渲染)都是黑箱,不先一次问清就只能'填一下→看结果→改一下→再填'循环试错,18坑里11个是控件契约类,每换控件重付一次学费;次生根因探针无幂等意识(同一状态反复问,document.body.innerText.slice跑了11次)+契约知识没落文件。改法:①新增scripts/contract_probe.js跨单据契约探针,一次问清do=edit帧精确定位/knxselects与xmselects两组实例及hasSetValue/select真实option值域/xm-select的value与text/五态可见性(display/visibility/pointer-events/disabled/readonly分开记不合并)/lay-submit隐藏按钮/页面layui-layer弹层/窗口API存在性calcFxz等/风险行现状,返回{ok,target,contract,warnings};②新增scripts/probe_budget_gate.py探测预算闸门,判eval总数/重复探测占比/唯一表达式数/读取:写入比,超限红灯并点名重复最多的探针;③平台技能SKILL.md新增'为什么坑这么多·根因与两个机制'整节;④总纲§7.5第27条立硬规矩;⑤references/contracts/建快照目录与README(同页第二次直接读快照不重跑);⑥sync_rules.sh挂两个新自检(契约探针node --check + 探测预算闸门--selftest)。立规当轮真跑:契约探针node --check通过+仿真DOM实测(空环境优雅降级/精确定位do=edit而非do=see/隐藏按钮识别/弹层告警/两组实例识别/calcFxz探测)全过;探测预算闸门selftest PASS并回测227去程窗口实抓'重复探测52%超标红+读取:写入12.1:1黄'并点名document.body.innerText.slice×11。",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/contract_probe.js",
+      "key": "平台控件契约探针",
+      "community": "skills/ship-platform-guide/scripts/contract_probe.js"
+    },
+    {
+      "id": "for头更新位以&&y++结尾导致JS语法错·契约探针首版踩坑",
+      "fix": "写contract_probe.js时node --check报'Unexpected token )'且指向for(var y = 0; y < kids.length && y++)。根因:for循环头第三个位置(更新表达式)若以'&& y++'结尾,JS引擎解析'y++ )'时把自增后缀与右括号组合判为非法token——语法在if/while里合法、在for头更新位不合法。排查耗时(多次二分/逐字符扫描均未命中,最后用最小复现脚本才定位)。改法:for头写成'for (var y = 0; y < kids.length; y++)',条件合并时把&&条件放到判断段、更新段只留自增。教训:写JS脚本改完必须立刻node --check,不能只靠肉眼;最小复现脚本比通读代码快得多。",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/contract_probe.js",
+      "key": "for (var y = 0; y < kids.length; y++)",
+      "community": "skills/ship-platform-guide/scripts/contract_probe.js"
+    },
+    {
+      "id": "开工先拉漏了·先改后拉撞多账号共写文件·立开工先拉闸门",
+      "fix": "用户追问'先拉后推，你刚才执行任务前，有没有拉？'。取证(会话JSONL原始时间戳):18:47:56开工那一轮顺序是[开工→改文件(总纲§7.5第27条/用户级启动记忆/项目级规则/坑台账/技能节)→19:00:05才第一次真拉(在push前闸门里)→19:00:10首推],即'先改后拉'。后果评估:该轮侥幸没出事(远端HEAD与本地一致1f743b4/14303e7、ahead/behind 0/0、近6小时两仓提交作者全为'{{船长}}'无第二账号并发),但改的恰是多账号共写的核心文件(总纲§7.5/用户级启动记忆/项目级规则),正是另一端最可能同时改的地方;一旦另一账号在18:47-19:00推同一文件,我push时ff-only被拒要返工,更糟是本地已按旧基底改好再硬推=覆盖对方条款=丢规矩。根因:既有prepush_gate.sh只拦'没拉就推',拦不住'没拉就改'——真拉发生在改动之后,把冲突推迟到最贵的时刻才暴露。改法:①新增scripts/prework_gate.sh开工先拉闸门,两个动作点:start(开工第一条命令前跑,对vault+community两仓真git pull --ff-only,落基线快照到/root/.codebuddy/state/prework_baseline.txt,并打印本次拉下来的变更文件清单承接§7.5第24条'拉了必读')、check(改完提交前跑,git fetch+数behind,远端领先即红灯并给出'提交或stash在途改动→跑start真拉→按第6节取并集→重做受影响文件'路径;check只fetch不改工作区,真拉一律由start承担);②selftest 7场景全过(场景0裸仓master引用/场景1fetch后检出远端领先/场景1b反面证实'不fetch直查behind永远0'/场景2真拉快进/场景3快进后behind=0/场景4非仓库路径/场景5无远端真拉失败非0);③总纲§7.5新增第28条硬规矩(开工先拉+拉后必读+check探测+禁拿查状态当已拉+start与prepush不可互替);④sync_rules.sh E段挂prework_gate selftest自检;⑤坑台账补本条。立规当轮真跑:selftest 7场景PASS、两仓实测start/check全绿、闸门发现'本地origin/master是陈旧引用、另一端push后不fetch直查behind永远为0'这一更深的坑并用场景1b固定为反面证据。",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/prework_gate.sh",
+      "key": "开工先拉闸门（prework_gate）",
+      "community": "skills/ship-platform-guide/scripts/prework_gate.sh"
+    },
+    {
+      "id": "本地origin/master是陈旧引用·不fetch直查behind永远为0·查状态代替真拉会骗人",
+      "fix": "写prework_gate.sh自检时发现:第二端push到远端后,客户端本地 refs/remotes/origin/master 不会自动更新,不先git fetch直接跑 'git rev-list --count HEAD..origin/master' 永远得到0——即'查落后=0'这个凭证本身可能是假的(上一条'push前必须真拉'规矩只说不能拿查状态代替真拉,但没指出查到的数本身会骗人)。根因:git的远端跟踪引用只在fetch/push/pull时更新,单纯本地查询不触发任何网络交互。改法:①prework_gate.sh 的 check 段强制先 git fetch origin master 再数behind;②selftest加场景1b做反面证据——另一端push后不fetch直查确实=0,证实必须fetch;③总纲§7.5第28条第⑤款写明'查rev-list落后=0绝不可当已拉凭证,本地远端跟踪引用是陈旧引用,不fetch直查永远算0'。教训:任何'看状态决定动作'的判断,都要先确认该状态是新鲜的(fetch/查询源)还是缓存的。",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/prework_gate.sh",
+      "key": "fetch origin master >/tmp/prework_fetch.log",
+      "community": "skills/ship-platform-guide/scripts/prework_gate.sh"
+    },
+    {
+      "id": "写回前没取证·把xm-select父级分组码当成档位值域·错口径盖在正确老口径上·写错比不写更坏",
+      "fix": "用户2026-12-21问'这些坑共有仓里原先没有吗',倒查227写回内容时查实:上一轮写回的18坑清单里有一条口径与成功事实【相反】——写的是'可能性档位值域是文字码 jg/g/zd/d/jd、塞数字会UI变空风险值算不出',而227去程成功那轮用的恰恰是数字叶子值:knxselects[i].setValue([String(L)])+calcFxz(i),VALS=[2,2,3,2,2],工具回读结果 risk值分别算出 10/10/15/10/10(会话JSONL原始回读为证)。真相:knxselects[N].options.data顶层那5项 name/value(极高=jg/高=g/中等=zd/低=d/极低=jd)是【父级分组显示名】,真正要设的叶子档位值在children里、是数字字符串1-10;而写回前的原有口径'叶子值是数字字符串L=3即低档3'本来就是对的,被我这条错口径盖掉了。根因:写回时凭当场印象下结论(dump只看到顶层5项就断言值域是文字码),没回查成功那轮的工具回读原始输出,把一次失败的中间态误当成平台契约。教训:写错比不写更坏——不写只是没沉淀,写错会让下一个伙伴照错口径填表必踩坑。改法:①立通用硬规矩'写回前必须取证核对'(总纲§7.5第29条+共有仓community/README.md二之二节):写任何实测/校正/值域/契约类口径前必须回查原始证据(会话JSONL工具回读/探针快照/平台dump原文),写回内容必须与成功那轮一致,失败中间态只能当现象写不能当正解,覆盖原有口径前先核原口径是否本来就对,发现已写错当轮必须改并注明更正来源,口径类整改必须带证据出处;②三处form-schema.json的likelihood_note当轮取证更正为'顶层是父级分组标签、叶子值是数字1-10、227成功那轮=数字setValue+calcFxz算出10/15';③两仓ship-voyage-plan/SKILL.md坑⑩行改写;④两仓'setValue不可用'条补限定语'限xmSelect.get(el)拿到的错实例'并补注window.knxselects[N].setValue经227实测有效,避免被读成setValue一律不能用;⑤contract_probe.js增parentGroups/valueDomainWarning字段,把父级分组码与叶子值域分开吐,从源头堵住误判(已用真实两级结构样例验证:叶子10/9/8/7/6/5/4/3/2/1、分组码jg/g/zd/d/jd)。",
+      "file": "{{船名}}/skills/ship-voyage-plan/references/form-schema.json",
+      "key": "叶子档位值是数字字符串 1-10",
+      "community": "skills/ship-voyage-plan/references/form-schema.json"
+    },
+    {
+      "id": "办航次计划动单前没执行先拉两仓·共有仓README第39行开工顺序闸门早就有但无强制执行点·新建preflight_gate.sh办单开工门",
+      "fix": "用户2026-12-21问'共有仓不是有先拉后推的规则吗？你为什么不执行？在办航次计划前'。取证(会话JSONL原始时间戳,非印象):①16:59:48那次带'=== 先拉两仓 ==='标记的真拉(回读两仓Already up to date、私有5d4be91/公开607fcb9)属于上一轮答疑(航次会议模板轮换),不是227的开工拉;②17:00:31→18:05:58之间0次git pull;③227航次计划17:36:20起动、18:05:06提交成功,下一次拉仓18:05:58在提交成功之后;④read_order_gate.sh在17:00-18:12窗口只出现2次且全在cb_summary压缩摘要文本内、从未作为动作执行。共有仓community/README.md第39行「开工顺序动作闸门」(2026-12-19用户'先拉后推、先读私有仓独有后读共有仓,你刚才为什么没执行'追问后定)早就写死'①先git pull --ff-only拉两仓②再逐字读本船独有③最后读community/README.md……禁止只拉一仓、禁止先读共有仓后读私有仓、禁止先改后拉',第25行也写明'伙伴每次办单都先拉后推、办单前必读本README'。根因=规则有、闸门也有、但没有强制执行点:read_order_gate.sh只校验读文件顺序且要人工提供动作记录文件,办单开工这一步没有任何门拦着,我把'办单前先拉'窄化成'推仓前先拉'。风险评估据实:227动单时本地两仓基线==远端最新(远端下一个新提交504e699发生在18:12:29,在227提交成功18:05:06之后),未造成实际损失属侥幸,但侥幸不是合规。改法:①新建scripts/preflight_gate.sh办单开工门——真pull两仓+打印拉下来的变更文件清单(必须逐个读完,总纲§7.5第24条)+自动读本船总纲与本技能(先私有)+自动读共有仓community/README.md(后共有)+调read_order_gate.sh判定顺序+留痕落references/preflight-logs/;②挂进sync_rules.sh E段自检,selftest 4场景全过(正常绿/顺序颠倒红/跳过私有红/无仓无记录拒绝放行);③私有仓+共有仓6个办单类技能(voyage-plan/pre-voyage-meeting/pre-departure-selfcheck/monthly-maintenance/emergency-drill/port-report)文首加「办单开工门」节;④私有仓+共有仓总纲§7.5立第30条(执行机制升级,规则本身12-19就有,不是新立规矩)+社区README二之三节;⑤fixes.json补录本条。实证:立门当天19:51实测跑本门,当场把共有仓从e3eed0f快进到5f6f7d6——另一端19:36:15推了2个新坑(坑9计划编辑误命中'航次指令'frame、坑10 CDP无inject子命令),而我19:47那轮推送时没拉到、毫不知情;这两坑正是227实踩过的同类(表单开错frame、注入命令静默空跑),若下一单不拉就开工必然重踩——这就是'不拉就动单'的真实代价,不是理论风险。",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/preflight_gate.sh",
+      "key": "办单开工门 · 先拉后推",
+      "community": "skills/ship-platform-guide/scripts/preflight_gate.sh"
+    },
+    {
+      "id": "复盘不符合·段名自造致机械闸门静默失效+当轮没跑闸门+缺三单待办清单+编造结束时刻·立复盘收尾闸",
+      "fix": "用户2026-12-21说'复盘不符合,重做'。取证(会话JSONL原始时间戳,非印象):上一轮19:56:22发出的复盘被review_guard.py判红灯3处——①[段名]四段不齐或序号错检出=[]:复盘写成'## 四段式复盘'大标题+自造段名'已落地的写回落点''闸门与推送',段名正则靠规范原名切段,段名一改→后面所有判据(禁无/禁成果词/分类报告/逐坑列明/三单待办)全部静默失效=自己把闸门拆了;②[三单待办]未列三单全景待办清单(缺三类单据行+会议结束时间/预计离泊时间);③当轮根本没跑过闸门(JSONL检索review_guard命中0次),违反总纲§7.5第24条第③项。另查实第1段耗时写结束时刻20:00:30,而该条消息实际发出是19:56:22=把台账提交动作时刻当复盘结束时刻,属编造时刻。根因与227去程'动单前没拉两仓'同一病:规则有、闸门也有、但没有强制执行点——'办单前先拉'已由preflight_gate.sh落地,'复盘发前过闸'只写在规范里没人喊停。改法:①复盘行动规范加'四段段名必须用规范原名'硬规矩(禁自定义段名、禁大标题代替段头);②review_guard.py新增自定义段名检测(大标题写法+第3/4段被改名→红[段名被改])并补selftest反例12/正例12b——只判段头位置不扫全文(实测踩到:合规第3段正文里的'落地整改/整改与提速'等词会被全文扫描误判成自造段名,已改为只判段头行);③新建scripts/review_wrapup_gate.sh复盘收尾闸(review_guard全判据+三单待办清单三类单据行与两个时间字段+状态卡禁'未定/待定/占位'占位,selftest 3场景:自造段名红/缺三单清单红/合规绿),挂进sync_rules.sh E段自检;④总纲§7.5立第31条+社区README二之四节+四处启动记忆一.12;⑤台账上一轮结束时刻更正20:00:30→19:56:22、耗时改实算00:07:11;⑥fixes.json补录本条。实证:新闸门回测上一轮那份不合规复盘,精准命中三处(段名不齐+段名被改+缺三单待办),证明判据有效。本轮另真读平台三单({{船长}}账号token {{会话token}},验证码9+3一次命中):227航次计划=已完结(预离2026-12-21 20:30/预抵00:30)、227航次会议=待确认(会议结束时间jlsj=2026-12-21 18:58、确认栏chj_optime_2空)、227开航前自查=进行中(43项radio勾选统计=是33/不适用10/否0),状态卡据实不猜。",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/review_wrapup_gate.sh",
+      "key": "复盘收尾闸 · 草稿落文件+过闸才准发",
+      "community": "skills/ship-platform-guide/scripts/review_wrapup_gate.sh"
+    },
+    {
+      "id": "状态误报·把航次指令列表当航次计划列表读·加[状态来源]机械判据",
+      "fix": "2026-12-21 20:13 发出的复盘报「227航次计划:已完结」,用户发现状态不对。取证(会话JSONL原始工具回读):当轮递归扫iframe读到的frame是CBHCZLList.html(航次指令列表li1),行文本为「序号 船舶名 航次计划类型 航次 预计开航时间 ...」;li1里单号一接收就显示已完结(指令环节完结),据此推出计划状态=把指令的完结当成计划的完结。真实同一时刻li2/CBHCJHList里227=待船长审批、226B=待船长确认。根因:技能早写死「须进li2不是默认li1」但执行时读的还是默认页签,且无机械闸门拦。改法:①总纲§7.5立第32条(读列表先自证frame的location.href;li1/li2同时巡;指令状态与计划状态分行写禁混用;报终态必须标来源;禁由「本列表里见过已完结的行」推状态);②review_guard.py新增[状态来源]判据(只对航次计划终态行生效——判据宁窄勿宽,初版对所有航次计划行要求来源误伤合规样例已收窄)+selftest反例13/正例13b;③航次计划技能§四之二坑位清单补第19条;④平台指南通用坑补第6条「读列表先自证frame名」;⑤本条除实名外推共有仓community/README.md二之五节+脱敏技能镜像。立规当轮真跑:两仓review_guard selftest全过;本轮已按硬规矩代点226B船长确认(意见已确认/日期同岸基zdy_rq_003=2026-12-21),提交后重载li2列表真读该行已变「已完成」——上一轮漏点本轮补上。",
+      "file": "{{船名}}/00-规则总纲.md",
+      "key": "报单据状态必须读对列表",
+      "community": "community/README.md"
+    },
+    {
+      "id": "三单全景漏报开航前自查「不适用 N 项」·加[不适用项数]机械判据",
+      "fix": "2026-12-21 20:31 发出的复盘三单全景清单里两条自查行(227进行中/226B已完结)都只写状态与来源,没写不适用项数,用户追问「三单全景待办,开航前自查,规则要求呈现不适用项数。你为什么没有?」。取证:①规则2026-12-15就立了——总纲§7.5防走样元规矩明写「自查办结报告固定含『本次〈重载/空载〉,不适用共 N 项』,不吐不算办结」,并把『收尾动作靠记性(漏报不适用几项)』列为走样三类型之二;②用户2026-12-21亦口述过同一条;③平台真读(do=see只读打开dopage.html,按radio value=3的checked统计、不按行文本——行文本统计会假数):227=43项是33/否0/不适用10,226B=43项是29/否0/不适用14。根因:规则有、话术有,但没绑到「三单全景清单发出去」这个动作上,靠记性=想不起来就漏(与动单前没拉两仓、复盘发前没过闸同病)。改法:①总纲§7.5立第33条(凡写开航前自查状态同行必须带不适用项数、项数必须平台真读禁按行文本禁凭模板推定、一项都没填时写尚未填报不得硬凑);②review_guard.py新增[不适用项数]判据(清单段内自查状态行缺『不适用 N 项』即红)+selftest反例14/正例14b;③自查技能补「汇报必须带不适用N项计数」规则段+去程10项/返程14项逐项列名;④平台指南通用坑补第7条;⑤回测上一轮那份复盘精准命中那两行;⑥本条除实名外推共有仓community/README.md二之六节+脱敏技能镜像。",
+      "file": "{{船名}}/00-规则总纲.md",
+      "key": "三单全景清单里「开航前自查」必须带不适用项数",
+      "community": "community/README.md"
+    },
+    {
+      "id": "给无独立私有仓的新成员出火种包·两仓口径与先验证后出包",
+      "fix": "2026-12-21 20:46 用户「你看一下,私有仓有{{新成员船名}}轮的内容,给他出一个火种包,到资料库」。取证:①git ls-tree实查私有仓——无{{新成员船名}}子目录,「{{新成员船名}}的内容」实为散在总纲§7.5(飞轮接入/新成员独有资料/取并集三条)与平台指南里的相关条目;②按2026-12-18设计口径「新成员不建私有仓」,实测git ls-remote三个候选私有仓名(haiyang118-vault/haiyang118/haiyang118-rules)全部404——{{新成员船名}}确实无自己私有仓;③故火种两仓口径定为{{船名}}私有仓(含{{新成员船名}}规则条目)+共有仓,skill_prefix=changhui688、vault_remote=ship-vault、ssh_key_name=haiyang118_ed25519、key_mode=bundle。硬规矩:①给无私有仓成员出火种包一律clone主船私有仓+共有仓,唤醒卡VAULT_REMOTE指向主船私有仓,禁臆造该成员的私有仓地址(臆造=点火即失败);②出包前先验钥匙(ssh -T通+ls-remote两仓HEAD与本地一致)再打包,先验证后出包;③私钥指纹必须与当初交付说明逐字核对(本轮SHA256:ivavkgGA40R6mQLK8YeVwwVaxDstoyyX39a6h40HgEg与12-18交付说明一致);④出包后隔离实测须16项全绿(真用包内钥匙clone两仓+install.sh恢复9技能软链+验启动记忆含造飞轮闭环/办完即备份),不绿即报错退出不打包;⑤上传资料库后必须回下载校验(curl -sL下载+md5一致+从私钥ssh-keygen -y导出公钥核对指纹,本轮md5 843a10e0f1f05154efd7d564155a5df8指纹逐字相符);⑥先查资料库落点再定新建还是覆盖,无同名落点=首次新建记node_id、有=file_id同名覆盖绝不重复建条目;⑦火种只进本人私有资料库绝不进公开仓/免登录直链。落地:总纲§7.5立第34条;upload-ledger.md新增「火种包落点速查」表({{船名}}-火种包IJMCHXhtGSXNiYosrhztK6、{{新成员船名}}-火种包Xv1sGVLSD6rHI2RSjPMhN1);共有仓community/README.md二之七节双写。本轮实跑:出包3536字节、隔离实测16项成功0失败、资料库首次新建node=Xv1sGVLSD6rHI2RSjPMhN1、回下载md5一致。",
+      "file": "{{船名}}/00-规则总纲.md",
+      "key": "给\"无独立私有仓\"的新成员出火种包：两仓口径＝主船私有仓（含其规则条目）＋共有仓",
+      "community": "community/README.md"
+    },
+    {
+      "id": "共有仓探测名单漏现行权威名致新沙箱拉不到共有仓",
+      "fix": "2026-12-21 用户「这个{{新成员船名}}的火种包，拥有办{{新成员船名}}单和造飞轮的本领吗」追问后实测抓出。取证(隔离环境真跑,非印象):①用包内私钥 ssh -T 返回 Hi {{船长}}(@{{Gitee用户名}})、ls-remote 实测 ship-dispatch-public 与 ship-dispatch-shared 两远端【均404】,现行权威名是 ship-dispatch-community;②本机实跑 update.sh check 报 shared MISSING;③新沙箱按唤醒卡 clone 到 /workspace/ship-dispatch-community 后,update.sh pull 静默拉不到共有仓最新规矩,造飞轮出包自检因找不到 handover-generator 把 auto_config.py 误报为缺。根因:旧名两次改名(shared→public→community),迁移清单只改了一半,update.sh/auto_push.sh/publish_assets.sh/shared_guard.py 四个脚本候选名单仍只含旧名。修法:一律多候选动态探测(现行权威名优先、旧名留作他端兼容),禁只写死一个名;两仓同名脚本同步修。本轮实跑验证:update.sh check 报 shared OK,出包隔离实测16项全绿。",
+      "file": "skills/ship-platform-guide/scripts/auto_push.sh",
+      "key": "ship-dispatch-community",
+      "community": "update.sh"
+    },
+    {
+      "id": "造飞轮两件核心闸门两仓皆缺且脚本写死实名",
+      "fix": "2026-12-21 同轮实测抓出。取证:①shared_guard.py(公共仓共写保护)与 history_leak_scan.py(公开前历史泄露扫描)是推公开仓前的【必经闸门】,但两仓皆无——旧版被 gen_desens.py 的 EXCLUDE_FILES 以「含实名扫描清单」为由排除,导致新伙伴沙箱永远缺这两件=飞轮断链(2026-12-19 {{新成员船名}}助手就指出过交付包缺闸门脚本,当时只补了交付包,没进公开仓);②两脚本把本船实名人名与明文口令写死在脚本里,脚本自己进公开仓=把名单公开,与公开仓禁实名自相矛盾;③history_leak_scan.py 的 selftest 样本里写着【本人真身份证号 {{身份证号}}】,脚本进公开仓即公开;④实测两脚本扫自己会假阳性告自己(脚本里必然写着判据与测试样本,.pyc 还残留源码)。修法:①实名词表走外部本地词表 references/sensitive-terms.local.json(.gitignore 排除 .local/,禁进版本控制),通用正则(18位身份证/32位token/明文口令/邮箱)与船无关永远生效;②通用化后解除 EXCLUDE 排除,两仓同源随包进共有仓与脱敏包;③selftest 改用明显假的测试号 {{身份证号}};④扫描器跳过自身脚本与 __pycache__。本轮实跑:两脚本 selftest 全绿;shared_guard check 实扫共有仓判出既有4处实名残留(shipxy.md与01-平台与账号.md的英文呼号、fixes.json的船名与成员船名、sync_rules.sh的路径实名)并已脱敏;history_leak_scan 全历史扫描【无硬伤残留】。",
+      "file": "skills/ship-platform-guide/scripts/shared_guard.py",
+      "key": "ship-dispatch-community",
+      "community": "skills/ship-platform-guide/scripts/shared_guard.py"
+    }
+  ],
+  "2026-12-22": [
+    {
+      "id": "会议正文模板缺『默认西口线』一档：给西口线办会只能取到备用线正文（2026-12-22 227B 实测）",
+      "fix": "meeting-body.json 原只有 back-w({{备用线航程}} 备用线) 键，返程西口线(34.92/19点)无对应键；2026-12-22 新增 back_ww 键(34.92/19点/含{{西口航道地标}}/佛渡水道)，back-w 原样保留仅加『备用航线』标注；draft_meeting.py 与 rotate_meeting.py 的 --route choices 改为 [out, back-e, back-w, back_ww]；两线轮换指针独立。办会前先核本航次计划表的实际里程/转向点数（34.92/19=西口线、29.12/21=东口线、{{备用线航程}}/25=备用线），正文用同源 route 键，里程对不上就重生成不得手改。",
+      "file": "skills/ship-pre-voyage-meeting/references/templates/meeting-body.json",
+      "key": "back_ww"
+    },
+    {
+      "id": "把 {{备用线航程}} 备用航线误判成『2026-11-27 定稿前旧版』差点废止（2026-12-22 用户纠正）",
+      "fix": "规则原文在航次计划技能 SKILL.md 第392行：back_w {{备用线航程}} 是备用航线，平时很少用、不得主动列出、不得默认沿用，只有用户明确点名才办；总纲第76行三条返程线并列。已 git checkout 回滚误改的 4 个文件，改成保留 back-w 原键原值(只加标注)+新增 back_ww(默认西口线)。写回任何『口径类』结论前必须先 grep 规则原文确认，不得凭文件名或印象定性为『废版』。",
+      "file": "skills/ship-pre-voyage-meeting/references/templates/meeting-body.json",
+      "key": "备用航线"
+    },
+    {
+      "id": "返程会议「默认不办」是既有明文（三处），我只读一处就自创了冲突新规（2026-12-22 用户「跳过默认不办的规则，早已有规定。你不知道吗」）",
+      "fix": "三处既有明文互相印证：①platform-guide/SKILL.md 第204条第5款「返程只有航次会议不在合办范围内，仍只报不办、摆出来等用户点名」；②references/kickoff-checklist.md 第0条「带 B 的返程航次会议按口径可跳过，只在试脚本或用户指定时才办」；③热上下文交接卡「航次会议返程只报不办」。2026-12-22 实测：我只读了会议技能自己那条措辞较弱的「经用户同意可以跳过」，没 grep 到上面三处，就错判「规则没写」，还另立了一条「必须先问、既不默认办也不默认跳过」的新规——与既有口径直接冲突（既有口径是默认不办、只报不办，不是待定分支），属擅自加码。已当轮撤销并改写为正确口径：办返程时航前会议默认不办，只在三单全景报一行「未建（返程按口径默认不办）」，不建单、不生成正文、不追问，用户点名才办。通用教训：动单前对「办不办」存疑先 grep 全仓既有条款；既有条款已明确就直接照办，不得另立冲突新规；确需新立先确认真的没有规定并写明原文出处。",
+      "file": "skills/ship-pre-voyage-meeting/SKILL.md",
+      "key": "返程航次会议默认不办"
+    },
+    {
+      "id": "第一次 oneshot 注入落错页面（在航次计划页上跑自查脚本），靠 fail 非空拒绝提交才没污染数据",
+      "fix": "自查注入脚本 findDoc 按 MARKS 命中即定位表单，误跑时 matched=0、fail 列出全部『未匹配第N项』并置 refused=拒绝提交，第2闸拦住了落库。教训：脚本报 ok 前必看 matched/fail，fail 非空即拒绝；注入后先读回 matched 数量再判成功。",
+      "file": "skills/ship-pre-departure-selfcheck/SKILL.md",
+      "key": "第一次注入还落错页面"
+    },
+    {
+      "id": "自查草稿（待提交）收尾口径：tex_zgms 空值会被平台拦下",
+      "fix": "上一轮提交未落库留下『待提交』草稿时，正确处置＝在它自己的编辑表单补齐必填→点发起自查→等『提交成功!』→重载列表核转『进行中』；不新建第二条、不删草稿。提交前必须读回草稿内容（zcsel 43 项、岗位分布 船长6/大副29/轮机长8、dqgk/xygk、tex_zgms），其中 tex_zgms 空值会弹『请填写已发现问题的整改描述』，须补填『无』。表单在 top/0/0/0（dopage.html），别在第2层就判找不到控件。",
+      "file": "skills/ship-pre-departure-selfcheck/SKILL.md",
+      "key": "草稿（待提交）的收尾处置"
+    },
+    {
+      "id": "Edit 精确替换时把相邻整行吞掉（两次），靠 git HEAD 取回",
+      "fix": "用 Edit 把 old_string 换成 new_string 时若 new_string 未包含紧邻的下一行，该行会被删掉（本次吞掉『商渔船段+宣贯段双轮换』段名与『平台交互三闸门』整行 721 字）。改完必做 git diff 体检、逐条 grep 被吞段落是否还在；吞了用 git -C <repo> show HEAD:<path> 取回原行再插回。",
+      "file": "skills/ship-platform-guide/scripts/fixes.json",
+      "key": "Edit 吞行自检"
+    },
+    {
+      "id": "git checkout 回滚误改时，把上一轮遗留未提交的轮换指针状态一起丢了",
+      "fix": "rotation-state.json 的 back-w 指针在工作区是 0（上一轮办会推进过、尚未提交），HEAD 是 -1；git checkout 恢复基线时一并丢成 -1，导致下次办备用线会议该取 F2 却取 F1。回滚前先 git status/diff 看清哪些改动是本轮误改、哪些是上一轮的有效未提交状态，后者手工复原再提交。",
+      "file": "skills/ship-pre-voyage-meeting/references/templates/rotation-state.json",
+      "key": "\"back-w\": 0"
+    },
+    {
+      "id": "办单全程没跑契约探针、也没用现成脚本，凭印象猜 frame 层级并现场另写 3 个一次性脚本（2026-12-22 227B 自查实测，用户两次质询）",
+      "fix": "总纲§7.5第27条硬规矩要求：进任何表单页先跑 contract_probe.js 一次问清控件契约。2026-12-22 实测：本轮办 227B 航次计划+自查两个单据，会话 JSONL 取证 contract_probe 在 05:20–06:05 窗口命中 4 次全部在 05:56 之后（写回文字里提到它），办单期间 05:25–05:50 一次都没跑过。后果：以为表单控件在第2层 iframe，实为 top/0/0/0 四层，自写 3 个一次性脚本绕圈约 4 分钟，第一次注入还落错页面（靠脚本 fail 非空 refused 才没污染数据）。规矩：①进任何表单页第一条命令就是跑探针，探针快照存 references/contracts/<航次>-<页面>.json；②同页第二次直接读快照不重跑；③现成件（run_selfcheck.py / run_oneshot.py / platform_core.js）自带递归定位，禁再手写层级假设。 【合并 2026-12-22 06:0x 那条】另：用户追问「为什么要现场写脚本？做过很多次了没有现成的吗」——现成件已齐（make_scfg.py / run_selfcheck.py 内部 findDoc 递归穿透 iframe / platform_core.js / contract_probe.js），绕开现成件另写脚本没有正当性。",
+      "file": "skills/ship-platform-guide/scripts/contract_probe.js",
+      "key": "平台控件契约探针"
+    },
+    {
+      "id": "契约探针只认航次计划表单(tx_zhc)，对开航前自查表单会误判「未找到表单帧」",
+      "fix": "2026-12-22 补：contract_probe.js 原锚点只有 tx_zhc（航次计划表），跑在自查表单上会退回失败。已把锚点扩为 tx_zhc / tx_czqryj / dqgk / zcsel_ 前缀 / rdo_ 前缀 任一命中即认表单帧。自查表单真实契约快照已存 references/contracts/227B-selfcheck_add_form.json：dopage.html?do=add，inputs 49 / selects 44（zcsel_ 43＝43项岗位下拉 + sel_cbid 船舶下拉）/ textareas 2（tex_zgms 整改描述、tx_czqryj 条件栏）/ buttons 9（btn_submit=发起自查 可见、btn_save=保存、cancel_dlg=取消）/ xmSelects 0 / riskRows 0（自查无风险评估）/ layers 0（无弹层）；无 calcFxz 属正常（自查不填风险值，不算坑）。",
+      "file": "skills/ship-platform-guide/scripts/contract_probe.js",
+      "key": "tx_czqryj"
+    },
+    {
+      "id": "进开航前自查列表页读到的是空壳：真表格在下一层 khqzclist.html，且已有单在三岗交完后没有「自查检查」入口",
+      "fix": "2026-12-22 实测：自查菜单页 CBZCJCList.html 只是壳（无按钮无表格），真列表在 top/0/0/0 的 khqzclist.html（查询/新增/导出pdf/表格）。另：227B 三岗交完后操作列变成「确认 回退 终止 查看」，「自查检查」入口消失，想复跑探针取表单契约时点不到；本轮改走「新增」按钮打开 do=add 空表单只读探针（不填不提交），取得契约后点 cancel_dlg 取消，已核列表 227B 仍只有 1 行、无脏单。规矩：①读自查列表要按 khqzclist 关键字定位真实帧；②取表单契约优先走「新增」只读探针，绝不为了探针往真单上写数据；③探针开完表单必须点 cancel_dlg 取消，并重载列表核行数没多。",
+      "file": "skills/ship-pre-departure-selfcheck/SKILL.md",
+      "key": "khqzclist"
+    },
+    {
+      "id": "往平台 frame 切页面时 changeMainFrameUrl 不在当前 window 上（两次踩）",
+      "fix": "正解：函数挂在 #MainFrame 元素的 contentWindow 上，不是含 MainFrame 的那个 window。本轮两次用 find(el=>el.getElementById(MainFrame)) 返回的 window 调 changeMainFrameUrl 都报 is not a function；正确写法是找 #MainFrame 的 contentWindow 再调（找不到函数时退化直接改该 iframe 的 src）。",
+      "file": "skills/ship-platform-guide/SKILL.md",
+      "key": "changeMainFrameUrl"
+    },
+    {
+      "id": "三单全景待办清单写成三大段散文：每个航次三类单据揉进一行，还夹来源列表名/操作列/统计口径/逐项列举/他人账号视角/历史噪音，单段近300字全篇超900字",
+      "fix": "2026-12-22 用户'看看你写的什么狗屁东西／我现在搞这么多文字，是存心给我添堵，让我直接不要看吗'追问后立硬规矩：①结构分两块——三单全景待办清单（当前航次，三类各一行）与未完结状态卡（跨航次未完结逐条列），两块分列禁揉一坨；②一类单据只许一行，禁把多航次揉进同一行；③一行一句只写状态＋时间，单行硬上限60字；④禁夹带取证细节（来源列表名/操作列枚举/统计口径/逐项列举/他人账号视角/历史已完结航次噪音一律不进清单）；⑤只报状态与未完结项，已完结写一句即可；⑥豁免：航次计划行报终态时按第32条要求同行的 li2/CBHCJHList 来源标识属合规必写不算取证细节。根因＝规范里有标准样本但闸门只查三类单据名/状态词/两个时间、不查行数字数取证细节，那坨长的照样绿灯。落地：复盘规范§四加★清单制式条款并贴样本C；review_guard.py 新增 [清单制式] 判据（selftest反例15/正例15b当轮全绿）；panorama_gate.sh wrapup 同步加行数/字数/取证词校验（计长用python3按Unicode字符数，awk length()按字节会误判；输出截断禁用cut -c按字节切会吞行）。当轮实测反例退出码1拦下131/197/222字三行、正例样本C退出码0放行。",
+      "file": "skills/ship-platform-guide/scripts/review_guard.py",
+      "key": "清单制式"
+    },
+    {
+      "id": "227B航次计划实测11分50秒超红线8分钟3分50秒，触发强制三件套却一条未做：台账未记超时、坑台账无该单条目、复盘未呈耗时去向表",
+      "fix": "2026-12-22船长当场质问『这个时间超时了，规则是怎么规定的』立硬规矩：凡 time_budget_guard.py 判超线（exit 2），收尾必须当轮完成强制三件套并当轮复盘呈现。①深挖根因＋耗时去向表（按环节拆到墙钟秒、点名最大类）；②整改落地机器台账：fixes.json 本组加超时条目并由 fix_guard.py verify 逐条核验 key 真在真相源；③脚本出表：fix_guard.py report 生成整改表、条数脚本数非手写。根因＝规则有门槛无强制执行点——总纲第4b条三件套与 time_budget_guard.py 均已就位，但台账行与复盘段均不校验『是否超线』，超线单据照样按普通单据收尾。三件套改为收尾闸强制项：超线则台账行必须含超时字样、fixes.json 必须有该单条目、复盘第2段必须含耗时去向表。落地：新增 overtime_guard.py 收尾闸门（selftest 四场景全绿），并在总纲第4b条与本台账留痕。 本单耗时去向表（墙钟）：读规则与开工门01:33＋登录4次02:23＋航次指令填写提交02:22＋计划接收发起01:14＋计划填表(19转向点/7风险/安全信息)03:48＋两侧参与人确认00:55＝11:50，最大类＝计划填表03:48。登录实测＝session_timing.py 读会话原始timestamp，账号登录4次（{{船长}}×1、{{大副}}×1、{{轮机长}}×2，后者重登1次）、往返3轮、失败0次。",
+      "file": "skills/ship-platform-guide/scripts/overtime_guard.py",
+      "key": "超时"
+    },
+    {
+      "id": "227B开航前自查实测7分27秒超红线5分钟2分27秒，触发强制三件套却一条未做：台账未记超时、坑台账无该单条目、复盘未呈耗时去向表",
+      "fix": "2026-12-22船长当场质问『这个时间超时了，规则是怎么规定的』立硬规矩：凡 time_budget_guard.py 判超线（exit 2），收尾必须当轮完成强制三件套并当轮复盘呈现。①深挖根因＋耗时去向表（按环节拆到墙钟秒、点名最大类）；②整改落地机器台账：fixes.json 本组加超时条目并由 fix_guard.py verify 逐条核验 key 真在真相源；③脚本出表：fix_guard.py report 生成整改表、条数脚本数非手写。根因＝规则有门槛无强制执行点——总纲第4b条三件套与 time_budget_guard.py 均已就位，但台账行与复盘段均不校验『是否超线』，超线单据照样按普通单据收尾。三件套改为收尾闸强制项：超线则台账行必须含超时字样、fixes.json 必须有该单条目、复盘第2段必须含耗时去向表。落地：新增 overtime_guard.py 收尾闸门（selftest 四场景全绿），并在总纲第4b条与本台账留痕。 本单耗时去向表（墙钟）：找草稿读列表01:44＋写脚本填43项03:37＋提交与三岗核验02:02＝07:27，最大类＝写脚本填43项03:37——根因是现场另写一次性脚本（现成件 make_scfg.py／run_selfcheck.py 未用上），且进表单前没跑契约探针、凭印象猜frame层级（top/0/0/0）绕圈约4分钟。",
+      "file": "skills/ship-platform-guide/scripts/overtime_guard.py",
+      "key": "超时"
+    },
+    {
+      "id": "227B两单复盘第1段写『登录 0 次（沿用上一轮已登录的三标签，本轮未重登、未失效）』，与事实相反：session_timing.py 实测登录往返3轮共4次账号登录（{{船长}}×1、{{大副}}×1、{{轮机长}}×2），且{{轮机长}}重登一次",
+      "fix": "2026-12-22船长当场质问『这个时间超时了，规则是怎么规定的』连带查出：总纲第1节已明文『登录往返总次数、失败重刷次数、每账号各登几次必须如实统计并写进复盘第2段与 platform-tokens.md；只写重登一次或干脆不提＝漏报＝执行违规』，但复盘闸门不校验登录次数、且当轮根本没跑 session_timing.py 就凭印象写0次。改法：①凡办单轮复盘第1段写登录次数，一律先用 session_timing.py --since/--end 实测取数，禁凭印象；②登录往返逐次列时刻与验证码算式，区分『账号登录次数』与『往返轮数』两个口径；③本轮实测口径：05:27:22{{船长}}成功、05:27:47{{大副}}成功、05:28:00{{轮机长}}成功、05:29:38{{轮机长}}重登成功，共4次账号登录、3轮往返、失败0次。",
+      "file": "skills/ship-platform-guide/references/platform-tokens.md",
+      "key": "登录往返"
+    },
+    {
+      "id": "整改轮复盘第1段耗时终点编造成未来时刻：写「06:43:45–07:12:00，00:28:15」，而会话原始timestamp实测最后一条助手消息发出时刻是06:50:11、真实耗时00:06:26，07:12:00 当时还没到；台账同一字段同样错",
+      "fix": "2026-12-22船长追问『那你现在执行三件套了吗对刚才办单的超时』时当场查出并更正。根因＝复盘闸门只查『有没有 HH:MM:SS』＋禁估时措辞，不校验终点是不是未来时刻、也不校验标注总时长与起止差值是否自洽 ⇒ 编造耗时照样绿灯放行；与『动单前没拉两仓』『复盘发前没过闸』『超时三件套无强制执行点』同一个病——规则有门槛无强制执行点。改法：①review_guard.py 新增 [耗时·终点未来]（终点晚于当前墙钟即红）、[耗时·起止颠倒]、[耗时·时长不自洽]（标注总时长与起止差值容差2秒）三条判据；②selftest 增反例16（终点＝未来时刻→红）与正例16b（终点真实且自洽→绿），并把17处静态耗时样例改为动态『过去的』区间，避免写死时刻在某一天变成未来时刻而误判；③已当轮更正两处错数据——存档复盘第1段与时间台账本轮行，改为 06:43:45–06:50:11、00:06:26，并注明更正来源；④写回前取证核对：终点时刻取自会话JSONL原始timestamp，非印象。",
+      "file": "skills/ship-platform-guide/scripts/review_guard.py",
+      "key": "耗时"
+    },
+    {
+      "id": "共有仓的坑散在4处、没按单据归类，航次会议/自查/月保/演习/进出港五类单据根本没有自己的坑篇（2026-12-22 用户「共有仓的坑越来越多，你有没有整理归类好？下次办单前能不能读到相关单子的坑和技能？不要把这些放在共有仓里当摆设」追问后立）",
+      "fix": "取证：坑散在 community/README.md 第二节大段条款(16条)、2026-12-22-通用坑九条.md(实为13条,文件名与内容不符)、voyage-plan-pitfalls-2026-12.md(11条)、desens-restore-pitfalls-2026-12.md(4条)，另各技能SKILL.md散着platform-guide 34处/voyage-plan 19处/selfcheck 10处『坑』字引用。根因＝两层：①没按单据归类，坑按发现日期分不按办哪张单分，五类单据无自己坑篇；②更致命——办单开工门 preflight_gate.sh 原版一个坑文件都不读（只读总纲+技能+README），坑再多也只是摆设，与『动单前没拉两仓』『复盘发前没过闸』同病：规则有闸门有但无强制执行点。整改：新建按单据归类的坑库 community/pitfalls/（通用机制GP13/航次计划VP12/航次会议HY4/开航前自查ZK5/月度维护YP3/应急演习YJ2/进出港报告KB2/规则与复盘GF6/脱敏还原TM4/飞轮备份FL4，共55条），每条统一编号+现象/根因/正解/落点四要素，带索引 README.md。旧三个坑文件保留原正文加指向头注，README第二节改为摘要+指向坑库编号（消除两处同源漂移）。",
+      "file": "skills/ship-platform-guide/references/pitfalls/README.md",
+      "key": "坑库索引（按单据归类 · 办单前必读）"
+    },
+    {
+      "id": "办单开工门不读坑 ⇒ 坑库又成摆设（2026-12-22 用户「不要把这些放在共有仓里当摆设。规则有，就是没执行」追问后立）",
+      "fix": "preflight_gate.sh 新增第③之二步『读坑库·按单据定位』：按任务名关键词映射到本单据篇目（航次计划/航次会议/开航前自查/月度维护/应急演习/进出港报告/规则复盘/脱敏还原/飞轮备份），通用篇任何单据必读；读不到坑库目录或缺本单据篇＝红灯禁止动单，读到的篇目记入动作记录 read:shared:pitfalls/<篇名> 落进 references/preflight-logs/ 事后可查。selftest 从4场景扩到7场景：场景5坑库齐全放行/场景6坑库缺失红灯/场景7缺本单据篇红灯，本轮全绿。selftest 期间自查出并修掉自身缺陷两处：①假仓不是git仓导致①步先拦掉、测不到读坑那步 → selftest 改造成真git仓并用 url.insteadOf 把SSH地址映射到本地裸仓；②假仓缺 read_order_gate.sh 导致④步判红、场景5误判 → selftest 把真脚本拷进假仓。",
+      "file": "skills/ship-platform-guide/scripts/preflight_gate.sh",
+      "key": "读坑库 · 按任务名定位本单据的坑"
+    },
+    {
+      "id": "坑库没有机械闸门 ⇒ 坑库和当初的散落文件一样会烂掉",
+      "fix": "新建 scripts/pitfall_index_guard.py，守三线：结构线(编号唯一/前缀正确/每条含现象根因正解三要素/落点字段必填/索引条数与实际一致/每个单据都有对应篇目/技能SKILL.md有坑库入口指针)、执行线(grep实证 preflight_gate.sh 确实接了读坑步骤 community/pitfalls + read:shared:pitfalls/ + 通用篇，删了就红；read_order_gate.sh 认 read:shared:* 记录格式)、防漂移线(私有侧若另建坑目录，篇目名须与共有侧对得上)。selftest 五场景全绿(好样本绿/缺必备坑篇红/三要素缺失红/编号重复红/开工门去掉读坑红)。已挂 sync_rules.sh E 段随改规则必验。",
+      "file": "skills/ship-platform-guide/scripts/pitfall_index_guard.py",
+      "key": "坑库机械闸门"
+    },
+    {
+      "id": "各技能不知道坑库在哪 ⇒ 找坑仍靠通读大杂烩",
+      "fix": "共有仓与私有仓共12个技能SKILL.md（ship-/ship- 各6个：航次计划/航次会议/开航前自查/月度维护/应急演习/进出港报告）在文首『新会话接手』段后统一加『★本单据坑库入口』指针块：本单据坑篇路径+编号前缀、通用机制篇路径与前缀、唯一正确姿势=跑办单开工门（会自动定位本单据篇并实读，读不到=红灯禁止动单）、手工深挖顺序（通用篇→本单据篇，命中哪条看哪条不��读试错）、并指向机械闸门 pitfall_index_guard.py。私有仓版本路径写实名路径，共有仓版本写脱敏路径。",
+      "file": "skills/ship-voyage-plan/SKILL.md",
+      "key": "★本单据坑库入口"
+    },
+    {
+      "id": "读坑链路有'读'有'写'？——复盘端缺'写坑'强制执行点，新坑白踩（2026-12-22 用户「你说一遍完整的读坑过程，从我下令办航次计划到复盘结束」追问时实测查出）",
+      "fix": "逐段实查读坑链路：办单前开工门 preflight_gate.sh 第③之二步强制读坑库（读不到=红灯禁止动单）✅；办单中契约探针/五道闸 ✅；复盘时 review_guard.py 强制第2段逐坑列明+第3段双写留痕 ✅；但'第2段点出的新坑有没有真落进 community/pitfalls/ 对应篇目'无人管 ❌ 断点。根因：review_guard.py 双写判据只查双写词表(community/共建区/双写/脱敏公共/公共规则/公共仓)，查的是'话有没有说到公共仓'，不是'坑有没有真进坑库篇目'。后果：坑写进 fixes.json/SKILL.md、复盘顺口带一句'已同步 community'、闸门全绿放行，而坑库篇目一条新坑没有 ⇒ 下次开工门读的仍是旧坑 ⇒ 新坑白踩、坑库永远停在原条数。与'动单前没拉两仓''复盘发前没过闸''时限三件套无强制执行点'同病：规则有、闸门有、无强制执行点。整改：① 总纲新增第38条（坑必须真落坑库·读+写闭环）；② 新建 scripts/pitfall_writeback_guard.py——复盘第2段点了坑(与 review_guard 同口径判定)则全文必须出现指向坑库的落点痕迹(pitfalls/、坑库、fixes.json、坑台账)，否则红灯拦住发出；另校验复盘点名的篇名在坑库真存在，防'写了个不存在的篇名以为沉淀了'；selftest 三场景全绿(正例绿/点坑无落库红/未点坑绿)；③ 挂进 review_wrapup_gate.sh 第⑤段(收尾闸由四段扩为五段)并加反例4(坑未落库样例→红灯)；④ 挂 sync_rules.sh E 段；⑤ 新坑 GF-07 已落 community/pitfalls/规则与复盘坑.md(本条自己就走完了'读+写'闭环)，坑库 55→56 条；⑥ 启动记忆四处同步新规。",
+      "file": "skills/ship-platform-guide/scripts/pitfall_writeback_guard.py",
+      "key": "坑库回写闸门"
+    },
+    {
+      "id": "业务范围无机器判据：坑篇存在＝技能存在＝「看起来该办」，「把备查当待办」没拦点（2026-12-22 用户「进出港报告里面有坑的内容吗？我平时没有这项业务要办的」追问时查出）",
+      "fix": "取证：本船时间台账搜该业务 0 条、token 台账无该系统账号、坑库对应篇非本船实办；但开工门 preflight_gate.sh 只按任务名读坑篇、不判业务范围 ⇒ 坑篇/技能存在即被当日常待办，无任何机器拦点。与「动单前没拉两仓」「复盘发前没过闸」「超时三件套无强制执行点」同病：规则有、闸门无强制执行点。整改：① rules-source.json 新增 ship_scope（routine_docs/on_demand_docs/not_in_scope_docs，每项含 reason/evidence/skill/pitfall_topic/handling），业务范围落成机器可判口径、参数只在一处维护；② preflight_gate.sh 加业务范围判据段，任务名命中 not_in_scope_docs 即红灯禁止动单，打印原因＋处理口径＋相关坑篇（备查用），并加 selftest 场景8（命中→红）与场景9（正常单据不误拦→绿）双场景守住判据不过宽；③ 总纲 §0 节与 §7.5 第39条写死本船日常三类/按需办/不办范围。",
+      "file": "skills/ship-platform-guide/scripts/rules-source.json",
+      "key": "ship_scope"
+    },
+    {
+      "id": "坑的来源场景没写清，被读成另一个系统的坑：KB 那两条坑实为手机端另一业务踩出，不是网站平台办单（2026-12-22 用户「我知道了，这个是我让助手改代码时，产生的坑。它是在手机上办另外业务的。不是我们在网站平台办单的」亲自纠正）",
+      "fix": "取证核对（回查原始证据非印象）：① KB-01 原文自记「2026-11-25 进港（用户手动上报，非助手办理）」，拦截提示原文属另一系统（海事通）；② 海事通与本平台 hytx 网站是两套系统、两套入口、两套登录态；③ {{原船}}无海事通 token 账号 ⇒ 该 2 条坑来源场景＝手机端另一业务，与本平台网站办单无关。上一轮写的「通用沉淀、非本船实办」含糊——暗示凭空归集、否定真实来源，已当轮更正（写错比不写更坏，伙伴照含糊口径会以为本平台也有这业务照着办）。整改：① 坑库 进出港报告.md 头部补「来源场景三要素」（系统＝海事通/终端＝手机端/谁办＝用户手动上报）并加适用性标注（只作通用备查、页面结构与控件口径不可套用本平台、不得当日常待办）；② 坑库索引 README 增「来源场景」列 + 必读说明（来源场景不同读法不同）；③ 其余 9 个坑篇按实际来源批量补三要素标注；④ 坑库机械闸门 pitfall_index_guard.py 新增校验线（每篇必须有「来源场景」+ 索引必须有该列，缺即红）；⑤ 开工门红灯补打来源场景并注明「与本平台不同，一律不可套用」；⑥ rules-source.json 增 source_scene 字段与 _source_scene_rule；⑦ 总纲 §7.5 第39条 + 启动记忆四处 + 共有仓 README 第17条。",
+      "file": "skills/ship-platform-guide/references/pitfalls/进出港报告.md",
+      "key": "来源场景"
+    },
+    {
+      "id": "盘点私有仓结构时 git ls-files 把中文路径转义成八进制，目录统计表全是乱码（2026-12-22 用户「现在私有仓里，放着什么东西？」盘点时踩）",
+      "fix": "现象：git ls-files | awk -F/ 统计顶层分布，回读得到 \\346\\230\\214\\346\\261\\207688/ 这类八进制串，目录统计表不可读。根因：git 默认 core.quotepath=true 对非 ASCII 路径做 C 风格转义。正解：盘点仓库结构一律加 -z（NULL 分隔）配 xargs -0/python 读，或 git -c core.quotepath=false ls-files 还原；盘点结论必须逐条回读确认是人能读懂的目录名再落笔。整改：三条同批坑已落坑库 GF-09/GF-10/GF-11（community/pitfalls/规则与复盘坑.md），坑库 57→60 条，索引条数同步，私有镜像 references/pitfalls/ 与共有仓技能镜像逐字一致，pitfall_index_guard 46 项全绿。",
+      "file": "skills/ship-platform-guide/references/pitfalls/规则与复盘坑.md",
+      "key": "GF-09"
+    },
+    {
+      "id": "列子目录明细用 ${d##*/} 在带尾斜杠的循环里把目录名全打空，只剩数字（2026-12-22 盘点时踩）",
+      "fix": "现象：references 子目录明细回读是「3  」「3  」「11  」——目录名全空。正解：目录名一律 basename 或先 ${d%/} 再剥；盘点输出出现「只有数字没有名字」当场判为无效输出并重跑，不许将错就错当结果；循环打印每行必须自带可辨识名称列，缺名称即该表不可用。整改：已落坑库 GF-10。",
+      "file": "skills/ship-platform-guide/references/pitfalls/规则与复盘坑.md",
+      "key": "GF-10"
+    },
+    {
+      "id": "拿工作区 grep 结果当「仓库里有什么」，会把未跟踪的 __pycache__/*.pyc 误报成仓内敏感文件（2026-12-22 盘点时踩）",
+      "fix": "现象：grep -rln 明文口令命中 10 个文件含 scripts/__pycache__/gen_desens.cpython-311.pyc，但 git ls-files | grep -c 'pycache|\\.pyc$' 回读是 0——同一 pyc 在工作区存在却不在版本控制里。根因：grep -r 扫工作区（含未跟踪、被 .gitignore 忽略的 .local/、__pycache__/），git ls-files 列的是已跟踪集合，两者不是同一集合。正解：问「仓里有什么」以 git ls-files 为准，工作区 grep 只作旁证并明确标注是工作区；报「仓内泄露/敏感文件」前必须用 git ls-files 交叉确认，不一致时以 tracked 集合为准并如实说明差异。整改：已落坑库 GF-11；.gitignore 的 __pycache__/、.local/、**/sensitive-terms.local.json 三条经交叉验确认实生效（tracked 侧 pyc 计数 0）。",
+      "file": "skills/ship-platform-guide/references/pitfalls/规则与复盘坑.md",
+      "key": "GF-11"
+    },
+    {
+      "id": "两仓文件比对：私有仓 skills 目录叫 ship-*、共有仓叫 ship-*，按相对路径直接 comm 会报出 226/244 个假差异（2026-12-22 用户「私有仓的篇名与共有仓一样，都有吗？」比对时踩）",
+      "fix": "现象：直接 comm 两仓相对路径清单，回读私有独有 226 个、共有独有 244 个，几乎全仓显示不对应，结论完全失真。根因：两仓目录前缀本就不同（私有 skills/ship-platform-guide vs 共有 skills/ship-platform-guide；私有真身在船名子目录 {{船名}}/ 下，共有把 community/ 当共建区根）⇒ 路径级比对必然大面积报差异，这些差异里绝大多数是命名差异不是内容差异。正解：① 比两仓内容必须先归一化命名（ship-↔ship- 对齐、剥掉 {{船名}}/ 前缀）再比；② 只关心篇名在不在就按 basename 集合比——本例私有 205 个唯一基名 vs 共有 204 个，差异收到 13 vs 12 才是真差异；③ 报差异必须分三类（命名差异／内容位置差异／工具与产物差异），禁把三类混成一个「独有 N 个」；④ 落笔前抽查若干条「看似独有」的文件确认是真差异还是命名差异，本例抽查 gen_desens.py、LICENSE、handover-generator/ 三条即分清。整改：已落坑库 GF-12，坑库 60→61 条，索引条数同步，私有镜像与共有仓技能镜像逐字一致，pitfall_index_guard 全绿。",
+      "file": "skills/ship-platform-guide/references/pitfalls/规则与复盘坑.md",
+      "key": "GF-12"
+    },
+    {
+      "id": "私有仓坑归类只做了一半：技能正文里的坑没并入编号体系，主技能 platform-guide 还没有坑库入口指针（2026-12-22 用户「私有仓的坑归类整理了吗」核查时查出）",
+      "fix": "取证（回查原始证据非印象）：① 私有仓坑库镜像 references/pitfalls/ 11 篇 61 条，与共有仓正本逐字一致 —— 本体归类已齐；② 但 platform-guide/SKILL.md 656 行里内联 28 处四要素结构坑记录（跨单据通用坑十条等），逐条比对后有 7 条在坑库查无对应（关键词命中篇数：pointer-events=0、先拉=0、岸基确认=0，隐藏按钮/goto/弹层仅在别的条目里顺带提及）⇒ 坑只在技能正文里、没进编号体系；③ platform-guide 是承载跨全部单据通用机制坑的正主，却不在坑库闸门 REQUIRED_TOPICS 覆盖范围、没有 pitfalls/ 入口指针 ⇒ 通用坑读不到，坑库对它等于摆设；④ 各技能 SKILL.md 里引用具体坑编号（GP-/VP- 等）0 处 —— 正文与坑库没有双向索引。正解：坑的正式落点是坑库编号体系，技能正文只作入口与注解。整改：① 7 条独有坑落坑库并按性质归位 —— GP-14 只读态隐藏按钮点不动、GP-15 弹层打断填表、GP-16 pointer-events 不是禁用、GP-17 token 短命/goto 作废、GP-18 相对日期必须换算成具体日期（通用篇，GP 13→18）；VP-13 岸基确认栏签名不可信（VP 12→13）；GF-13 改共享文件前没真拉两仓＝先改后拉（GF 12→13）；② platform-guide 补坑库入口指针（私有仓＋共有仓 ship-platform-guide 脱敏版各一份），并列出正文小节与坑库编号的对应表；③ 正文 7 处内联坑就地打〔坑库 `XX-NN`〕标注，形成双向可查；④ 坑库机械闸门 pitfall_index_guard.py 新增校验线 ③b（platform-guide 必须有通用篇指针）与 ③c（技能正文引用的坑编号必须在坑库真实存在），selftest 扩至 10 场景（新增 8 指针齐全绿／9 缺通用篇指针红／10 引用不存在编号红）。坑库 61→68 条，索引条数同步，三处镜像逐字一致，闸门 46 项全绿。",
+      "file": "skills/ship-platform-guide/references/pitfalls/通用-平台机制坑.md",
+      "key": "GP-14"
+    },
+    {
+      "id": "坑的正式落点是坑库编号体系，技能正文只作入口与注解——正文内联着坑但正文不写编号＝坑库与正文两套体系并行（2026-12-22 核查私有仓坑归类时立）",
+      "fix": "现象：私有仓 platform-guide/SKILL.md 656 行里内联 28 处四要素坑记录，其中 7 条在坑库查无对应；另有 5 条与坑库条目重复（li1/li2、不适用项数、共有仓改名、实名词表、火种包实测），同一批坑两处各存一份、编号体系各说各话。正解：① 坑的唯一正式落点是坑库编号体系（GP/VP/HY/ZK/YP/YJ/KB/GF/TM/FL），技能正文只作「入口指针 + 现象注解 + 编号标注」，不另立一套；② 正文每条内联坑必须就地打〔坑库 `XX-NN`〕标注，双向可查；③ 同一批坑若既在正文又在坑库，正文只留现象与正解提要，完整四要素以坑库为准，避免两处同源漂移；④ 机械闸门必须管住：正文引用的编号在坑库查无此条即红（校验线 ③c）。整改：本轮已把 7 条独有坑落库、7 处正文打标注、闸门加 ③b/③c 两条校验线并配 selftest 反例。",
+      "file": "skills/ship-platform-guide/scripts/pitfall_index_guard.py",
+      "key": "③b"
+    },
+    {
+      "id": "坑库索引里的格式示例用了真编号 GP-01＝统计条数时把示例当一条坑、且与真坑编号撞车（2026-12-22 用户「为什么要下一轮处理？不处理会怎么样？」追问后立）",
+      "fix": "现象：统计坑库条数时回读 62 条、实际 61 条，多出来的那条是索引 README 里 ```markdown 格式示例的标题 `### GP-01 标题（一句话说清坑是什么）`，而 GP-01 在通用篇里已是一条真坑。正解：① 格式示例的编号一律写占位符 `XX-NN`，绝不写真编号；② 加机械校验线⑥：闸门扫索引 README 里的 `### XX-NN` 标题行，命中真编号即红灯（占位符编号段非数字，天然不命中）；③ 统计条数只认坑篇文件里的条目标题，禁把索引 README 一起数进去；④ 改完必须回测（改回真编号看是否真红、改回占位符看是否真绿）。整改：本轮已把示例改为 `### XX-NN`、加校验线⑥与 selftest 场景11/12，并完成红/绿双向回测。",
+      "file": "skills/ship-platform-guide/scripts/pitfall_index_guard.py",
+      "key": "⑥"
+    },
+    {
+      "id": "私有仓改了闸门/开工门脚本没同步共有仓＝公共仓那份校验线是旧的，旧版还静默放过索引条数核对却报全绿（2026-12-22 用户「为什么要下一轮处理？不处理会怎么样？」追问时实测查出）",
+      "fix": "现象：私有仓 pitfall_index_guard.py 已加校验线③b③c与来源场景线（569行），共有仓那份还是旧版（438行）。旧版索引条数核对正则只认三列，而索引早已多出「来源场景」列 ⇒ 10篇条数核对全部不匹配，而旧代码 `if m:` 无 else 红灯 ⇒ 被静默跳过，实测旧版照样报「25项全绿」而实际一条都没核；同批 preflight_gate.sh（共有410行 vs 私有500行）缺整块「本船不办」业务范围判据。正解：① 闸门脚本版本必须纳入机器核验——新增防漂移线④，比对私有仓与共有仓的 pitfall_index_guard.py／preflight_gate.sh 是否同版（比对前归一化命名，见 GF-12），不一致即红灯；② 改完私有仓脚本立刻同步共有仓并重跑 gen_desens.py 重生成脱敏包（派生产物靠生成器同步，禁手工改）；③ 核验脚本必须核对「实际检查了几条」，不能只看「报了几项全绿」；④ 任何「正则匹配失败」分支都必须有 else 红灯，禁 if m: 命中才做事、不命中当没事。整改：本轮已同步两仓两脚本到同版、新增防漂移线④与 selftest 场景13/14，并验证校验线④能真实抓住漂移（改私有未同步共有时立刻报红）。",
+      "file": "skills/ship-platform-guide/scripts/pitfall_index_guard.py",
+      "key": "防漂移线④"
+    },
+    {
+      "id": "省略式身份证片段脱敏漏网·gen_desens补正则",
+      "fix": "本轮公开仓整改实测history_leak_scan扫出当前树fixes.json与daily-time-ledger.md残留省略式身份证片段({{身份证号}}/{{身份证号}}/{{身份证号}}/{{身份证号}}/{{身份证号}}),完整18位正则拦不住。改法:gen_desens REGEX_MAP加精确形态正则(前界排除字母数字token片段,只咬6位行政区划码+省略号),scan_leak同步检测;实测全树10处命中全为真实片段、零误伤,脱敏后0残留。立规当轮真跑:shared_guard check与history_leak_scan --tree-only全绿。",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/gen_desens.py",
+      "key": "省略式身份证片段"
+    },
+    {
+      "id": "坑库镜像闸门按原文比对逼公开仓留实名·改脱敏后比对",
+      "fix": "本轮脱敏后publish联动自检红灯2项:pitfall_index_guard按私有侧原文==共有侧原文比对,而私有侧是实名真相源、共有侧脱敏产物,口径本身错误(逼公开仓留实名)。改法:镜像比对改为私有侧经gen_desens.desensitize脱敏后==共有侧,无gen_desens的仓跳过(由私有侧执行);两仓脚本同版。立规当轮真跑:49项全绿,另抓出航次会议.md共有侧漏脱敏(34.92/{{备用线航程}}/{{西口航道地标}}等真实参数)并按私有脱敏版补齐。",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/pitfall_index_guard.py",
+      "key": "私有侧脱敏后"
+    },
+    {
+      "id": "多仓并存探测按候选名抢占致推错仓/删community·统一remote优先",
+      "fix": "本轮生成干净公开仓(ship-dispatch-public)后,publish/auto_push/update/shared_guard的共享仓探测按候选名存在性取第一个,干净仓(无remote)抢占候选名→push报origin不存在、shared_guard post把community恢复到错误仓导致真仓community/28文件被删。改法:四脚本探测统一改为remote指向ship-dispatch-community优先、无remote的干净仓/旧包不抢占;双写脚本detect_repos同样重写为remote判据。立规当轮真跑:publish 13过0败、community 28文件保留、双写12项齐全、两仓对齐。",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/shared_guard.py",
+      "key": "按 remote 指向真正的共享仓优先"
+    },
+    {
+      "id": "双写一致性靠人工无机器闸·双写脚本进public tools并挂推仓闸门",
+      "fix": "用户P2-7:两仓双写一致性靠人工+闸门、历史多次闸门漂移/实名残留/索引撞编号返工。改法:新增community/tools/dual_write_parity.py(零实名,按remote探测两仓、剥船名前缀+按文件基名集合比对,--check-core校验12项核心基名),挂进auto_push.sh与publish_assets.sh推仓前闸门;实测核心12项齐全、两仓205/211基名共有197。",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/auto_push.sh",
+      "key": "双写一致性核心基名齐全"
+    },
+    {
+      "id": "四处启动记忆及仓内模板备份口径与总纲§530打架·按新沙箱初次点火/办完不再出包改写",
+      "fix": "用户裁定『火种包按总纲,改写相关冲突』。总纲§530/shared README/onboarding/唤醒卡模板已是新口径(新沙箱初次出一次火种包建立落点、此后只靠每7天定时保鲜、已有落点办完不再出包),唯独四处启动记忆(用户级/项目级CODEBUDDY.md与rules)及仓内传播模板仍写『每次办完即出火种包+每7天定时两条并行』,与真相源冲突,且update.sh pull随仓自愈会把旧口径灌回大脑。改法:改用户级真源两处按总纲§530对齐,跑sync_rules联动四处+仓内模板(crosscheck 0冲突/27过0败),旧口径零残留、四处与仓内模板md5一致。本轮已有火种落点,按新口径办完不出包。",
+      "file": "{{船名}}/启动记忆/CODEBUDDY.md",
+      "key": "已有火种落点的沙箱，办完任务不再出任何包"
+    },
+    {
+      "id": "228自查发起--submit真失败留草稿·回执文本不能定性须列表真读",
+      "fix": "228自查首次run_selfcheck.py --submit报『未捕获提交审核弹层』被当226B同款iframe销毁误报，整页重载查询后列表无228且留1条待提交草稿＝真失败。改法：发起类不赌--submit一步到位，用不带--submit的SCFG只填表(fail空)→手动点btn_submit(发起自查)→审核层确定→重载核对进行中正式单；留草稿按流程实例id删除确认只剩1条。落坑库ZK-06，两仓同步。",
+      "file": "{{船名}}/skills/ship-platform-guide/references/pitfalls/开航前自查.md",
+      "key": "ZK-06 发起类「未捕获提交审核弹层」不能一律当 iframe 销毁误报"
+    },
+    {
+      "id": "228会议hyjlFastSubmit返回但未落库·须走保存修改发起标准路径",
+      "fix": "228会议hyjlFastSubmit直接调submitData返回action但列表无228；（228当次曾误判{{船长}}账号BtnAdd display:none切{{大副}}，事后真读核实{{船长}}账号BtnAdd为display:block可见、平台未改权限，新增仍按技能在{{船长}}账号办，读到隐藏先整页重载再判。）改法：会议发起走标准路径hyjlFastFill填表→btnSave保存待提交草稿→修改进表单→btnTiJiao发起→审核层『提交至{{船长}}』确定→重载核对待确认；禁hyjlFastSubmit直提。落坑库HY-05，两仓同步。",
+      "file": "{{船名}}/skills/ship-platform-guide/references/pitfalls/航次会议.md",
+      "key": "HY-05 会议发起须走「保存→修改→发起」标准路径"
+    },
+    {
+      "id": "228会议超红线19秒·两处返工(自查起草失败+会议submit未落库)致超时三件套",
+      "fix": "航次会议超时三件套（228三单端到端）：计划446s(未超8分线)、自查244s(未超5分线)、会议199s(超3分线19s)。会议超时根因＝自查起草失败留草稿返工约1'40\"+会议hyjlFastSubmit未落库改走标准路径约1'30\"。落地：ZK-06/HY-05两坑写回坑库+fixes.json，三件套齐备(耗时去向表+本台账+fix_guard report)。",
+      "file": "{{船名}}/skills/ship-platform-guide/references/pitfalls/航次会议.md",
+      "key": "HY-05 会议发起须走「保存→修改→发起」标准路径"
+    }
+  ]
+}

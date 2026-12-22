@@ -1,0 +1,27 @@
+{
+  "_说明": "一键接手包生成器配置样例（脱敏）。复制为 config.json 后按本船实际填写。带【自动】的字段一般不用填，脚本会探测；探测不准再手动覆盖。",
+
+  "ship": "{{船名}}",
+  "truth_pkg": "{{船名}}规则包",
+  "skill_prefix": "{{技能前缀，如 船名拼音}}",
+
+  "community_dir": "ship-dispatch-community",
+  "community_remote": "git@gitee.com:{{用户名}}/{{共有仓名}}.git",
+  "ssh_key_name": "{{私钥文件名，如 你的gitee钥匙名}}",
+
+  "_key_mode说明": "钥匙口径(2026-12-21统一)：两档接手时都优先用目标环境现成钥匙、绝不覆盖。local=包内不带私钥、目标无钥匙时提示先配（脱敏机制包/参考用）；bundle=打包自己的凭证+自己的钥匙做兜底，目标一把钥匙都没有时用包里的（定时备份进私有资料库的完整包用）。包里带兜底钥匙≠接手时覆盖现成钥匙",
+  "key_mode": "local",
+
+  "token_rel": "skills/{{技能前缀}}-platform-guide/references/platform-tokens.md",
+  "account_rel": "01-平台与账号.md",
+  "greeting": "收到，{{船长}}船长，我这就办。",
+
+  "_路径说明": "以下为源路径，脚本从这些位置取材组装包。相对路径基于 workspace。",
+  "workspace": "/workspace",
+  "home": "/root",
+  "truth_src": "{{/workspace/船名规则包 的绝对路径（真相源，含船名子目录）}}",
+  "community_src": "{{/workspace/ship-dispatch-community 的绝对路径（共有仓本地副本）}}",
+  "ssh_src": "{{/root/.ssh 的绝对路径（含私钥与 config）}}",
+  "memory_src": "{{启动记忆源文件目录，一般为 /root/.codebuddy；脚本从中取 CODEBUDDY.md、rules/ship-dispatch-core.md、projects/workspace/memory/MEMORY.md}}",
+  "output": "{{输出 zip 绝对路径，如 /workspace/船名-真凭证接手包.zip}}"
+}

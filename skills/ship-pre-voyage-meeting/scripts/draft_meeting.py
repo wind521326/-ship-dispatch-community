@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""航前会议正文生成器（{{船名}} · 平台会议单用）
+
+用法：
+  python3 draft_meeting.py --route back-w --season winter --hb 208B
+  python3 draft_meeting.py --route out --season winter --hb 208 --tons 1450 --signin 7 --json
+
+设计：正文由 references/templates/meeting-body.json 的骨架 + 片段拼装，
+      不是整篇死文本；生成后立即跑禁用词与要素自检，不通过就报警。
+"""
+import argparse
+import json
+import re
+import sys
+from pathlib import Path
+
+TPL = Path(__file__).resolve().parent.parent / "references" / "templates" / "meeting-body.json"
+
+
+def load_tpl():
+    with TPL.open(encoding="utf-8") as f:
+        return json.load(f)
+
+
+def build(route_key, season_key, hb, tons, load=None):
+    tpl = load_tpl()
+    route = tpl["routes"][route_key]
+    season = tpl["seasons"][season_key]
+    is_back = route_key != "out"
+    if load is None:
+        load = tpl["load_phrase"]["back"] if is_back else tpl["load_phrase"]["out"].format(tons=tons or 1450)
+
+    hazards = "；".join(route["hazards"])
+    p1 = tpl["skeleton"]["p1"].format(**{
+        "hb": hb, "from": route["from"], "load": load, "to": route["to"],
+        "nm": route["nm"],
+        "weather": season["weather"], "prep": season["prep"]})
+    body = "\n".join([
+        p1,
+        tpl["skeleton"]["p2"].format(lookout_trigger=season["lookout_trigger"]),
+        tpl["skeleton"]["p3"].format(watchword=season["watchword"]),
+        tpl["skeleton"]["p4"].format(hazards=hazards, extra_hazard=season["extra_hazard"]),
+    ])
+    return body, tpl, route, season
+
+
+def check(body, tpl, route, season_key, hb):
+    problems = []
+    warn = []
+    chars = len(re.sub(r"\s", "", body))
+    lo, hi = tpl["_meta"]["length_target"]
+    if not (lo <= chars <= hi):
+        warn.append(f"字数 {chars} 超出建议区间 {lo}-{hi}")
+
+    # 官方原文引用豁免（2026-12-17 用户定）：查禁用词前，先把 quote_exempt_phrases
+    # 里的整句从扫描副本剔除；只豁免这些整句内的禁用词，正文别处出现仍照拦。
+    scan_body = body
+    for phrase in tpl["_meta"].get("quote_exempt_phrases", []):
+        scan_body = scan_body.replace(phrase, "")
+    for w in tpl["_meta"]["forbidden_always"]:
+        if w in scan_body:
+            problems.append(f"命中禁用词：{w}")
+    if season_key == "winter":
+        for w in tpl["_meta"]["forbidden_in_winter"]:
+            if w in body:
+                problems.append(f"冬季出现不宜表述：{w}")
+
+    must = [hb, route["from"], route["to"], "了望", "避让", "14、28频道", "险情"]
+    for m in must:
+        if m not in body:
+            problems.append(f"缺少要素：{m}")
+
+    if "{{船名}}" not in body:
+        problems.append("缺少船名")
+    if season_key != "winter" and "寒潮" in body:
+        warn.append("非冬季却写了寒潮")
+    return {"chars": chars, "problems": problems, "warnings": warn}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--route", required=True, choices=["out", "back-e", "back-w", "back_ww"])
+    ap.add_argument("--season", default="winter", choices=["winter", "fog", "typhoon"])
+    ap.add_argument("--hb", required=True, help="航次号，如 208 / 208B")
+    ap.add_argument("--tons", type=int, default=1450)
+    ap.add_argument("--load", default=None, help="覆盖载货短语，如『空载』『装载渣土{{载货量}}吨』")
+    ap.add_argument("--signin", default=None, choices=["7", "deck"],
+                    help="签到档位提示（7=7人档，deck=甲板部4人档），只进提示不进正文")
+    ap.add_argument("--json", action="store_true")
+    a = ap.parse_args()
+
+    body, tpl, route, season = build(a.route, a.season, a.hb, a.tons, a.load)
+    res = check(body, tpl, route, a.season, a.hb)
+
+    if a.json:
+        out = {"body": body, "check": res,
+               "route": route["label"], "season": season["label"]}
+        if a.signin:
+            out["signin_hint"] = ("7人档：{{船长}}、{{大副}}、{{大管轮}}、{{轮机长}}、{{机工}}、{{水手}}、{{水手}}"
+                                  if a.signin == "7" else
+                                  "甲板部档：{{船长}}、{{大副}}、{{水手}}、{{水手}}")
+        print(json.dumps(out, ensure_ascii=False, indent=2))
+    else:
+        print(body)
+        print("\n—— 自检 ——")
+        print(f"字数（去空白）: {res['chars']}")
+        for p in res["problems"]:
+            print("✗ " + p)
+        for w in res["warnings"]:
+            print("! " + w)
+        if not res["problems"]:
+            print("✓ 禁用词与必备要素检查通过")
+        if a.signin:
+            print("签到提示: " + ("7人档（{{船长}}、{{大副}}、{{大管轮}}、{{轮机长}}、{{机工}}、{{水手}}、{{水手}}）"
+                                if a.signin == "7" else "甲板部档（{{船长}}、{{大副}}、{{水手}}、{{水手}}）"))
+
+    return 1 if res["problems"] else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

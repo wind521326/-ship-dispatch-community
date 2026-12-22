@@ -1,0 +1,7 @@
+interface:
+  display_name: "航海业务知识库"
+  short_description: "{{船名}} 航海业务六册知识库"
+  default_prompt: "使用 $ship-nautical-knowledge 帮我完成……"
+
+policy:
+  allow_implicit_invocation: true

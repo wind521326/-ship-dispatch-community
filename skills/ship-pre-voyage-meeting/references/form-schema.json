@@ -1,0 +1,197 @@
+{
+  "_meta": {
+    "ship": "{{船名}}",
+    "funcCode": "gscbaqlh",
+    "updated": "2026-11-26",
+    "source": "页面实测 dump（{{船长}}账号，CBHYJLList.html → getInfo(id,'add','001') 打开的 dopage 表单）",
+    "verified": "2026-11-26 首跑通过（建单→填表→保存→列表核验：待提交）",
+    "verified_detail": {
+      "entry_actual": "列表页 #BtnAdd 原生 click → getInfo(id,'add','001')，实际 URL 为 `oper=` 空 → bindCbTree 自动执行，cbid 仅{{船名}} 一项",
+      "filled": "hyzt=航前会议、cbhc=208B、sj=2026-11-26、hydd={{装货港}}、jlsj=2026-11-26 07:10、mjsy 不选、hynr 428 字",
+      "pickers": "主持人={{船长}}、记录人={{大副}}（大副，2026-12-14 用户定）；参会人 7 人（{{船长}}、{{大副}}、{{大管轮}}、{{轮机长}}、{{机工}}、{{水手}}、{{水手}}）全部命中",
+      "picker_pitfall": "改单走列表行『修改』→ dopage(edit) 正常回填；保存后必须再开一次『修改』读回才可信（列表不显示地点/内容）",
+      "save_result": "btnSave 保存成功、弹层关闭、列表新增一行「待提交 / 修改·删除·查看」，未发起",
+      "revised_20261126": "按用户反馈改单：hydd {{装货港}}→{{卸货港}}（返程默认）；hynr 重写为初冬口径（寒潮大风/雨雪/能见度下降，删除『雾中』），504 字；改后读回核对：hydd={{卸货港}}、正文无『雾』、含『寒潮大风』、7 人签到未丢，状态仍待提交",
+      "revised_2_20261126": "第2段改为『本航段沿线渔船、渔网活动不多，仍按商渔船防碰撞安全指引落实防范措施…』；正文 519 字、无『密集』；读回核对 hydd={{卸货港}}、cbhc=208B、7 人未丢、状态待提交"
+    },
+    "season_rule": "会议内容气象措辞按当月实际取：11–3月写冷空气/寒潮大风、雨雪霾致能见度下降；4–9月才写海雾。禁止默认写『雾中』",
+    "fishing_fact_rule": "本船三条固定航线渔船、渔网活动不多（用户 2026-11-25 明确、2026-11-26 再次纠正）。会议内容/安全信息/风险评估一律禁写『渔船密集/渔网密集/密集水域船长上驾驶台』"
+  },
+  "entry": {
+    "menu": "16 会议管理 → 船舶安全例会",
+    "list": "/webpages/GJXCZ/CBHYJLList.html?r=<rand>（列表本身在 MainFrame2，没有独立 list iframe）",
+    "formPage_var": "formPage = ../TemplateHtmls/hyjl/{gsid}/dopage.html（实际站内为 /webpages/TemplateHtmls/hyjl/def/dopage.html）",
+    "open_function": "getInfo(id, oper, hjbm) → openInfoUrl(formPage+'?id='+id+'&hjbm='+hjbm+'&oper='+oper+'&v='+guid(), 'dlgInputInfo')",
+    "params": {
+      "hjbm": "001=船端",
+      "oper": "add / 空 / see / 审核"
+    },
+    "oper_rule": "init 里 `if (hjbm=='001' && oper=='')` 才会自动 bindCbTree('cbid','请选择船舶')；**传 oper=add 时船舶下拉是空的**，需手动调 window.bindCbTree('cbid','请选择船舶')",
+    "iframe_pitfall": "直接改 htmlwin.iframe 的 src 打开时 parent.yhxx 缺失 → 页面 try 崩塌、字段不初始化。若必须直开，先 mf.defaultView.yhxx = top.frames[0].frames[0].frames[0].yhxx"
+  },
+  "header": [
+    {
+      "id": "hyzt",
+      "type": "text",
+      "label": "会议主题",
+      "rule": "默认「航前会议」"
+    },
+    {
+      "id": "hylxid",
+      "type": "select",
+      "label": "会议类型",
+      "options": {
+        "5EC3FD7D-A66F-4F02-A373-070FA...": "航次会议",
+        "F3808CBF-C...": "安全例会",
+        "24030E7C-A...": "安全活动日"
+      },
+      "rule": "保持默认 航次会议（选它会显示 .trhc 航次行与 btnAuto）"
+    },
+    {
+      "id": "cbid",
+      "type": "layui select",
+      "label": "船舶",
+      "value_{{船名}}": "{{人员id}}",
+      "rule": "正常入口按账号绑定只装载「{{船名}}」一项；不选其它船"
+    },
+    {
+      "id": "cbhc",
+      "type": "text",
+      "label": "航次",
+      "rule": "本航次号（去程 208 / 返程 208B）"
+    },
+    {
+      "id": "selzcr",
+      "type": "xm-select(单选)",
+      "label": "主持人",
+      "rule": "{{船长}} {{人员id}}"
+    },
+    {
+      "id": "sj",
+      "type": "laydate(date)",
+      "label": "时间",
+      "rule": "只到年月日；默认当天"
+    },
+    {
+      "id": "hydd",
+      "type": "text",
+      "label": "地点",
+      "rule": "按航向取默认（2026-11-26 用户定）：返程={{卸货港}}、去程={{装货港}}；每次仍问是否变更"
+    },
+    {
+      "id": "mjsy",
+      "type": "radio 是/否",
+      "label": "是否经过渔船密集水域",
+      "rule": "默认都不选；用户另说才选"
+    },
+    {
+      "id": "selchr",
+      "type": "xm-select(多选)",
+      "label": "参会人员（签到）",
+      "rule": "两档，先问用户：①7人 {{船长}}、{{大副}}、{{大管轮}}、{{轮机长}}、{{机工}}、{{水手}}、{{水手}}；②甲板部档 船长{{船长}}、大副{{大副}}、水手{{水手}}、{{水手}}。未指定默认7人档"
+    },
+    {
+      "id": "hynr",
+      "type": "textarea",
+      "label": "会议内容",
+      "rule": "发起前填好，500～650 字，四段骨架（概况／防碰撞／宣贯／航路风险与应急），用 scripts/draft_meeting.py 生成；14频道只写在2号、4号警戒区；返程②写{{装货港}}二桥→{{装货港}}一桥、码头在一桥桥下"
+    },
+    {
+      "id": "seljlr",
+      "type": "xm-select(单选)",
+      "label": "记录人",
+      "rule": "选{{船长}}，不选{{大副}}"
+      "rule": "选{{大副}}（大副），不选{{船长}}（2026-12-14 用户定）",
+      "value_{{大副}}": "{{人员id}}"
+      "rule": "选{{大副}}（大副，id={{人员id}}），不选{{船长}}（2026-12-16 用户定）"
+    },
+    {
+      "id": "jlsj",
+      "type": "laydate(datetime)",
+      "label": "日期",
+      "rule": "= 用户给的会议结束时刻（YYYY-MM-DD HH:mm:ss），原样填、不加任何偏移（08:20 → 08:20）；未到点则存草稿等点到再发起（见 SKILL.md）"
+      "rule": "= 用户给的会议结束时刻（YYYY-MM-DD HH:mm:ss），原样填、不加任何偏移（08:20 → 08:20）；2026-12-16 用户取消'存草稿等到点发起'旧例，一律填好即发起+保存到位（发起非红线、不等000），结束时刻未到也照填照发；最终确认仍是红线停等000（见 SKILL.md）"
+    },
+    {
+      "control": "txt_file / tx_rename",
+      "label": "附件",
+      "rule": "不传"
+    }
+  ],
+  "buttons": [
+    {
+      "id": "btnAuto",
+      "text": "生成"
+    },
+    {
+      "id": "btnSave",
+      "text": "保存"
+    },
+    {
+      "id": "btnTiJiao",
+      "text": "发起（确认页同 id 文本变确认）"
+    },
+    {
+      "id": "cancel_dlg",
+      "text": "取消"
+    }
+  ],
+  "confirm_phase": {
+    "field": "chj_optime_2",
+    "ui": "确认窗内 #jlsj（type=datetime 文本框）",
+    "mapping": "确认页 #jlsj 的值优先取 curInfo.jlsj，空则取 jsonInfo.chj_optime_2",
+    "rule": "必须在点「确认」前手填为「记录栏 + 4～8 分钟随机」（记录栏 08:20 → 填 08:24～08:28 之间随机分钟、不取整；记录栏本身 = 会议结束时刻原样）；已完结后该区 display:none，改不回来",
+    "rule": "必须在点「确认」前手填为「记录栏 + 4～8 分钟随机」（记录栏 08:20 → 填 08:24～08:28 之间随机分钟、不取整；记录栏本身 = 会议结束时刻原样）；「禁止未来时刻/作弊」禁令专针对本确认栏 chj_optime_2：签名日期不得晚于当前系统时刻、不得预签未来（2026-12-16 用户澄清纠正；记录栏 jlsj 不受此限、照真实结束时刻填未来也照填）；已完结后该区 display:none，改不回来",
+    "companion_fields": [
+      "chj_yj_2 确认意见",
+      "chj_hjtxt_2 隐藏字段"
+    ]
+  },
+  "person_ids": {
+    "{{船长}}": "{{人员id}}",
+    "{{大副}}": "{{人员id}}",
+    "{{水手}}": "{{人员id}}",
+    "{{轮机长}}": "{{人员id}}",
+    "{{海务}}": "{{人员id}}",
+    "{{海务}}": "{{人员id}}",
+    "{{海务}}": "{{人员id}}"
+  },
+  "ui_notes": [
+    "选 cbid 后页面走 bindry()+getcbxx()，会**清空重建** selzcr/seljlr/selchr 三个人选控件 —— 必须先定船舶，再选人",
+    "三个 xm-select 各 276 个选项（部门/船舶树 + 人员），DOM 序：0=selzcr 1=selchr 2=seljlr（按 parentElement.id 取更稳）",
+    "xm-select 展开点 <xm-select> 元素本身，面板内 input.xm-search-input 过滤姓名，再点 offsetParent!==null 的 div.xm-option-content",
+    "layui 弹层确定：递归找 a.layui-layer-btn0 且 offsetParent!==null，取最后一个"
+  ],
+  "list_states": {
+    "待提交": "修改/删除/查看",
+    "待确认": "回退/撤销/终止/确认/查看",
+    "已完结": "作废/查看"
+  },
+  "verified_detail": {
+    "b2035_body_rule": {
+      "updated": "2026-11-26",
+      "channel": "14频道仅指2号、4号警戒区；其余航段按分区频道，禁写全文统一14频道",
+      "bridge_order": "返程②{{西口门}}→{{装货港}}二桥→{{装货港}}一桥→码头；码头在{{装货港}}一桥桥下；两桥走通航孔、核对净空（限3000载重吨、水线以上18米以内）",
+      "length": "500～650字，详实写全，不为压字数删风险点",
+      "generator": "scripts/draft_meeting.py + references/templates/meeting-body.json（3航线×3季节，九组合实跑通过，334～409字）"
+    },
+    "revised_20261126_3": {
+      "time": "2026-11-26 傍晚",
+      "input": "用户三点：①VTS频道统一14频道（原文『分区频道』）；②加返程②{{装货港}}二桥，航序{{西口门}}→二桥→一桥，码头在一桥桥下；③正文太长要精简（此前已提过）",
+      "action": "骨架由四段改三段、片段压缩，字数 519→399（生成器九组合 334～409）；平台单据改稿并保存",
+      "readback": "cbhc=208B、hydd={{卸货港}}、jlsj=2026-11-26 07:10、hynr 399 字（去空白）、含『14频道』『{{装货港}}二桥』、无『密集』、状态仍待提交"
+    },
+    "revised_20261126_4": {
+      "time": "2026-11-26",
+      "input": "用户两点：①不要缩减字数，恢复详实；②14频道只指2号、4号警戒区，不得全文统一",
+      "action": "骨架恢复四段、字数区间 500～650；频道表述改为『2号、4号警戒区守听14频道，其余航段按分区频道守听』",
+      "note": "623 字定稿（back-w/winter），已替换进平台单据"
+    },
+    "initiated_20261126": {
+      "guid": "{{人员id}}",
+      "flow": "待提交 →（修改页）点 btnTiJiao 发起 → 弹『提交 提交至』(select#shrid，唯一选项{{船长}}) → 确定 → 列表『待确认』→ 点确认打开 hjbm=003 确认页 → 手填 #jlsj=07:16（chj_optime_2，=记录栏07:10+6分钟随机）→ btnTiJiao『确认』→ 提示『确定确认通过吗?』→ 确定 → 已完结",
+      "readback": "状态已完结；查看页 cbhc=208B / hydd={{卸货港}} / jlsj=2026-11-26 07:16（确认签名栏=记录栏07:10+6分钟随机）/ hynr 608 字",
+      "ui_fact": "会议列表就在 #MainFrame2 文档本身，表单在其 #htmlwin 子 iframe；改单/确认都从列表行内 a 文案点（修改→发起，确认→确认）"
+    }
+  }
+}
