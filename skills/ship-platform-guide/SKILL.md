@@ -673,6 +673,7 @@ python3 scripts/probe_budget_gate.py --selftest
 ## Dify 沙箱自用工具·办单前核对与检查清单（2026-12-23 建，机制沉淀）
 
 > 定位：沙箱内自用（不对外发布、不接外部 LLM），知识库取公开仓脱敏坑库；管理员账号与 API Key 只报船长本人、绝不进仓。
+> 本节＝**图纸**（工作流结构＋调用＋工具坑）；**从零自建同款的操作步骤（装配说明书）见公开仓 `community/自建Dify办单前核对工具.md`**，新伙伴 pull 即照做，不用来问地址与 Key。
 
 - **两条已发布工作流**：①「办单前核对·坑库检索」＝ `start(query)` → `knowledge-retrieval` → `template-transform` → `end`；②「按单据类型自动出检查清单」＝ `start(doc_type 单选 + query)` → `knowledge-retrieval` → `if-else` 6 分支＋ELSE 兜底 → 各分支 `template-transform`（本船检查清单＋坑库命中）→ `end`。6 类＝航次会议／航次计划／船舶开航前自查／应急训练与演习／月度维护保养／其他非常规任务。
 - **调用**：服务 `http://127.0.0.1/v1/workflows/run`，`Authorization: Bearer <对应应用 API Key>`，POST `{"inputs":{...},"response_mode":"blocking","user":"captain"}`；① 传 `query`，② 传 `doc_type`（枚举值同上）。
