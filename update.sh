@@ -99,6 +99,9 @@ case "$MODE" in
     # 备份三件套自检：报告缺口，由伙伴 WorkBuddy 读启动记忆后自动补齐
     echo "=== 备份就绪自检 ==="
     CheckBackupReadiness
+    # Dify 办单前核对工具就绪自检（2026-12-23 用户选 A 定：开工自检→缺就自动建，不等话术）
+    echo "=== 工具就绪自检 ==="
+    bash "$ROOT/skills/ship-platform-guide/scripts/dify_ready_gate.sh" 2>&1 | grep -v '^READY$\|^NEED_BUILD$\|^NO_DOCKER$'
     # 联动自检（启动记忆四处联动 + 脱敏包/跨平台包重生成 + 全套闸门）
     echo "=== 联动自检 ==="
     bash "$ROOT/skills/ship-platform-guide/scripts/sync_rules.sh" 2>&1 | tail -12
