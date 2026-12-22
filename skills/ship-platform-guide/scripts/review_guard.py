@@ -35,7 +35,7 @@ ESTIMATE_PATTERNS = [
     (re.compile(r'大约'), "大约"),
     (re.compile(r'几分钟'), "几分钟"),
     (re.compile(r'\d+\s*[\'′]'), "X′分估时"),
-    (re.compile(r'\d+\s*分\s*\d*\s*秒?'), "X分X秒估时"),
+    (re.compile(r'\d+\s*分\s*\d+\s*秒?'), "X分X秒估时"),
 ]
 TIME_PAT = re.compile(r'\b\d{2}:\d{2}:\d{2}\b')
 
