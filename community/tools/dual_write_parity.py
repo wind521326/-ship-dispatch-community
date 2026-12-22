@@ -23,6 +23,7 @@
 """
 import os
 import sys
+import glob
 import argparse
 
 WS = "/workspace"
@@ -50,6 +51,7 @@ def detect_repos(explicit_vault=None, explicit_shared=None):
     生成的干净仓/旧脱敏包无 remote 或 remote 不符，一律不抢占。"""
     vault = explicit_vault
     shared = explicit_shared
+    fallback_vault = None
     try:
         names = sorted(os.listdir(WS))
     except OSError:
@@ -65,9 +67,16 @@ def detect_repos(explicit_vault=None, explicit_shared=None):
         if "ship-dispatch-community" in r:
             if not shared:
                 shared = p
-        elif r and not vault:
-            # 有 remote 且非公开仓：候选私有仓（真私有仓有 remote 指向 vault 仓）
-            vault = p
+        elif r:
+            # 真私有仓 remote 指向 *vault*；其他带 .git 的工具仓（如本地装的 dify）
+            # 不得抢占 vault 候选。无 vault 字样时，仅认含 platform-guide 技能目录的仓作兜底。
+            if "vault" in r.lower():
+                if not vault:
+                    vault = p
+            elif not fallback_vault and glob.glob(os.path.join(p, "*", "skills", "*platform-guide*")):
+                fallback_vault = p
+    if not vault:
+        vault = fallback_vault
     return vault, shared
 
 
