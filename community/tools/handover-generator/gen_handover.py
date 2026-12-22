@@ -231,7 +231,9 @@ def assemble_fireseed(cfg, stage, paths):
     card = render(tpl.read_text(encoding="utf-8"), {
         "SHIP": ship,
         "GREETING": paths["greeting"],
-        "VAULT_REMOTE": paths.get("vault_remote") or "",
+                    "VAULT_REMOTE": paths.get("vault_remote") or "",
+            "VAULT_GITHUB": (cfg.get("vault_github") or "（未配置镜像——先给私有仓 git remote add github <GitHub私有仓地址> 再重新出包；码云不可达时clone源断裂）"),
+            "COMMUNITY_GITHUB": (cfg.get("community_github") or "（未配置镜像——同理给共有仓加 github remote）"),
         "COMMUNITY_REMOTE": paths["community_remote"],
         "TRUTH_PKG": paths["truth_pkg"],
         "COMMUNITY_DIR": paths["community_dir"],
@@ -330,6 +332,20 @@ def isolated_test_fireseed(pkg, paths):
             if not p.exists():
                 die(f"火种隔离实测失败：{label} 未随仓到位（{p}）")
             ok(label)
+        # ★镜像兜底探测（不计入16项基础，未配置=跳过；不可达=⚠️报警不拦打包，保鲜轮复查）
+        _k = next((pkg / "ssh" / f for f in __import__("os").listdir(pkg / "ssh") if not f.endswith((".pub", "config", "known_hosts"))), None) if (pkg / "ssh").exists() else None
+        _env = dict(__import__("os").environ)
+        if _k:
+            _env["GIT_SSH_COMMAND"] = f"ssh -i {_k} -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
+        for _u in filter(None, [paths.get("vault_github"), paths.get("community_github")]):
+            try:
+                r = subprocess.run(["git", "ls-remote", _u, "HEAD"], capture_output=True, text=True, env=_env, timeout=60)
+                if r.returncode == 0:
+                    log(f"  [OK] 镜像兜底可达：{_u}")
+                else:
+                    log(f"  [⚠️ 镜像不可达（不拦打包，推镜像时复查）：{_u} — {(r.stderr or '')[-100:]}")
+            except Exception as e:
+                log(f"  [⚠️ 镜像探测异常：{_u} — {e}")
 
         # 真跑 install.sh（隔离 HOME），验证 9 技能软链恢复
         inst = subprocess.run(["bash", str(truth / "install.sh")],

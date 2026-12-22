@@ -198,6 +198,15 @@ def main():
                             capture_output=True, text=True)
         if tr.returncode == 0 and tr.stdout.strip():
             cfg["vault_remote"] = tr.stdout.strip()
+        # ★GitHub 镜像兜底探测（2026-12-22 用户定：防码云封号/意外无法拉；配置了 remote github 即随卡写入并实测）
+        for name, repo in (("vault_github", truth), ("community_github", community)):
+            gr = subprocess.run(["git", "-C", str(repo), "remote", "get-url", "github"],
+                                capture_output=True, text=True)
+            cfg[name] = gr.stdout.strip() if gr.returncode == 0 and gr.stdout.strip() else None
+        if cfg.get("vault_github") or cfg.get("community_github"):
+            log(f"  [OK] 镜像兜底 = vault:{cfg.get('vault_github') or '未配置'} community:{cfg.get('community_github') or '未配置'}")
+        else:
+            log("  [⚠️ 未配置 GitHub 镜像 remote（gh被封/无法拉时无兜底）——按 README「镜像兜底」节补：git remote add github <地址>")
         log(f"  [OK] 火种模式·私有仓 remote = {cfg['vault_remote']}")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(cfg, ensure_ascii=False, indent=2), encoding="utf-8")

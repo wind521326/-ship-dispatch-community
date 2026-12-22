@@ -14,6 +14,9 @@
 ② 用这把钥匙 clone 两个仓：
    git clone @@VAULT_REMOTE@@ /workspace/@@TRUTH_PKG@@
    git clone @@COMMUNITY_REMOTE@@ /workspace/@@COMMUNITY_DIR@@
+   ☆ 镜像兜底（★2026-12-22 用户定：防码云封号/意外拉不动——Gitee 任一仓 ls-remote/clone 失败即改用镜像，同钥匙同分支）：
+   git clone @@VAULT_GITHUB@@ /workspace/@@TRUTH_PKG@@
+   git clone @@COMMUNITY_GITHUB@@ /workspace/@@COMMUNITY_DIR@@
 ③ 进 /workspace/@@TRUTH_PKG@@ 跑 bash install.sh（装 9 技能软链）；
    再跑 bash update.sh pull（拉共有仓 + 用仓内「启动记忆」模板覆盖本地四处启动记忆，
    「造飞轮闭环」「办完即备份」自动进大脑）。
