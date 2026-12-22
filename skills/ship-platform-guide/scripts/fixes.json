@@ -914,6 +914,12 @@
       "fix": "preflight_gate.sh第⑤步放行前必跑dify_ready_gate.sh报三态并落read:shared:dify_ready_gate留痕、不改RC；selftest加场景10守着；一.68与onboarding四·补口径改『update.sh pull与办单开工门preflight_gate.sh均已挂』；坑库GF-19登记",
       "file": "{{船名}}/skills/ship-platform-guide/scripts/preflight_gate.sh",
       "key": "dify_ready_gate"
+    },
+    {
+      "id": "工具·开工门脚本自更新exec重载根治滞后一拍(GF-20，伙伴二次追问开工门已通过仍无Dify：preflight_gate第①步git pull把自己更新到新版但当前bash执行旧inode，本次走不到第⑤步、每次只跑一遍永远慢一拍)",
+      "fix": "do_preflight启动记HASH_BEFORE、第①步pull后比对HASH_AFTER，变化则PFG_REEXEC=1 exec bash重载新版从头跑(防二次exec死循环)，本次即执行第⑤步Dify自检；selftest加场景11守着；两仓同版；坑库GF-20登记",
+      "file": "skills/ship-platform-guide/scripts/preflight_gate.sh",
+      "key": "PFG_REEXEC=1 exec bash"
     }
   ]
 }

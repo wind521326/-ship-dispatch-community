@@ -24,7 +24,7 @@
 #
 # 用法：
 #   bash preflight_gate.sh <任务名> [技能文件相对路径 ...]
-#     例：bash preflight_gate.sh 航次计划-227 skills/ship-voyage-plan/SKILL.md
+#     例：bash preflight_gate.sh 航次计划-227 skills/changhui688-voyage-plan/SKILL.md
 #   bash preflight_gate.sh selftest          # 自检闸门本身有效（挂进 sync_rules E 段）
 #
 # 行为：
@@ -125,6 +125,12 @@ do_preflight(){
   local TASK="${1:-未命名任务}"; shift 2>/dev/null || true
   local SKILLS=("$@")
   local SHIP LOG RC=0
+  # ★自更新检测基线（2026-12-23 GF-19 滞后一拍根治）：本脚本第①步 git pull 会把
+  #   自己更新到新版，但当前 bash 进程持有旧 inode、继续执行旧版（实测复现：本次
+  #   不输出第⑤步 Dify 自检，须下一次才生效）⇒ 伙伴每次只跑一次开工门就永远慢一拍。
+  #   记下启动时脚本指纹，第①步 pull 后若变化则 exec 重载新版重跑，消除滞后。
+  local SELF="${BASH_SOURCE[0]}" HASH_BEFORE=""
+  [ -f "$SELF" ] && HASH_BEFORE=$(md5sum "$SELF" 2>/dev/null | cut -d' ' -f1)
   echo "=== 办单开工门（preflight_gate）：任务「$TASK」 ==="
   echo "    纪律来源：共有仓 community/README.md 第39行「开工顺序动作闸门」"
   echo "    顺序铁律：① 先拉两仓 → ② 先读本船独有 → ③ 后读共有仓 community/README.md"
@@ -134,6 +140,17 @@ do_preflight(){
   if [ -z "$VAULT" ]; then ng "探测不到私有仓（仓根下应有 <船名>/00-规则总纲.md）—— 禁止动单"; RC=1; else pull_one "$VAULT" "私有仓 vault" || RC=1; fi
   if [ -z "$COMMUNITY" ]; then ng "探测不到公共仓（仓根下应有 community/README.md）—— 禁止动单"; RC=1; else pull_one "$COMMUNITY" "公共仓 shared" || RC=1; fi
 
+  # ①之二 自更新 exec 重载：本次 pull 把本脚本更新到新版 → 立刻 exec 新版从头跑，
+  #   本次即执行第⑤步 Dify 自检（PFG_REEXEC 防二次 exec 死循环）。
+  if [ -z "${PFG_REEXEC:-}" ] && [ -n "$HASH_BEFORE" ] && [ -f "$SELF" ]; then
+    local HASH_AFTER
+    HASH_AFTER=$(md5sum "$SELF" 2>/dev/null | cut -d' ' -f1)
+    if [ "$HASH_AFTER" != "$HASH_BEFORE" ]; then
+      echo "  ↻ 开工门脚本本次被 git pull 更新（旧版→新版），exec 重载新版重跑，消除自更新滞后一拍"
+      PFG_REEXEC=1 exec bash "$SELF" "$TASK" "${SKILLS[@]}"
+    fi
+  fi
+
   # 记录文件（自动生成，不再靠人手写）
   local STAMP LOGF
   STAMP=$(date '+%Y%m%d-%H%M%S')
@@ -142,7 +159,7 @@ do_preflight(){
   local LOGROOT="${LOGDIR:-}"
   if [ -z "$LOGROOT" ]; then
     if [ -n "$SHIP" ]; then
-      LOGROOT="$SHIP/skills/ship-platform-guide/references/preflight-logs"
+      LOGROOT="$SHIP/skills/changhui688-platform-guide/references/preflight-logs"
     else
       LOGROOT="/root/.codebuddy/state/preflight-logs"
     fi
@@ -176,7 +193,7 @@ do_preflight(){
     for f in "${SKILLS[@]}"; do
       [ -z "$f" ] && continue
       # 技能路径可相对三个根依次找：本船子目录 → 私有仓根 → 公共仓根
-      # （私有仓叫 skills/ship-<x>/SKILL.md，公共仓叫 skills/ship-<x>/SKILL.md，两种传法都要能命中）
+      # （私有仓叫 skills/changhui688-<x>/SKILL.md，公共仓叫 skills/ship-<x>/SKILL.md，两种传法都要能命中）
       local P="" cand
       for cand in "$SHIP/$f" "$VAULT/$f" "$COMMUNITY/$f"; do
         [ -f "$cand" ] && { P="$cand"; break; }
@@ -220,7 +237,7 @@ do_preflight(){
   #   回退私有侧 references/pitfalls/（镜像）——禁写死一个路径
   #   （仓改名/镜像缺失即断链，与 FL-01「共有仓路径写死一个名字，换名即断链」同类）。
   local PITDIR=""
-  for cand in "$COMMUNITY/community/pitfalls" "$SHIP/skills/ship-platform-guide/references/pitfalls" "$COMMUNITY/skills/ship-platform-guide/references/pitfalls"; do
+  for cand in "$COMMUNITY/community/pitfalls" "$SHIP/skills/changhui688-platform-guide/references/pitfalls" "$COMMUNITY/skills/ship-platform-guide/references/pitfalls"; do
     [ -d "$cand" ] && { PITDIR="$cand"; break; }
   done
   if [ -z "$PITDIR" ] || [ ! -d "$PITDIR" ]; then
@@ -257,13 +274,13 @@ do_preflight(){
       *飞轮*|*备份*|*出包*|*backup*) PITFILES+=("飞轮与备份.md") ;;
     esac
     # ★★本船业务范围判据（2026-12-22 用户口述「我平时没有这项业务要办的」追问后立，硬规矩）
-    #   规则源真相源＝<船名>/skills/ship-platform-guide/scripts/rules-source.json
+    #   规则源真相源＝<船名>/skills/changhui688-platform-guide/scripts/rules-source.json
     #   字段 ship_scope.not_in_scope_docs：{业务名: {reason,evidence,skill,pitfall_topic,handling}}
     #   命中"本船不办"的业务 ⇒ **红灯禁止动单**，必须先向船长确认这单是否真要办；
     #   不得因"技能/坑篇存在"就把它当成日常待办主动发起（这是"摆设变待办"的坑）。
     local SCOPE_SRC=""
     local SCOPE_PY=""
-    for cand in "$SHIP/skills/ship-platform-guide/scripts/rules-source.json" \
+    for cand in "$SHIP/skills/changhui688-platform-guide/scripts/rules-source.json" \
                 "$SHIP/skills/ship-platform-guide/scripts/rules-source.json" \
                 "$(dirname "$0")/rules-source.json"; do
       [ -f "$cand" ] && { SCOPE_SRC="$cand"; break; }
@@ -352,7 +369,7 @@ EOF
   # ④ 调顺序闸门判定
   echo "--- ④ 顺序闸门判定（read_order_gate.sh）---"
   local ROG
-  ROG=$(ls "$SHIP/skills/ship-platform-guide/scripts/read_order_gate.sh" 2>/dev/null | head -1)
+  ROG=$(ls "$SHIP/skills/changhui688-platform-guide/scripts/read_order_gate.sh" 2>/dev/null | head -1)
   # 顺序闸门脚本位置：船名子目录下优先，其次全仓搜索（不写死船名，私有仓与公共仓共用）
   if [ -n "$SHIP" ]; then ROG=$(find "$SHIP" -name read_order_gate.sh -type f 2>/dev/null | head -1); fi
   [ -z "$ROG" ] && ROG=$(find "$VAULT" "$COMMUNITY" -name read_order_gate.sh -type f 2>/dev/null | head -1)
@@ -459,8 +476,8 @@ PY
 
   # ★把真实的 read_order_gate.sh 放进假仓，否则第④步找不到顺序闸门会判 RC=1，
   #   场景5 会误判成"读坑接入有误"（测的就不是读坑那一步了）。
-  mkdir -p "$SHIP/skills/ship-platform-guide/scripts"
-  if [ -n "$ROG" ]; then cp -f "$ROG" "$SHIP/skills/ship-platform-guide/scripts/read_order_gate.sh"; fi
+  mkdir -p "$SHIP/skills/changhui688-platform-guide/scripts"
+  if [ -n "$ROG" ]; then cp -f "$ROG" "$SHIP/skills/changhui688-platform-guide/scripts/read_order_gate.sh"; fi
 
   # ── 场景5-7：坑库强制读取（2026-12-22 用户"不要把坑放在共有仓里当摆设"追问后立）──
   # 场景5：坑库齐全 → 放行；场景6：坑库缺失 → 红灯；场景7：缺本单据篇 → 红灯
@@ -491,8 +508,8 @@ PY
   mv "$T/shared/community/pitfalls/hc.bak" "$T/shared/community/pitfalls/航次计划.md"
 
   # 场景8：任务命中"本船不办"的业务（如进出港报告）→ 必须红灯（不得把技能/坑篇当日常待办）
-  mkdir -p "$T/vault/测试船/skills/ship-platform-guide/scripts"
-  python3 - "$T/vault/测试船/skills/ship-platform-guide/scripts/rules-source.json" <<'PY'
+  mkdir -p "$T/vault/测试船/skills/changhui688-platform-guide/scripts"
+  python3 - "$T/vault/测试船/skills/changhui688-platform-guide/scripts/rules-source.json" <<'PY'
 import json, sys
 d = {
   "_meta": {"name": "selftest"},
@@ -525,8 +542,8 @@ PY
   #   把真 dify_ready_gate.sh 放进假仓，跑本门后输出须含「[Dify自检]」且动作记录含 dify_ready_gate
   local DRG_SRC; DRG_SRC=$(find "$VAULT" "$COMMUNITY" -name dify_ready_gate.sh -type f 2>/dev/null | head -1)
   if [ -n "$DRG_SRC" ]; then
-    mkdir -p "$T/vault/测试船/skills/ship-platform-guide/scripts"
-    cp -f "$DRG_SRC" "$T/vault/测试船/skills/ship-platform-guide/scripts/dify_ready_gate.sh"
+    mkdir -p "$T/vault/测试船/skills/changhui688-platform-guide/scripts"
+    cp -f "$DRG_SRC" "$T/vault/测试船/skills/changhui688-platform-guide/scripts/dify_ready_gate.sh"
     PFG_VAULT="$T/vault" PFG_COMMUNITY="$T/shared" PFG_LOGDIR="$T/logs10" \
       bash "$0" "航次计划-测试" >/tmp/_pfg_s10.out 2>&1; local r_s10=$?
     local S10ACT; S10ACT=$(ls "$T/logs10/"*-航次计划-测试.actions 2>/dev/null | head -1)
@@ -535,7 +552,14 @@ PY
     else
       ng "场景10 办单开工门未接 Dify 自检（伙伴仍不知道 Dify）"; sed -n '1,20p' /tmp/_pfg_s10.out; rm -rf "$T"; return 1
     fi
-    rm -f "$T/vault/测试船/skills/ship-platform-guide/scripts/dify_ready_gate.sh"
+    rm -f "$T/vault/测试船/skills/changhui688-platform-guide/scripts/dify_ready_gate.sh"
+  fi
+
+  # 场景11：自更新 exec 重载逻辑存在（GF-19 滞后一拍根治，删了即红）
+  if grep -q 'HASH_BEFORE' "$0" && grep -q 'PFG_REEXEC=1 exec bash' "$0" && grep -q 'HASH_AFTER' "$0"; then
+    ok "场景11 自更新 exec 重载逻辑在位（消除脚本自更新滞后一拍）"
+  else
+    ng "场景11 自更新 exec 重载逻辑缺失（伙伴将永远慢一拍、本次不报 Dify）"; rm -rf "$T"; return 1
   fi
 
   rm -rf "$T"
