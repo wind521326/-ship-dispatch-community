@@ -1,7 +1,7 @@
 #!/bin/bash
 # 纯双仓发布脚本（2026-12-17 用户"停资料库 zip、改纯双仓"定，取代原打 zip 上传资料库版）
 # 真相源 /workspace/{{船名}}规则包（vault 私有仓）→ 联动自检 → gen_desens 直接重生成到 shared 仓（保留 .git）
-# → 先拉后推 shared。脱敏包与跨平台包两包"合体"在 shared 仓：根=脱敏通用包、assets/crossplat+crossplatform=跨平台层。
+# → 先拉后推 shared。脱敏包与跨平台包两包"合体"在 shared 仓：根=脱敏通用包、assets/install-pack+platform-migration=跨平台层。
 # 实名包/接手包不再产出、不再上传资料库；新伙伴 git clone 两仓接手。
 # 触发：改完真相源后同任务内自动跑（长期授权免征询），不需用户再说"跑"。
 set -e
@@ -80,7 +80,7 @@ if [ "$GUARD_ON" -eq 1 ]; then
   [ "$POST_RC" -eq 0 ] && ok "公共共写保护 post 已恢复公共改动、闸门通过" || { ng "公共共写保护 post 失败/闸门红，禁止提交"; exit 1; }
 fi
 # 结构校验：assets 三层齐全 + 总纲含纯双仓口径 + shared 内无实名残留
-for d in desens crossplat crossplatform; do
+for d in desens install-pack platform-migration; do
   [ -d "$SHARED/assets/$d" ] && ok "assets/$d 在位" || ng "assets/$d 缺失"
 done
 grep -q '纯双仓' "$SHARED/00-规则总纲.md" && ok "shared 总纲含纯双仓口径" || ng "shared 总纲未含纯双仓口径"

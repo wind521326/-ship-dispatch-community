@@ -6,11 +6,11 @@
 
 跨平台包 = 脱敏包主体（规则逐字 + 实体占位，复用 gen_desens 的脱敏逻辑）
           + 5 个注入脚本头部的【跨平台提醒】注释（JS 用 /* */，Python 用 #）
-          + 3 个平台专属配置文件（真源 assets/crossplatform/：
+          + 3 个平台专属配置文件（真源 assets/platform-migration/：
             apply_platform.py / 平台配置表.json / 跨平台适配指南.md）
 
 设计：规则条款不在本包手改，全部继承实名包真相源；本包只维护"跨平台特有层"
-（提醒头文案、3 个配置文件），这些也已固化为真相源 assets/crossplatform/。
+（提醒头文案、3 个配置文件），这些也已固化为真相源 assets/platform-migration/。
 改任何规则后跑 sync_rules.sh：脱敏包重生成 → 跨平台包随即重生成，全程一键、不手动补位。
 
 用法：
@@ -25,7 +25,7 @@ import gen_desens as G
 
 TRUTH = G.TRUTH
 DEFAULT_OUT = "/workspace/船舶办单技能跨平台通用包"
-CROSS_ASSETS = os.path.join(TRUTH, "assets", "crossplatform")
+CROSS_ASSETS = os.path.join(TRUTH, "assets", "platform-migration")
 DESENS_ASSETS = os.path.join(TRUTH, "assets", "desens")
 
 NOTE_JS = "/* 【跨平台提醒】本脚本字段/按钮id按原平台写死，换到不同软件不能直接跑；请按《跨平台适配指南.md》第六步对照新平台重写。办单规矩见规则总纲，照用不变。 */"
@@ -111,7 +111,7 @@ def generate(out):
                 os.makedirs(os.path.dirname(dst), exist_ok=True)
                 shutil.copy2(os.path.join(dp, fn), dst)
 
-    # 3) 带入跨平台专属配置文件（真源 assets/crossplatform/）
+    # 3) 带入跨平台专属配置文件（真源 assets/platform-migration/）
     carried = []
     for f in ["apply_platform.py", "平台配置表.json", "跨平台适配指南.md"]:
         src = os.path.join(CROSS_ASSETS, f)
