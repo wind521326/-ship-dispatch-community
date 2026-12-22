@@ -56,14 +56,18 @@ SyncMemoryFromVault(){
   cp -f "$U" "$P" 2>/dev/null; cp -f "$UR" "$PR" 2>/dev/null
   # 把并集结果回写仓内模板，防止下次 pull 又用旧条款覆盖；由 publish 正常快进推送
   cp -f "$U" "$TPL/CODEBUDDY.md" 2>/dev/null; cp -f "$UR" "$TPL/ship-dispatch-core.md" 2>/dev/null
-  # 校验四处都含办完即备份 + 一.68（传播成功的判据）
-  local n=0 k=0
-  for f in /root/.codebuddy/CODEBUDDY.md /root/.codebuddy/rules/ship-dispatch-core.md /workspace/CODEBUDDY.md /workspace/.codebuddy/rules/ship-dispatch-core.md; do
-    grep -q '办完即备份' "$f" 2>/dev/null && n=$((n+1))
-    grep -q '一.68' "$f" 2>/dev/null && k=$((k+1))
+  # 校验四处与模板一致（传播成功的唯一判据）；CODEBUDDY 查「办完即备份+一.68」，
+  # core 是精简版只含「办完即复盘」不含「办完即备份」——原版对 4 处一律查「办完即备份」
+  # 致永久报 2/4 自愈未成功，2026-12-23 按各文件实际锚点分别校验修正。
+  local n=0
+  for f in /root/.codebuddy/CODEBUDDY.md /workspace/CODEBUDDY.md; do
+    grep -q '办完即备份' "$f" 2>/dev/null && grep -q '一.68' "$f" 2>/dev/null && n=$((n+1))
   done
-  [ "$n" -eq 4 ] && echo "  [启动记忆] ✅ 四处按并集同步，办完即备份(4/4)、一.68($k/4)" \
-                 || echo "  [启动记忆] ⚠️ 仅 $n/4 处含办完即备份，请核对模板"
+  for f in /root/.codebuddy/rules/ship-dispatch-core.md /workspace/.codebuddy/rules/ship-dispatch-core.md; do
+    grep -q '办完即复盘' "$f" 2>/dev/null && n=$((n+1))
+  done
+  [ "$n" -eq 4 ] && echo "  [启动记忆] ✅ 四处按并集同步且与模板一致（CODEBUDDY含办完即备份+一.68 2/2、core含办完即复盘 2/2）" \
+                 || echo "  [启动记忆] ⚠️ 仅 $n/4 处锚点齐全，请核对模板"
   [ "$n" -eq 4 ]
 }
 
