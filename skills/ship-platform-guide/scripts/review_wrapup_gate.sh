@@ -344,6 +344,20 @@ else
 fi
 
 if [ $RC -eq 0 ]; then
+  # ★豆包评估⑦整改（2026-12-24）：.no-redline 只在"明确无红线的收尾动作"写——
+  #   复盘收尾闸全绿 = 本轮已交卷且未触红线，才把本轮留痕的 .redline-pending 换成 .no-redline；
+  #   若本轮停在红线报请示，则不走本闸、改由 redline_gate.sh 三闸全绿后写 .redline-ok。
+  #   与 pre-push 的 check_redline_marker 取同一个「窗口内最新 .log 基名」，口径一致。
+  _ROOT="$(cd "$DIR/../../../.." 2>/dev/null && pwd || pwd)"
+  _LOW=$(( $(date +%s) - 43200 ))
+  _NEWEST="$(find "$_ROOT" -path '*/references/preflight-logs/*.log' -newermt "@${_LOW}" 2>/dev/null \
+             | xargs -r ls -1t 2>/dev/null | head -1)"
+  if [ -n "$_NEWEST" ]; then
+    _BASE="${_NEWEST%.log}"
+    printf '%s 本轮复盘收尾闸全绿·未触红线（明确无红线收尾动作）\n' \
+      "$(date '+%Y-%m-%d %H:%M:%S')" > "${_BASE}.no-redline" 2>/dev/null
+    rm -f "${_BASE}.redline-pending" 2>/dev/null
+  fi
   echo "🟢 复盘收尾闸通过：复盘可发出"
   exit 0
 fi

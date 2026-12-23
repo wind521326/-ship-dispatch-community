@@ -33,6 +33,10 @@
 set -u
 source "$(dirname "${BASH_SOURCE[0]}")/lib_path.sh"
 VAULT="$(resolve_pkg_root)"
+# ★P0 附加（2026-12-24 全部整改轮）：resolve_pkg_root 在私有仓返回「<仓根>/<船名>」子目录，
+#   并非 git 仓根。旧版直接拿它判 .git → 误报「<船名> 不是 git 仓，跳过」，私有仓真拉被静默跳过、
+#   且 start 以 exit 1 收尾。上溯到真仓根再拉，与 sync_rules.sh 的 GITROOT 同口径。
+VAULT="$(git -C "$VAULT" rev-parse --show-toplevel 2>/dev/null || echo "$VAULT")"
 # ★本地共有仓副本目录名禁写死（2026-12-22 228B 自查轮实测：火种卡 clone 目录名为 ship-dispatch-shared，
 #   写死 community 名 → prework_gate 误报「不是 git 仓」且静默 RC=0，共有仓实际未真拉）。
 #   与 update.sh/auto_push 同口径：按 remote 指向 ship-dispatch-community 优先、多候选按存在性探测。

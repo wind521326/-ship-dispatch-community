@@ -26,9 +26,32 @@
   python3 dual_write_parity.py --selftest      # 自检（4 场景）
 环境变量：DWP_VAULT / DWP_PUBLIC 指定两仓；DWP_DESENS_DIR 指定现成脱敏包（自测用）。
 """
-import sys, os, glob, hashlib, difflib, tempfile, shutil, subprocess
+import sys, os, glob, hashlib, difflib, tempfile, shutil, subprocess, re
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+
+# ★点名脱敏豁免（2026-12-24 豆包评估⑥整改）：仅以下两处属"公开仓正常脱敏差异"，
+#   逐条登记理由与特征，禁止扩大为泛化白名单（否则真漂移被豁免＝闸门自欺）。
+#   判据：仅当首处差异行号与私有脱敏侧特征串同时命中才豁免，任一条变化即仍报红。
+CONTENT_EXEMPTIONS = {
+    "skills/ship-platform-guide/scripts/crosscheck.py": (
+        134, '("skills/ship-platform-guide/scripts/gen',
+        "公开仓不含 gen_desens.py（私有仓专属脱敏生成器），故公开侧用注释替代该条 contains 校验",
+    ),
+    "skills/ship-platform-guide/scripts/rule_guard.sh": (
+        87, 'T="${PKG:-/workspace/{{船名}}规则包}',
+        "公开侧无船名占位，默认路径 /workspace/规则包 与私有脱敏后的 {{船名}} 占位等价",
+    ),
+}
+
+
+def is_exempt(rel, diff_line):
+    e = CONTENT_EXEMPTIONS.get(rel)
+    if not e:
+        return False
+    lineno, marker, _ = e
+    m = re.search(r"第\s*(\d+)\s*行", diff_line)
+    return bool(m and int(m.group(1)) == lineno and marker in diff_line)
 
 
 def md5(p):
@@ -156,7 +179,11 @@ def check_content(desens_dir, public):
                 rows.append(("缺", rel, "公开侧没有这个文件"))
                 miss += 1
             elif md5(f) != md5(q):
-                rows.append(("差", rel, first_diff_line(f, q)))
+                d = first_diff_line(f, q)
+                if is_exempt(rel, d):
+                    rows.append(("免", rel, "点名脱敏豁免：" + CONTENT_EXEMPTIONS[rel][2]))
+                    continue
+                rows.append(("差", rel, d))
                 bad += 1
     return bad, miss, rows, len(seen)
 
@@ -189,7 +216,8 @@ def check_core(vault, public, strict):
     else:
         bad, miss, rows, total = check_content(desens, public)
         for kind, rel, why in rows[:20]:
-            print("  ❌ [%s] %s —— %s" % (kind, rel, why))
+            icon = "✅" if kind == "免" else "❌"
+            print("  %s [%s] %s —— %s" % (icon, kind, rel, why))
         if len(rows) > 20:
             print("  … 另有 %d 处未列出" % (len(rows) - 20))
         if bad or miss:

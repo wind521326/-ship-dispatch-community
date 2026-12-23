@@ -1011,5 +1011,55 @@
       "file": "00-规则总纲.md",
       "key": "〔锚点:RG-NONREAL-READ〕"
     }
+  ],
+  "2026-12-24": [
+    {
+      "id": "P0-①·sync_rules反向抹除与prework真拉路径根治(豆包评估①；GF-33)",
+      "fix": "sync_rules.sh用GITROOT上溯真仓根供[A0]真拉、模板路径改$TRUTH/启动记忆、删并集前cp -f提前覆盖、加GF-26边界句哨兵；prework_gate VAULT上溯真仓根；清嵌套空目录；fix_guard[16]MISS消除、sync_rules 34过0败",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/sync_rules.sh",
+      "key": "GITROOT"
+    },
+    {
+      "id": "P0-②·两仓pre-push钩子真装＋handoff自检(豆包评估②；GF-34)",
+      "fix": "两仓真跑install-hooks.sh装pre-push；handoff_check.sh加[7/7]钩子在位自检；实跑push验证",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/handoff_check.sh",
+      "key": "pre-push 机器闸在位"
+    },
+    {
+      "id": "P1-③·第56条明示覆盖第44条口径打架(豆包评估③)",
+      "fix": "第56条第4款明示覆盖第44条①③非办单不要求实读，第44条加指向头注，合第49条③打架点名规则",
+      "file": "{{船名}}/00-规则总纲.md",
+      "key": "明示覆盖第 44 条①③"
+    },
+    {
+      "id": "P1-④·按第50条建闸门拦截对象盘点闸(豆包评估④；GF-34)",
+      "fix": "新增gates_inventory_guard.py建28道闸拦截对象盘点表、挂sync_rules E段、备查件混入必经路径即红；配community/gates-inventory.md",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/gates_inventory_guard.py",
+      "key": "gates_inventory_guard"
+    },
+    {
+      "id": "P1-⑤·本船词表补齐＋扫描器假阳性修复(豆包评估⑤)",
+      "fix": ".local/sensitive-terms.local.json补齐51条不进版本控制；history_leak_scan跳过.local/与词表自身假阳性、selftest假号拼接两仓同版；当前树0硬伤；历史2处真敏感按不重建仓库边界不擅自重写历史",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/history_leak_scan.py",
+      "key": "sensitive-terms.local.json"
+    },
+    {
+      "id": "P2-⑥·双写内容级2处真漂移对齐＋2处点名豁免(豆包评估⑥)",
+      "fix": "本轮真漂移对齐；crosscheck.py:134与rule_guard.sh:87正常脱敏差异在dual_write_parity.py点名豁免；--check-core --strict 72文件全绿",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/dual_write_parity.py",
+      "key": "CONTENT_EXEMPTIONS"
+    },
+    {
+      "id": "P2-⑦·红线闸判据恒绿根治(豆包评估⑦；GF-34)",
+      "fix": "开工门改只写.redline-pending待定态、pre-push不认；.no-redline由复盘收尾闸全绿后写、.redline-ok由redline_gate.sh写；pre-push selftest加只有.redline-pending必拦反例",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/preflight_gate.sh",
+      "key": ".redline-pending"
+    },
+    {
+      "id": "总纲第57条·7项全部整改收口＋坑库GF-33/34(109→111)",
+      "fix": "总纲第57条钉七项硬规矩与不重建仓库边界；坑库GF-33/34两仓同版，索引计数同步",
+      "file": "{{船名}}/00-规则总纲.md",
+      "key": "RG-ALL-7FIX"
+    }
   ]
 }

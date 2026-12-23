@@ -205,12 +205,16 @@ def scan_tree(repo):
     for dp, dns, fns in os.walk(repo):
         # ★跳过 __pycache__：.pyc 里残留脚本源码（含判据与测试样本），
         #   扫缓存＝自己告自己；且 .pyc 本就不该进版本控制（.gitignore 已排除）。
-        dns[:] = [d for d in dns if d not in (".git", "__pycache__")]
+        # ★跳过 .local/：本船泄露词表自身（含实名/口令清单，.gitignore 排除、不进版本控制），
+        #   扫词表等于把"用于扫描的名单"当成泄露告自己（假阳性）。
+        dns[:] = [d for d in dns if d not in (".git", "__pycache__", ".local")]
         for fn in fns:
             # 闸门/自检脚本自身跳过：scripts/ 下 .py 含判据与 selftest 假样本，
             # 扫自己＝自己告自己（假阳性）。用路径特征判定、不写死脚本名；顶层文档/台账仍照扫。
             rel = os.path.relpath(os.path.join(dp, fn), repo).replace("\\", "/")
             if "/scripts/" in rel and fn.endswith(".py"):
+                continue
+            if fn.endswith("sensitive-terms.local.json"):
                 continue
             p = os.path.join(dp, fn)
             try:
@@ -236,8 +240,9 @@ def scan_history(repo):
     skip_block = False
     for i, line in enumerate(out.splitlines(), 1):
         if line.startswith("diff --git"):
-            # 闸门/自检脚本自身（scripts/ 下 .py 含判据与 selftest 假样本），整块跳过。
-            skip_block = "/scripts/" in line and ".py" in line
+            # 闸门/自检脚本自身（scripts/ 下 .py 含判据与 selftest 假样本），整块跳过；
+            # 本船词表自身（sensitive-terms.local.json，含实名名单）亦跳过，扫之＝自告。
+            skip_block = ("/scripts/" in line and ".py" in line) or "sensitive-terms.local.json" in line
             continue
         if skip_block:
             continue
@@ -273,8 +278,10 @@ def selftest():
     git(repo, "add", "-A")
     git(repo, "commit", "-qm", "init")
     with open(os.path.join(repo, "a.md"), "w", encoding="utf-8") as f:
-        # ★用明显假的测试号（{{身份证号}} 形式），禁把真身份证号写进测试样本
-        f.write("含口令 password=Abc123456 与身份证 {{身份证号}}\n")
+        # ★用明显假的测试号（运行时拼接、源码不出现连续18位数字，避免脱敏器替换致两仓漂移；
+        #   全顺序假号，非任何真人身份证），禁写真号
+        fake_id = "110101" + "199001011234"
+        f.write("含口令 password=Abc123456 与身份证 " + fake_id + "\n")
     git(repo, "add", "-A")
     git(repo, "commit", "-qm", "脏")
     with open(os.path.join(repo, "a.md"), "w", encoding="utf-8") as f:

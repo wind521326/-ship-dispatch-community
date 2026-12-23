@@ -32,8 +32,11 @@ green(){ printf '\033[1;32m%s\033[0m\n' "$*"; }
 D="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 
 # ---------- 红线闸标记判据（GF-32，2026-12-24 船长「现在就改」） ----------
-# 复盘不能被"还没写草稿"绕过：开工门默认写 <本轮>.no-redline，一旦停在红线报请示，
-# 必须先跑 redline_gate.sh（三闸全绿）把标记换成 .redline-ok；两枚都没有 ⇒ 到了红线没交卷，拦。
+# 复盘不能被"还没写草稿"绕过（豆包评估⑦整改，2026-12-24）：
+#   开工门只写 .redline-pending（待定态，本判据不认）；两枚放行凭据都只在收尾后产生：
+#     · 本轮未触红线 → 复盘收尾闸 review_wrapup_gate.sh 全绿后写 .no-redline；
+#     · 本轮停在红线 → 必须先跑 redline_gate.sh（三闸全绿）写 .redline-ok。
+#   两枚都没有（或只有 .redline-pending）⇒ 到了红线没交卷，拦。
 check_redline_marker(){   # $1=仓根 $2=LOW $3=HIGH ；返回 0=有标记(绿) 2=缺标记(红) 3=本轮无留痕
   local dir="$1" low="$2" high="$3" newest base
   newest="$(find "$dir" -path '*/references/preflight-logs/*.log' -newermt "@${low}" ! -newermt "@${high}" 2>/dev/null \
@@ -53,6 +56,10 @@ if [ "${1:-}" = "--selftest" ]; then
   LOW=$(( $(date +%s) - 43200 )); HIGH=$(( $(date +%s) + 300 )); rc=0
   if check_redline_marker "$TT/r" "$LOW" "$HIGH"; then echo "  ❌ 无标记场景没被拦住"; rc=1
   else echo "  ✅ 红：只有 .log、缺 .redline-ok／.no-redline → 拦（正确）"; fi
+  : > "${L%.log}.redline-pending"
+  if check_redline_marker "$TT/r" "$LOW" "$HIGH"; then echo "  ❌ 只有 .redline-pending（开工门预置待定态）竟被放行"; rc=1
+  else echo "  ✅ 红：只有 .redline-pending（开工门待定态）→ 拦（默认声明不再顶绿）"; fi
+  rm -f "${L%.log}.redline-pending"
   : > "${L%.log}.no-redline"
   if check_redline_marker "$TT/r" "$LOW" "$HIGH"; then echo "  ✅ 绿：.no-redline（本轮未到红线）→ 放行"; else echo "  ❌ .no-redline 存在仍被拦"; rc=1; fi
   rm -f "${L%.log}.no-redline"; : > "${L%.log}.redline-ok"
