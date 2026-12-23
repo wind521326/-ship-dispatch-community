@@ -10,6 +10,7 @@
 #         其它情况一律不介入，原脚本行为不变。
 #
 # 用法：
+# ★豆包专线（2026-12-23 {{船长}}船长定）：豆包专用，与其它 AI 助手并行，绝不改 /root 原口径。
 #   bash doubao_route.sh detect   # 是否豆包沙箱（返回 0=是，1=否）
 #   bash doubao_route.sh sync     # 装/同步豆包路线（9 技能软链 + 启动记忆四处 + 记忆索引）
 #   bash doubao_route.sh check    # 豆包路线自检（五层保险 + 文首第一句 + 路线A 只读体检）

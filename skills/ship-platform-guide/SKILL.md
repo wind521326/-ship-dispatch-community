@@ -86,6 +86,8 @@ python3 scripts/login_count_gate.py --since "<本轮指令时刻>"
 - **耗时必须回查会话 jsonl 原始 timestamp**，压缩前那段也要算进去；**禁止只报压缩后接手那一段**。
 - **登录往返总次数、失败重刷次数、每账号各登几次**，必须如实写进复盘第 2 段与 `platform-tokens.md`；只写"重登一次"或不提＝漏报＝执行违规。
 
+**★无浏览器环境＝走 HTTP 直连登录件（2026-12-23 豆包沙箱实测，坑库 GP-23/24）**：当 `browser` 通道回 `BROWSER_NOT_READY`、又没有 playwright-cli/agent-browser 时，**不要空等、也不要瞎试编码**，直接用 `scripts/qwenwork-env/qw_login_http.py`（cap→读图→login→probe→selfcheck 五个子命令）。三条铁律：① **登录的账号/口令是双层编码**（先 base32 小写去`=`，再 URL-safe base64），验证码与全部业务查询参数只走一层 base64；只做一层 base64 必回 `{"checkvalue":"error","msg":"系统繁忙"}`——**那是编码错，不是密码错**，别重试耗错误次数；② 列表查询 `bt/et` 不许留空，空则恒「未获取到数据」，先用 `getyhxx`（返回 `cbmc`＝本船）判会话；③ token 与会话 cookie 双绑定，换 cookie 罐必 `timeout`，探活也用 `getyhxx`（`SysConfigHandler` 不存在、会误报失效）。
+
 **登录提速三条**（总纲"一号一标签"的执行细则）：
 1. 三账号各开一标签**并行登录**，登录完再开始办单，禁止"用到谁再登谁"。
 2. **气象真读排在三账号全部登录之后**（或用独立标签跑 `read_weather.py`），避免气象脚本切走标签打断已登会话。
