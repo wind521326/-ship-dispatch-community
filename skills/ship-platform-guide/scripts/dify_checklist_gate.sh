@@ -50,12 +50,12 @@ resolve_api_key(){
 map_skill_dir(){
   # 本地兜底通用路线（豆包出品，2026-12-23 船长「做」定；任何 AI 助手均可走，非某助手私有）：单据类型 → 本船技能目录名，供兜底取 SKILL.md
   case "${1:-}" in
-    "航次会议") echo "changhui688-pre-voyage-meeting" ;;
-    "航次计划") echo "changhui688-voyage-plan" ;;
-    "船舶开航前自查") echo "changhui688-pre-departure-selfcheck" ;;
-    "应急训练与演习") echo "changhui688-emergency-drill" ;;
-    "月度维护保养") echo "changhui688-monthly-maintenance" ;;
-    *) echo "changhui688-platform-guide" ;;
+    "航次会议") echo "ship-pre-voyage-meeting" ;;
+    "航次计划") echo "ship-voyage-plan" ;;
+    "船舶开航前自查") echo "ship-pre-departure-selfcheck" ;;
+    "应急训练与演习") echo "ship-emergency-drill" ;;
+    "月度维护保养") echo "ship-monthly-maintenance" ;;
+    *) echo "ship-platform-guide" ;;
   esac
 }
 
@@ -189,7 +189,7 @@ if [ "${1:-}" = "--selftest" ]; then
   else echo "  ❌ 缺 timeout 兜底或存在重试"; err=1; fi
   # 场景5（豆包出品 2026-12-23，通用兜底）：本地兜底件在位且能出清单（Dify 挂掉也不空转）
   if [ -f "$DIR/local_checklist.py" ]; then
-    S5=$(python3 "$DIR/local_checklist.py" "航次计划" "自检-航次计划巡查" "$DIR/../references/pitfalls" "$DIR/../../changhui688-voyage-plan/SKILL.md" "" "selftest" 2>/dev/null | cut -f1)
+    S5=$(python3 "$DIR/local_checklist.py" "航次计划" "自检-航次计划巡查" "$DIR/../references/pitfalls" "$DIR/../../ship-voyage-plan/SKILL.md" "" "selftest" 2>/dev/null | cut -f1)
     if [ "$S5" = "OK" ]; then echo "  ✅ 本地兜底清单可出（不依赖 Dify）"; else echo "  ❌ 本地兜底清单调用失败"; err=1; fi
   else
     echo "  ❌ 缺 local_checklist.py（Dify 不可用时第⑤之二会空转）"; err=1

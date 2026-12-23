@@ -23,7 +23,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 _CANDS = [
     os.path.join(_HERE, "..", "references", "preflight-logs"),
     os.path.join(_HERE, "..", "..", "ship-platform-guide", "references", "preflight-logs"),
-    os.path.join(_HERE, "..", "..", "changhui688-platform-guide", "references", "preflight-logs"),
+    os.path.join(_HERE, "..", "..", "ship-platform-guide", "references", "preflight-logs"),
 ]
 LOGDIRS = [d for d in _CANDS if os.path.isdir(d)]
 # 守卫式：自测用 DIFY_LOG_DIR 指临时留痕目录（含造好的 dify_ready_gate 态），
