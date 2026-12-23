@@ -944,6 +944,12 @@
       "fix": "dify_autobuild改后台异步start_new_session+幂等锁(日志/workspace/.dify_bootstrap.log)、case加*)兜底NEED_BUILD；preflight_gate第⑤步timeout900→60且DIFY_ST非空兜底；两脚本selftest加场景13守着；两仓同版；坑库GF-24登记(87→88条)",
       "file": "skills/ship-platform-guide/scripts/dify_ready_gate.sh",
       "key": "start_new_session=True"
+    },
+    {
+      "id": "规矩·装工具一律后台异步不卡办单(GF-25，船长『以后装工具什么的，都要这样，不卡办单，后台异步』把GF-24 Dify个案升格为全体伙伴通用硬规矩)",
+      "fix": "共有仓community/README.md新增二之五节(后台异步+幂等锁+秒级返回、状态非空兜底、不卡办单、环境不具备报知一句跳过不抛选择题、凭证不进仓、工具非飞轮本身，范式dify_autobuild)；坑库GF-25+索引88→89；四处启动记忆一.68补装工具通用法则、总纲§7.5第40条；两仓台账同版",
+      "file": "启动记忆/CODEBUDDY.md",
+      "key": "装工具通用法则"
     }
   ]
 }
