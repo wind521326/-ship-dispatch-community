@@ -84,7 +84,7 @@ check_has "$PG" "heban" "合办闸 heban 模式在场"
 
 # 六、2026-12-17 用户19条核对后的防走样纪律在场（第4/10/11/16条：软规则靠记性必走样、整改脚本说了算）
 echo "[6] 2026-12-17 防走样纪律条款在场："
-T="${PKG:-/workspace/{{船名}}规则包}/00-规则总纲.md"
+T="${PKG:-/workspace/规则包}/00-规则总纲.md"
 if grep -qF "〔锚点:RG-19LIST〕" "$T" || grep -qF "2026-12-17 用户 19 条核对入册" "$T" 2>/dev/null; then
   echo "  OK 总纲含 2026-12-17 19条核对清单"
 else
@@ -133,7 +133,7 @@ fi
 echo "[8] 2026-12-17 台账结构（多端共写防黏行）："
 LG_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd || echo "")"
 if [ -z "$LG_DIR" ] || [ ! -f "$LG_DIR/ledger_guard.sh" ]; then
-  LG_DIR="${PKG:-/workspace/{{船名}}规则包}/skills/ship-platform-guide/scripts"
+  LG_DIR="${PKG:-/workspace/规则包}/skills/ship-platform-guide/scripts"
 fi
 if [ -f "$LG_DIR/ledger_guard.sh" ]; then
   if bash "$LG_DIR/ledger_guard.sh" 2>&1 | sed 's/^/  /'; then
@@ -193,11 +193,11 @@ if [ -f "$SYNC_SH" ]; then
     fail=1
   fi
 else
-  echo "  MISS 缺 sync_rules.sh"
-  fail=1
+  # sync_rules.sh 为私有仓专属双仓同步脚本，公开仓不含，缺失不算缺陷、不计 fail
+  echo "  · sync_rules.sh 为私有仓专属脚本，公开仓不校验在位"
 fi
 # 9.3 反向检测：不得出现"主端不用拉/主端只管推/从端才要拉"这类把先拉后推只限一端的错误口径
-if grep -nE '主端不用拉|主端不必拉|主端只需推|主端只管推|从端才要拉|只有从端.*拉' "$T" "$SKILLS_ROOT"/*/SKILL.md "${PKG:-/workspace/{{船名}}规则包}/手册柜总索引.md" 2>/dev/null \
+if grep -nE '主端不用拉|主端不必拉|主端只需推|主端只管推|从端才要拉|只有从端.*拉' "$T" "$SKILLS_ROOT"/*/SKILL.md "${PKG:-/workspace/规则包}/手册柜总索引.md" 2>/dev/null \
    | grep -v '不是' | grep -v '误' | grep -v '纠正' | head -1 | grep -q .; then
   echo "  ERR 出现把'先拉后推'只限一端的错误口径"
   fail=1

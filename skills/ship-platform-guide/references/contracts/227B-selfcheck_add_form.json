@@ -21,7 +21,7 @@
  "zcsel_count": 43,
  "zcsel_sample": [
   {
-   "id": "zcsel_ef3a775c-4ff8-09c3-415f-8cdcd8973b38",
+   "id": "zcsel_{{人员id}}",
    "options": [
     "船长",
     "大副",
@@ -32,7 +32,7 @@
    ]
   },
   {
-   "id": "zcsel_ebf3ffcb-e996-b01b-fa9c-3683e4317e33",
+   "id": "zcsel_{{人员id}}",
    "options": [
     "船长",
     "大副",

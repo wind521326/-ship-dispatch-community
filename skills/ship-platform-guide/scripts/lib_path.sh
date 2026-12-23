@@ -19,15 +19,32 @@ resolve_pkg_root() {
   if _is_root "$explicit"; then echo "$explicit"; return 0; fi
   # ② 环境变量
   if _is_root "${SHIP_RULES_ROOT:-}"; then echo "$SHIP_RULES_ROOT"; return 0; fi
-  # ③ 相对路径上溯（先找含船名子目录的仓根，保证 $ROOT/skills 与 $ROOT/<船名>/00-规则总纲.md 都成立）
-  local d up
+  # ③ 相对路径上溯：先锁定最近的 git 仓根，避免越过仓根被外层交付包/旧副本里的总纲副本带偏
+  local d up gitroot sub
   d=$(cd "$(dirname "${BASH_SOURCE[0]}")" 2>/dev/null && pwd) || d=""
-  up="$d"
-  while [ -n "$up" ] && [ "$up" != "/" ]; do
-    if ls "$up"/*/00-规则总纲.md >/dev/null 2>&1; then echo "$up"; return 0; fi
-    up=$(dirname "$up")
-  done
   if [ -n "$d" ]; then
+    up="$d"
+    while [ -n "$up" ] && [ "$up" != "/" ]; do
+      if [ -d "$up/.git" ]; then gitroot="$up"; break; fi
+      up=$(dirname "$up")
+    done
+  fi
+  if [ -n "$gitroot" ]; then
+    # 仓根内先找船名子目录形式（私有仓），再找仓根直放形式（公开仓）
+    for sub in "$gitroot"/*/; do
+      [ -d "$sub" ] || continue
+      if _is_root "$sub"; then echo "${sub%/}"; return 0; fi
+    done
+    if _is_root "$gitroot"; then echo "$gitroot"; return 0; fi
+    return 1
+  fi
+  # 无 .git（打包规则包/沙箱）：先上溯找船名子目录仓根，再找仓根直放总纲
+  if [ -n "$d" ]; then
+    up="$d"
+    while [ -n "$up" ] && [ "$up" != "/" ]; do
+      if ls "$up"/*/00-规则总纲.md >/dev/null 2>&1; then echo "$up"; return 0; fi
+      up=$(dirname "$up")
+    done
     up="$d"
     while [ -n "$up" ] && [ "$up" != "/" ]; do
       if [ -f "$up/00-规则总纲.md" ]; then echo "$up"; return 0; fi

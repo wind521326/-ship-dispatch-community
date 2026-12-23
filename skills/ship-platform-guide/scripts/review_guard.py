@@ -463,6 +463,18 @@ def check(text):
                 errors.append(
                     f"[第2段坑被概括] 第2段出现概括式措辞 {summary_hit}——坑要逐条列，"
                     "概括句等于没体现（2026-12-21 用户定）")
+            # ★重犯标注（2026-12-24 P1）：引用了坑库编号的已知坑，同行须标【重犯·编号】；
+            #   未标"重犯"视为已知坑未被识别，列入红灯。新坑行不带编号、标【新坑】。
+            relapse_re = re.compile(r"\b(GF|GP|VP|ZK)-\d+")
+            unmarked = []
+            for ln in detail_lines:
+                plain = strip_quotes_and_bold(ln)
+                if relapse_re.search(plain) and "重犯" not in plain:
+                    unmarked.append(plain[:24])
+            if unmarked:
+                errors.append(
+                    f"[重犯未标注] 下列坑行引用了坑库编号却未标【重犯·编号】：{unmarked}"
+                    "——已知坑重犯须单列标注，便于盯'已知坑有没有被避免'（2026-12-24 定）")
 
         if body.replace("**", "").strip() in ("",):
             errors.append("[第3段] 无实质内容")

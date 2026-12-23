@@ -1,0 +1,16 @@
+# Python 缓存
+__pycache__/
+*.pyc
+# 沙箱临时
+*.tmp
+.DS_Store
+# 本船泄露扫描词表（含实名与口令，严禁进版本控制）
+.local/
+**/sensitive-terms.local.json
+
+# 版本/备份痕迹文件（历史遗留，无脚本读取，不入库；只留必要版本号在文档）
+.asset_version
+.share_pkg_version
+.last_library_upload
+*.bak*
+*.bak_*

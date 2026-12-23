@@ -131,7 +131,7 @@ RULES = {
             ("00-规则总纲.md", "★公共仓收令第一句用船名标识"),
             ("00-规则总纲.md", "★旧仓 ship-dispatch-shared 已删·清理残留引用"),
             ("skills/ship-platform-guide/references/community/multi-session-merge-rules.md", "多会话共写同一公共仓 · 长期合并规则"),
-            ("skills/ship-platform-guide/scripts/gen_desens.py", "收到，{{船名}}轮，我这就办"),
+            # gen_desens.py 为私有仓专属脱敏生成器，公开仓不含，不纳入本仓校验
             ("skills/ship-platform-guide/scripts/fixes.json", "\"id\": \"多会话共写合并章程+收令句用船名+旧仓清理\""),
         ],
         "forbid": [
@@ -149,7 +149,7 @@ RULES = {
         "contains": [
             ("skills/ship-platform-guide/references/kickoff-checklist.md", "先拉两仓 + 先读私有仓本船独有、后读共有仓"),
             ("skills/ship-platform-guide/scripts/read_order_gate.sh", "先拉两仓 + 先读私有仓本船独有、后读共有仓"),
-            ("skills/ship-platform-guide/scripts/sync_rules.sh", "read_order_gate 开工顺序闸门自检通过"),
+            # sync_rules.sh 为私有仓专属双仓同步脚本，公开仓不含，不纳入本仓校验
         ],
         "forbid": [],
     },
