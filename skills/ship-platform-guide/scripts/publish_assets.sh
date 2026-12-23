@@ -89,8 +89,12 @@ leak=$(grep -rEo '{{船长}}|{{大副}}|{{轮机长}}|{{大管轮}}|{{船名}}|{
 [ "$leak" -eq 0 ] && ok "shared 仓无实名/身份证残留（$leak）" || { ng "shared 仓实名残留 $leak 处"; exit 1; }
 # 双写一致性（剥船名前缀＋按基名集合比对，脚本在公开仓 tools/、零实名）
 if [ -f "$SHARED/community/tools/dual_write_parity.py" ]; then
-  python3 "$SHARED/community/tools/dual_write_parity.py" --check-core 2>&1 | sed 's/^/     /'
-  [ "${PIPESTATUS[0]}" -eq 0 ] && ok "双写一致性核心基名齐全" || { ng "双写一致性核心基名缺失，禁止提交"; exit 1; }
+  # ★2026-12-23 升级内容级（豆包出品，通用路线）：原只比文件基名集合＝"数箱子不验货"，
+  #   实测公开仓两份坑库 31 条 vs 25 条照样报"齐全"。现以脱敏包为中间层比红线文件内容
+  #   （总纲／坑库／技能说明／agents／脚本）＋公开仓内部两处同版；本船发布带 --strict 硬红。
+  #   其它 AI 助手走 auto_push.sh 的非 strict 调用，只警告不拦，不给他们添拦路虎。
+  python3 "$SHARED/community/tools/dual_write_parity.py" --check-core --strict 2>&1 | sed 's/^/     /'
+  [ "${PIPESTATUS[0]}" -eq 0 ] && ok "双写一致性：脱敏后红线文件逐字一致（含公开仓内部同版）" || { ng "双写内容级漂移/公开仓内部不同版，禁止提交（先跑 gen_desens 覆盖两处镜像）"; exit 1; }
 fi
 
 echo "[5/5] shared 提交并推送（先拉后推已完成）"

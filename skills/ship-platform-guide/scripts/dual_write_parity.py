@@ -58,7 +58,7 @@ def detect_public():
 
 def pairs(vault, public):
     pdir = None
-    for cand in glob.glob(os.path.join(vault, '*', 'skills', 'ship-platform-guide', 'references', 'community')):
+    for cand in glob.glob(os.path.join(vault, '*', 'skills', '*platform-guide', 'references', 'community')):
         pdir = cand; break
     if not pdir: return []
     out = []
@@ -89,6 +89,8 @@ def check_md5(vault, public):
 
 
 # ── 内容级：红线文件清单（新增类别往这里加）──
+# ★查私有仓的路径一律用 '*platform-guide' 通配、不写死技能前缀：
+#   本脚本在公开仓是脱敏版（技能前缀被改名），写死前缀会按公开名去私有仓找目录、必然找不到。
 REDLINE_GLOBS = [
     '00-规则总纲.md',
     'community/pitfalls/*.md',
@@ -107,7 +109,7 @@ def gen_desens(vault):
     if env and os.path.isdir(env):
         return env, None
     gd = None
-    for cand in glob.glob(os.path.join(vault, '*', 'skills', 'ship-platform-guide', 'scripts', 'gen_desens.py')):
+    for cand in glob.glob(os.path.join(vault, '*', 'skills', '*platform-guide', 'scripts', 'gen_desens.py')):
         gd = cand; break
     if not gd:
         return None, "找不到 gen_desens.py（内容级无法过脱敏，跳过）"
