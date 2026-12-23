@@ -1,0 +1,195 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""办单前清单 · 本地兜底出表（豆包的专用路线，2026-12-23 船长「做」定）
+用途：Dify 不可用（NO_DOCKER／无 Key／调用失败）时，不让开工门第⑤之二空转——
+      直接读本船坑库对应篇＋通用机制坑，按本轮任务动作词筛出该核的条目，出成一页清单。
+边界：只在 dify_checklist_gate.sh 的「非 READY」分支被调用，READY 时仍走 Dify 工作流，
+      不改 Dify 默认行为（守卫式分支，见经验 shared-script-guarded-route）。
+用法：python3 local_checklist.py <doc_type> <任务名> <坑库目录> <SKILL.md> <落盘目录> <stamp>
+输出：stdout 一行 "OK<TAB>命中数<TAB>清单路径"；失败 "FAIL<TAB>原因"
+"""
+import os
+import re
+import sys
+
+# 单据类型 → 坑库篇目（与 dify_checklist_gate.sh 的 DOC_TYPES 同口径）
+# 其他单据名：本轮单据不是它，条目里却主谈它 → 降权（防"航次计划篇里混着自查/指令的坑"拉进噪音）
+OTHER_DOCS = ["开航前自查", "航次指令", "航次会议", "应急演习", "应急训练", "月度维护", "进出港报告"]
+
+DOC2PIT = {
+    "航次会议": ["航次会议.md"],
+    "航次计划": ["航次计划.md"],
+    "船舶开航前自查": ["开航前自查.md"],
+    "应急训练与演习": ["应急演习.md"],
+    "月度维护保养": ["月度维护.md"],
+    "其他非常规任务": ["规则与复盘坑.md"],
+}
+# 动作词库：任务名命中哪些词，就认为本轮涉及哪些动作
+ACTIONS = ["登录", "验证码", "填表", "填写", "保存", "发起", "提交", "确认", "审批", "作废",
+           "上传", "巡查", "代点", "回读", "读单", "开会", "会议", "自查", "维护", "演习",
+           "报告", "导出", "下载"]
+
+
+# 动作同义词：任务名说"代点"，坑里写的是"船长确认/参与人确认"，不同词就漏命中
+SYN = {
+    "代点": ["船长确认", "参与人确认", "编制人确认", "审批"],
+    "巡查": ["列表", "首页", "巡检"],
+    "登录": ["验证码", "token", "重登"],
+    "发起": ["提交审核", "编制人确认"],
+    "提交": ["提交审核", "保存"],
+    "作废": ["申请作废", "txtzfly"],
+    "自查": ["不适用", "检查项"],
+    "会议": ["航前会议", "签到"],
+}
+
+
+def pick_actions(task):
+    """返回 (强词, 强词+同义词展开)"""
+    hit = [w for w in ACTIONS if w in task] or ["确认", "提交"]
+    exp = list(hit)
+    for w in hit:
+        exp += SYN.get(w, [])
+    return hit, list(dict.fromkeys(exp))
+
+
+def parse_pitfalls(path):
+    """按 '### ' 切条：返回 [(编号, 标题, 正文)]"""
+    try:
+        txt = open(path, encoding="utf-8", errors="replace").read()
+    except Exception:
+        return []
+    out = []
+    for blk in re.split(r"\n(?=###\s)", txt):
+        m = re.match(r"###\s+(.+?)\s*$", blk.strip().split("\n")[0])
+        if not m:
+            continue
+        head = m.group(1)
+        mid = re.match(r"([A-Z]{2}-\d+|[A-Z]{1,3}\d{2,3})\s*[：:、]?\s*(.*)", head)
+        code = mid.group(1) if mid else head[:8]
+        title = (mid.group(2) if mid and mid.group(2) else head).strip()
+        out.append((code, title, blk))
+    return out
+
+
+def one_line(blk, prefer=("正解", "对策", "现象", "后果")):
+    """从条目正文里取一句最有用的话"""
+    for key in prefer:
+        m = re.search(r"\*\*" + key + r"\*\*[：:]\s*(.+)", blk)
+        if m:
+            s = m.group(1).strip()
+            return re.sub(r"\s+", " ", s)[:110]
+    for line in blk.split("\n")[1:]:
+        s = line.strip("- *")
+        if len(s) > 12:
+            return re.sub(r"\s+", " ", s)[:110]
+    return ""
+
+
+def score(blk, title, wide, self_doc=""):
+    """标题命中强词=3，正文命中强词=2，标题命中其他动作词=1；入选门槛 3（防"确认层"这类正文偶现词误拉）"""
+    s = 0
+    for a in wide:
+        if a in title:
+            s += 3
+        elif blk.count(a) >= 2:
+            s += 2
+    others = [w for w in ACTIONS if w not in wide]
+    for a in others:
+        if a in title:
+            s += 1
+    for od in OTHER_DOCS:
+        if od in title and od not in self_doc:
+            s -= 3
+        elif od in blk and od not in self_doc and od not in title:
+            s -= 1
+    return s
+
+
+def main():
+    if len(sys.argv) < 7:
+        print("FAIL\t用法错")
+        return
+    dt, task, pitdir, skillmd, outdir, stamp = sys.argv[1:7]
+    acts, wide = pick_actions(task)
+    files = DOC2PIT.get(dt, ["规则与复盘坑.md"]) + ["通用-平台机制坑.md"]
+    items, total, scanned = [], 0, []
+    for fn in files:
+        p = os.path.join(pitdir, fn)
+        rows = parse_pitfalls(p)
+        if rows:
+            scanned.append("%s(%d条)" % (fn.replace(".md", ""), len(rows)))
+        total += len(rows)
+        for code, title, blk in rows:
+            s = score(blk, title, wide, dt)
+            if s >= 3:
+                items.append((s, code, title, one_line(blk)))
+    items.sort(key=lambda x: -x[0])
+    items = items[:8]
+
+    redlines = []
+    try:
+        st = open(skillmd, encoding="utf-8", errors="replace").read()
+        # 取「确认点与纪律」「红线」这类纪律段的条目，比正文 ★ 说明条更贴办单
+        seg = ""
+        for m in re.finditer(r"\n##\s*([^\n]+)\n", st):
+            if re.search(r"纪律|红线|停手|禁止|确认点", m.group(1)):
+                start = m.end()
+                nxt = re.search(r"\n##\s", st[start:])
+                seg = st[start:start + (nxt.start() if nxt else 3000)]
+                break
+        body = seg or st
+        for line in body.split("\n"):
+            t = line.strip()
+            if t.startswith(("- ", "* ", "1.", "2.", "3.", "4.", "5.")) and len(t) > 10:
+                t = t.lstrip("-*0123456789. ").strip()
+                if "坑库入口" in t or "两个视图" in t:
+                    continue
+                t = re.sub(r"\s+", " ", t)[:110]
+                if t not in redlines:
+                    redlines.append(t)
+            if len(redlines) >= 6:
+                break
+    except Exception:
+        pass
+
+    L = []
+    L.append("# 办单前清单（本地兜底 · 豆包专线）")
+    L.append("")
+    L.append("- 任务：%s" % task)
+    L.append("- 单据类型：%s" % dt)
+    L.append("- 生成：%s｜来源：本地坑库筛选（Dify 不可用，按守卫式分支兜底）" % stamp)
+    L.append("- 动作词：%s（含同义词展开）" % "、".join(wide))
+    L.append("- 命中：%d 条／扫描 %d 条（%s）" % (len(items), total, "，".join(scanned) or "无"))
+    L.append("")
+    L.append("## 坑库命中")
+    if items:
+        for s, code, title, tip in items:
+            L.append("- **%s** %s" % (code, title[:70]))
+            if tip:
+                L.append("  - 要点：%s" % tip)
+    else:
+        L.append("- 坑库暂无命中（本篇与通用机制坑均未匹配本轮动作词）")
+    L.append("")
+    L.append("## 本单红线（SKILL.md ★条款）")
+    if redlines:
+        for r in redlines:
+            L.append("- %s" % r)
+    else:
+        L.append("- SKILL.md 未取到 ★条款，按总纲 §3 写作红线通用核对")
+    L.append("")
+
+    path = ""
+    try:
+        if outdir:
+            os.makedirs(outdir, exist_ok=True)
+            safe = "".join(c for c in task if c.isalnum() or c in "-_")[:40] or "task"
+            path = os.path.join(outdir, "%s-%s.checklist.md" % (stamp, safe))
+            with open(path, "w", encoding="utf-8") as f:
+                f.write("\n".join(L) + "\n")
+    except Exception:
+        path = ""
+    print("OK\t%d\t%s" % (len(items), path))
+
+
+if __name__ == "__main__":
+    main()

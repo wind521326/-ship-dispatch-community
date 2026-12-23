@@ -47,6 +47,49 @@ resolve_api_key(){
   return 1
 }
 
+map_skill_dir(){
+  # 豆包专线（2026-12-23 船长「做」定）：单据类型 → 本船对应技能目录名，供本地兜底取 SKILL.md
+  case "${1:-}" in
+    "航次会议") echo "changhui688-pre-voyage-meeting" ;;
+    "航次计划") echo "changhui688-voyage-plan" ;;
+    "船舶开航前自查") echo "changhui688-pre-departure-selfcheck" ;;
+    "应急训练与演习") echo "changhui688-emergency-drill" ;;
+    "月度维护保养") echo "changhui688-monthly-maintenance" ;;
+    *) echo "changhui688-platform-guide" ;;
+  esac
+}
+
+local_fallback(){
+  # 豆包专线·本地兜底出清单（署名：豆包的）：Dify 不可用时不空转，
+  # 直接读本船坑库对应篇＋通用机制坑，按本轮动作词筛条目出清单。
+  # 守卫边界：只在「非 READY」分支被调用；READY 仍走 Dify 工作流，默认行为不变。
+  local DT="$1" TASK="$2" OUTDIR="${3:-}"
+  local PITDIR="$DIR/../references/pitfalls"
+  local SKD; SKD=$(map_skill_dir "$DT")
+  local SKILL="$DIR/../../$SKD/SKILL.md"
+  local LCP="$DIR/local_checklist.py"
+  local STAMP; STAMP=$(date '+%Y%m%d-%H%M%S')
+  if [ ! -f "$LCP" ] || [ ! -d "$PITDIR" ]; then
+    echo "  [本地清单] 缺 local_checklist.py 或坑库目录，跳过（不影响办单）"
+    echo "DIFY_CHECKLIST=LOCAL_NA:$DT"
+    return 0
+  fi
+  [ -f "$SKILL" ] || SKILL="$DIR/../SKILL.md"
+  local RES TAG HITS PATHC
+  RES=$(python3 "$LCP" "$DT" "$TASK" "$PITDIR" "$SKILL" "$OUTDIR" "$STAMP" 2>/dev/null) || RES="FAIL	脚本异常"
+  TAG="${RES%%	*}"
+  if [ "$TAG" = "OK" ]; then
+    HITS=$(echo "$RES" | cut -f2); PATHC=$(echo "$RES" | cut -f3)
+    echo "  [本地清单] 单据「$DT」：本地坑库筛选完成｜命中 $HITS 条｜清单已出（Dify 不可用，走豆包专线兜底）"
+    [ -n "$PATHC" ] && echo "  [本地清单] 清单已落盘：$PATHC"
+    echo "DIFY_CHECKLIST=LOCAL:$DT:命中${HITS}条"
+  else
+    echo "  [本地清单] 本地兜底未成功（$(echo "$RES" | cut -f2- | tr '	' ' ')），跳过（不影响办单）"
+    echo "DIFY_CHECKLIST=LOCAL_FAIL:$DT"
+  fi
+  return 0
+}
+
 run_checklist(){
   local TASK="${1:-未命名任务}" OUTDIR="${2:-}" STAMP DOC KEY
   local DT; DT=$(map_doc_type "$TASK")
@@ -54,8 +97,8 @@ run_checklist(){
   local DRG="$DIR/dify_ready_gate.sh" ST="NEED_BUILD"
   [ -f "$DRG" ] && ST=$(bash "$DRG" 2>/dev/null | grep -E '^(READY|NEED_BUILD|NO_DOCKER)$' | tail -1)
   if [ "$ST" != "READY" ]; then
-    echo "  [Dify清单] 单据「$DT」：Dify $ST，跳过出清单（不影响办单）"
-    echo "DIFY_CHECKLIST=SKIP:$ST"
+    echo "  [Dify清单] 单据「$DT」：Dify $ST，转本地兜底出清单（豆包专线）"
+    local_fallback "$DT" "$TASK" "${OUTDIR:-}"
     return 0
   fi
   KEY=$(resolve_api_key) || { echo "  [Dify清单] 单据「$DT」：未取到本机工作流 Key，跳过（不影响办单）"; echo "DIFY_CHECKLIST=SKIP:NO_KEY"; return 0; }
@@ -144,6 +187,13 @@ if [ "${1:-}" = "--selftest" ]; then
   if grep -q 'timeout=20' "$0"; then
     echo "  ✅ 单次调用＋timeout 20s 兜底（不重试、不卡开工门）"
   else echo "  ❌ 缺 timeout 兜底或存在重试"; err=1; fi
+  # 场景5（豆包专线 2026-12-23）：本地兜底件在位且能出清单（Dify 挂掉也不空转）
+  if [ -f "$DIR/local_checklist.py" ]; then
+    S5=$(python3 "$DIR/local_checklist.py" "航次计划" "自检-航次计划巡查" "$DIR/../references/pitfalls" "$DIR/../../changhui688-voyage-plan/SKILL.md" "" "selftest" 2>/dev/null | cut -f1)
+    if [ "$S5" = "OK" ]; then echo "  ✅ 本地兜底清单可出（不依赖 Dify）"; else echo "  ❌ 本地兜底清单调用失败"; err=1; fi
+  else
+    echo "  ❌ 缺 local_checklist.py（Dify 不可用时第⑤之二会空转）"; err=1
+  fi
   [ "$err" -eq 0 ] && { echo "SELFTEST PASS"; exit 0; } || { echo "SELFTEST FAIL"; exit 1; }
 fi
 
