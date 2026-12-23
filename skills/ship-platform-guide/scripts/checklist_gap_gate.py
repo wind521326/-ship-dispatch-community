@@ -16,7 +16,9 @@ if not DRAFT or not os.path.exists(DRAFT):
     sys.exit(2)
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-MUSTDIR = os.path.join(HERE, "..", "references", "checklists", "必列项")
+# 守卫式：默认仍读真实必列项目录；仅自测（--selftest）用 CHECKLIST_DIR 指临时目录，
+# 免得自测正例被"真实清单里没有当日补入记录"误判红灯。默认行为一字未变。
+MUSTDIR = os.environ.get("CHECKLIST_DIR") or os.path.join(HERE, "..", "references", "checklists", "必列项")
 DOC2MUST = {
     "航次会议": "航次会议.md", "航次计划": "航次计划.md",
     "开航前自查": "开航前自查.md", "应急演习": "应急演习.md",

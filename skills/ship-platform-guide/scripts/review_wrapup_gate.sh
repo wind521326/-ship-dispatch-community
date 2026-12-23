@@ -77,8 +77,15 @@ EOF
   else
     ok "缺三单待办清单样例 → 红灯（拦住）"
   fi
-  # 正例：规范原名段头 + 三单待办清单齐全 → 绿灯
-  cat > "$TMPD/good.md" <<'EOF'
+  # 正例：规范原名段头 + 三单待办清单齐全 + Dify 三态 + 漏点已补清单 → 绿灯
+  # ★2026-12-23 修：第⑥（Dify 三态）第⑦（清单补项）判据上线后正例没跟上，
+  #   正例反被拦＝闸门"误红"，publish_assets 联动自检因此终止。修法守卫式：
+  #   造临时必列项目录与临时留痕，经 CHECKLIST_DIR／DIFY_LOG_DIR 注入；真实路径默认行为一字未改。
+  _SDAY="$(date +%Y%m%d)"; _SDASH="$(date +%Y-%m-%d)"
+  mkdir -p "$TMPD/必列项" "$TMPD/logs"
+  printf -- "- [%s 漏] 自测样例：动单前漏拉两仓（补入 %s，自测用，非真坑）\n" "$_SDASH" "$_SDASH" > "$TMPD/必列项/航次计划.md"
+  printf "dify_ready_gate: NO_DOCKER\n" > "$TMPD/logs/selftest.log"
+  cat > "$TMPD/$_SDAY-good.md" <<'EOF'
 【复盘行动 · 测试】
 1. 本次耗时：__TSPAN__；环节：取证00:03:40 整改00:03:31；登录无。
 2. 复盘发现：① 动单前漏拉两仓，属流程走样，根因是规则无强制执行点；② 自造段名致闸门静默失效，属复盘格式走样。
@@ -90,6 +97,8 @@ EOF
 - 已写进硬规矩，可核实：00-规则总纲.md §7.5 第30条 → 两仓；闸门实测（本地自检、不推仓）全过。
 4. 未落地项及理由：社区镜像整体对齐需专门一轮，本轮只同步新增节。
 
+Dify 状态：NO_DOCKER（自测样例，态取自临时留痕）
+
 三单全景待办（当前航次227，会议结束18:58、预计离泊20:30）：
 - 航次会议：待确认，会议结束时间18:58。
 - 航次计划：已完结（来源 航次计划列表 CBHCJHList / li2），预计离泊时间20:30。
@@ -99,8 +108,8 @@ EOF
 - 227 航次会议：待确认，会议结束时间 2026-12-21 18:58
 - 227 开航前自查：进行中，43项是33/不适用10
 EOF
-  sed -i "s|__TSPAN__|$_T0|g" "$TMPD/good.md"
-  if bash "$0" "$TMPD/good.md" >/dev/null 2>&1; then
+  sed -i "s|__TSPAN__|$_T0|g" "$TMPD/$_SDAY-good.md"
+  if CHECKLIST_DIR="$TMPD/必列项" DIFY_LOG_DIR="$TMPD/logs" bash "$0" "$TMPD/$_SDAY-good.md" >/dev/null 2>&1; then
     ok "合规样例 → 绿灯（放行）"
   else
     ng "合规样例被误判红灯"; RC=1
