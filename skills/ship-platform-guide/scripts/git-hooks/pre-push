@@ -63,8 +63,9 @@ if [ "$PRIVATE" = "yes" ]; then
   fi
   [ -z "$BASE" ] && BASE="$(git -C "$D" rev-parse -q --verify HEAD~1 2>/dev/null || true)"
   FILES=""
-  [ -n "$BASE" ] && FILES="$(git -C "$D" diff --name-only "$BASE"..HEAD 2>/dev/null || true)"
-  HOT="$(printf '%s\n' "$FILES" | grep -E '(00-规则总纲\.md|/pitfalls/|/scripts/|/SKILL\.md|/agents/)' || true)"
+  # -c core.quotepath=false：否则中文路径被转成 "\346\230..." 并带引号，尾锚 $ 永远匹配不上 ⇒ 判据名存实亡
+  [ -n "$BASE" ] && FILES="$(git -C "$D" -c core.quotepath=false diff --name-only "$BASE"..HEAD 2>/dev/null || true)"
+  HOT="$(printf '%s\n' "$FILES" | grep -E '(00-规则总纲\.md|/pitfalls/|/scripts/|/SKILL\.md|/agents/|(^|/)(update|install)\.sh"?$)' || true)"
 
   if [ -n "$HOT" ]; then
     say "  本次待推提交触碰红线路径："

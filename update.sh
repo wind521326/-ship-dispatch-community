@@ -133,6 +133,15 @@ case "$MODE" in
     # 备份三件套自检：报告缺口，由伙伴 WorkBuddy 读启动记忆后自动补齐
     echo "=== 备份就绪自检 ==="
     CheckBackupReadiness
+    # pre-push 钩子随开工同步刷新（2026-12-23 定：换沙箱后钩子不在＝裸 push 又能绕过先拉后推与开工门留痕，见坑 GF-31）
+    echo "=== pre-push 钩子刷新 ==="
+    HOOK_SH="$ROOT/skills/ship-platform-guide/scripts/git-hooks/install-hooks.sh"
+    if [ -f "$HOOK_SH" ]; then
+      bash "$HOOK_SH" "$ROOT" 2>/dev/null | tail -1
+      [ -n "$SHARED" ] && [ -d "$SHARED/.git" ] && bash "$HOOK_SH" "$SHARED" 2>/dev/null | tail -1
+    else
+      echo "  ⚠️ 找不到 $HOOK_SH：本沙箱裸 push 不受拦，请检查仓完整性"
+    fi
     # Dify 办单前核对工具就绪自检（2026-12-23 用户选 A 定：开工自检→缺就自动建，不等话术）
     echo "=== 工具就绪自检 ==="
     bash "$ROOT/skills/ship-platform-guide/scripts/dify_ready_gate.sh" 2>&1 | grep -v '^READY$\|^NEED_BUILD$\|^NO_DOCKER$'
