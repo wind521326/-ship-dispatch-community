@@ -61,19 +61,25 @@ def pick_actions(task):
     return hit, list(dict.fromkeys(exp))
 
 
+# 通用登录段：任何单据、任何账号都要过登录这道关，无条件并入必列项
+# （GP-32／GP-31 联动：动态筛靠任务名关键词，任务名叫"229B开航前自查"就永远命不中登录坑）
+GLOBAL_MUST = ["_通用登录.md"]
+
+
 def load_must(dt, pitdir):
-    """必列项（复盘中补的漏点，永久置顶，不受关键词筛选影响）"""
-    fn = DOC2MUST.get(dt, "其他.md")
-    p = os.path.join(pitdir, "..", "checklists", "必列项", fn)
+    """必列项（复盘中补的漏点，永久置顶，不受关键词筛选影响）
+    顺序：通用登录段在前（每单必看），单据必列项在后"""
+    base = os.path.join(pitdir, "..", "checklists", "必列项")
     out = []
-    try:
-        for line in open(p, encoding="utf-8", errors="replace"):
-            t = line.strip()
-            if t.startswith("- ["):
-                out.append(t.lstrip("- ").strip())
-    except Exception:
-        pass
-    return out
+    for fn in GLOBAL_MUST + [DOC2MUST.get(dt, "其他.md")]:
+        try:
+            for line in open(os.path.join(base, fn), encoding="utf-8", errors="replace"):
+                t = line.strip()
+                if t.startswith("- ["):
+                    out.append(t.lstrip("- ").strip())
+        except Exception:
+            pass
+    return list(dict.fromkeys(out))
 
 
 def parse_pitfalls(path):
@@ -152,7 +158,7 @@ def main():
     must_codes = set(re.findall(r"\[([A-Z]{2}-\d+)", " ".join(must_list)))
     items = [it for it in items if it[1] not in must_codes]
     items.sort(key=lambda x: -x[0])
-    items = items[:8]
+    items = items[:6]
 
     redlines = []
     try:
@@ -218,6 +224,7 @@ def main():
     try:
         if outdir:
             os.makedirs(outdir, exist_ok=True)
+            stamp = stamp.lstrip("/") or "stamp"
             safe = "".join(c for c in task if c.isalnum() or c in "-_")[:40] or "task"
             path = os.path.join(outdir, "%s-%s.checklist.md" % (stamp, safe))
             with open(path, "w", encoding="utf-8") as f:
