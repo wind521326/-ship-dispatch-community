@@ -998,6 +998,18 @@
       "fix": "总纲第1节三条停手口径与新增硬规矩条〔锚点:RG-PART-INSPECT-ONLY〕明确办单过程中不点参与人确认、统一留到收尾巡查航次计划列表首页时按航次升序代点(漏点仍=违规)，船长确认代点/船长审批问放行/三单时限/红线/账号分工/普通人视角/VP-15全部保持不变；航次计划SKILL文首置顶新规+第五节第5步标时机后移；rules-source.json与rules_loader.py的参与人确认加timing=仅巡查时点+gen_rules.py参数卡输出时机；dispatch_guard.py账号分工与首页参与人确认巡检提示同步；四处启动记忆真源与共有仓ship-voyage-rules.md §2.1/§2.4同步；两仓fixes.json加本条",
       "file": "community/ship-voyage-rules.md",
       "key": "仅巡查时点，办单过程中不点"
+    },
+    {
+      "id": "规矩·复盘第3段落点块须逐项标明推送落点(2026-12-23{{船长}}「这个推到哪里？要标明」追问后立)",
+      "fix": "总纲§7.5第43条〔锚点:RG-VERIFY-WAREHOUSE〕明确落点块列文件/条款/锚点/参数键须逐项或分组标→vault实名仓/→shared共有仓/→两仓，闸门实测标『本地自检、不推仓』；复盘规范§三.6同步；review_guard.py新增[落点未标仓]判据+selftest反例17/正例17b；两仓fixes.json加本条",
+      "file": "00-规则总纲.md",
+      "key": "〔锚点:RG-VERIFY-WAREHOUSE〕"
+    },
+    {
+      "id": "规矩·三单全景待办实读仅适用于有办单任务结束时、非办单任务标明非实读(2026-12-23{{船长}}定)",
+      "fix": "总纲§7.5第44条〔锚点:RG-NONREAL-READ〕与第31条④明确有办单任务结束时须真读平台据实、非办单任务(未登录平台)不要求实读须标『非实读』沿用上次已知结论；复盘规范§四状态卡条同步；review_wrapup_gate.sh第③段与panorama_gate.sh占位判据识别『非实读』豁免实读类占位判据、清单制式照常强制；两仓fixes.json加本条",
+      "file": "00-规则总纲.md",
+      "key": "〔锚点:RG-NONREAL-READ〕"
     }
   ]
 }
