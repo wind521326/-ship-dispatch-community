@@ -418,7 +418,7 @@ EOF
   echo "--- ⑤之二 按单据类型调 Dify 工作流出清单＋坑库命中（dify_checklist_gate.sh）---"
   local DCG DOUT2 CL_ST="未出"
   DCG=$(find "$SHIP" "$VAULT" "$COMMUNITY" -name dify_checklist_gate.sh -type f 2>/dev/null | head -1)
-  # 豆包专线（2026-12-23 船长「做」定）：非 READY 也调清单件——
+  # 本地兜底通用路线（豆包出品，2026-12-23 船长「做」定；任何 AI 助手可走）：非 READY 也调清单件——
   #   READY 走 Dify 工作流（默认行为不变），NO_DOCKER/无 Key 由 dify_checklist_gate.sh
   #   内部守卫式分支转本地坑库筛选出清单，避免第⑤之二整格空转。
   if [ -n "$DCG" ]; then
@@ -439,7 +439,7 @@ EOF
 
   if [ "$RC" -eq 0 ]; then
     echo "=== 开工门通过：可以动单（任务「$TASK」｜Dify核对工具：$DIFY_ST｜办单前清单：$CL_ST）==="
-    echo "    ★ 放行纪律：Dify 状态为「$DIFY_ST」——READY 直接用；NEED_BUILD 已由脚本自动建/挂回自愈；NO_DOCKER 按一.68 报知不卡办单，但须向船长报一句 Dify 状态（第⑤之二已转本地兜底出清单，豆包专线）"
+    echo "    ★ 放行纪律：Dify 状态为「$DIFY_ST」——READY 直接用；NEED_BUILD 已由脚本自动建/挂回自愈；NO_DOCKER 按一.68 报知不卡办单，但须向船长报一句 Dify 状态（第⑤之二已转本地兜底出清单，豆包出品）"
     echo "    ★ 办单前清单：已按单据类型出专属检查清单＋坑库命中（$CL_ST），动手前照清单核对"
   else
     echo "=== 开工门未通过：禁止动单（任务「$TASK」｜Dify核对工具：$DIFY_ST｜办单前清单：$CL_ST）==="

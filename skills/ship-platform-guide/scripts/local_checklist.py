@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""办单前清单 · 本地兜底出表（豆包的专用路线，2026-12-23 船长「做」定）
+"""办单前清单 · 本地兜底出表（豆包出品，2026-12-23 船长「做」定；通用路线，任何 AI 助手可走）
 用途：Dify 不可用（NO_DOCKER／无 Key／调用失败）时，不让开工门第⑤之二空转——
       直接读本船坑库对应篇＋通用机制坑，按本轮任务动作词筛出该核的条目，出成一页清单。
 边界：只在 dify_checklist_gate.sh 的「非 READY」分支被调用，READY 时仍走 Dify 工作流，
@@ -153,11 +153,11 @@ def main():
         pass
 
     L = []
-    L.append("# 办单前清单（本地兜底 · 豆包专线）")
+    L.append("# 办单前清单（本地兜底 · 豆包出品）")
     L.append("")
     L.append("- 任务：%s" % task)
     L.append("- 单据类型：%s" % dt)
-    L.append("- 生成：%s｜来源：本地坑库筛选（Dify 不可用，按守卫式分支兜底）" % stamp)
+    L.append("- 生成：%s｜来源：本地坑库筛选（Dify 不可用，按守卫式分支兜底；豆包出品，任何助手可复用）" % stamp)
     L.append("- 动作词：%s（含同义词展开）" % "、".join(wide))
     L.append("- 命中：%d 条／扫描 %d 条（%s）" % (len(items), total, "，".join(scanned) or "无"))
     L.append("")
