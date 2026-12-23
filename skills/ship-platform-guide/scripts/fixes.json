@@ -950,6 +950,18 @@
       "fix": "共有仓community/README.md新增二之五节(后台异步+幂等锁+秒级返回、状态非空兜底、不卡办单、环境不具备报知一句跳过不抛选择题、凭证不进仓、工具非飞轮本身，范式dify_autobuild)；坑库GF-25+索引88→89；四处启动记忆一.68补装工具通用法则、总纲§7.5第40条；两仓台账同版",
       "file": "{{船名}}/启动记忆/CODEBUDDY.md",
       "key": "装工具通用法则"
+    },
+    {
+      "id": "办单·船长账号作废航次指令228B＋修两处口令正则跨行误报(VP-14；作废事由txtzfly必填/作废申请制；history_leak_scan与shared_guard的PWD_ASSIGN_RE把\\s*收紧为[ \\t]*不跨行)",
+      "fix": "作废流程：qrZuoFei→确认层→申请作废层用HTMLTextAreaElement原生setter填#txtzfly事由+平台预设#zfshrid提交人→点申请作废→重载li1读状态「作废申请中」为落库判据，落坑库VP-14(索引89→90)。闸门误报：dify_bootstrap.py的'if not password:'跨行吞下一行变量名password被PWD_ASSIGN_RE判明文口令，拦住开工补推卡他端拉新规矩；history_leak_scan.py与shared_guard.py两仓同版把正则\\s*改[ \\t]*不跨行，selftest明文口令仍扫出、shared_guard check绿；核证history_leak_scan身份证号selftest缺项系HEAD既有(历史已清理)非本轮引入",
+      "file": "skills/ship-platform-guide/scripts/history_leak_scan.py",
+      "key": "PWD_ASSIGN_RE"
+    },
+    {
+      "id": "超时·船长账号作废航次指令228B实耗00:08:36超红线8'00\"36\"(最大类登录工具定位与认证03'48\")",
+      "fix": "超时三件套：①耗时去向表(11:13:15-11:13:56开工门与取证41s；11:13:56-11:17:44定位登录工具+验证码登录3'48\"最大类；11:17:44-11:19:21作废操作主体1'37\"；11:19:21-11:21:51修口令正则跨行误报+VP-14落库+台账2'30\")；②台账本轮行含超时标注与超线36\"；③本条fixes条目。账号认证1次陈政11:17:44验证码9+8=17一次命中；纯作废操作主体仅1'37\"，超时主因新沙箱重定位登录工具与顺带整改",
+      "file": "启动记忆/CODEBUDDY.md",
+      "key": "超时强制三件套"
     }
   ]
 }
