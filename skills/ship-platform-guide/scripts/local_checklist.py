@@ -16,6 +16,15 @@ import sys
 # 其他单据名：本轮单据不是它，条目里却主谈它 → 降权（防"航次计划篇里混着自查/指令的坑"拉进噪音）
 OTHER_DOCS = ["开航前自查", "航次指令", "航次会议", "应急演习", "应急训练", "月度维护", "进出港报告"]
 
+DOC2MUST = {
+    "航次会议": "航次会议.md",
+    "航次计划": "航次计划.md",
+    "船舶开航前自查": "开航前自查.md",
+    "应急训练与演习": "应急演习.md",
+    "月度维护保养": "月度维护.md",
+    "其他非常规任务": "其他.md",
+}
+
 DOC2PIT = {
     "航次会议": ["航次会议.md"],
     "航次计划": ["航次计划.md"],
@@ -50,6 +59,21 @@ def pick_actions(task):
     for w in hit:
         exp += SYN.get(w, [])
     return hit, list(dict.fromkeys(exp))
+
+
+def load_must(dt, pitdir):
+    """必列项（复盘中补的漏点，永久置顶，不受关键词筛选影响）"""
+    fn = DOC2MUST.get(dt, "其他.md")
+    p = os.path.join(pitdir, "..", "checklists", "必列项", fn)
+    out = []
+    try:
+        for line in open(p, encoding="utf-8", errors="replace"):
+            t = line.strip()
+            if t.startswith("- ["):
+                out.append(t.lstrip("- ").strip())
+    except Exception:
+        pass
+    return out
 
 
 def parse_pitfalls(path):
@@ -123,6 +147,10 @@ def main():
             s = score(blk, title, wide, dt)
             if s >= 3:
                 items.append((s, code, title, one_line(blk)))
+    # 必列项里已置顶的编号，不再在"坑库命中"里重复出现
+    must_list = load_must(dt, pitdir)
+    must_codes = set(re.findall(r"\[([A-Z]{2}-\d+)", " ".join(must_list)))
+    items = [it for it in items if it[1] not in must_codes]
     items.sort(key=lambda x: -x[0])
     items = items[:8]
 
@@ -159,7 +187,15 @@ def main():
     L.append("- 单据类型：%s" % dt)
     L.append("- 生成：%s｜来源：本地坑库筛选（Dify 不可用，按守卫式分支兜底；豆包出品，任何助手可复用）" % stamp)
     L.append("- 动作词：%s（含同义词展开）" % "、".join(wide))
-    L.append("- 命中：%d 条／扫描 %d 条（%s）" % (len(items), total, "，".join(scanned) or "无"))
+    L.append("- 命中：必列 %d 条＋动态 %d 条／扫描 %d 条（%s）" % (len(must_list), len(items), total, "，".join(scanned) or "无"))
+    L.append("")
+    must = must_list
+    L.append("## 必列项（复盘中补的漏点 · 永久置顶 · 维护：豆包）")
+    if must:
+        for m in must:
+            L.append("- %s" % m)
+    else:
+        L.append("- 暂无（本轮起按复盘补入）")
     L.append("")
     L.append("## 坑库命中")
     if items:
@@ -188,7 +224,7 @@ def main():
                 f.write("\n".join(L) + "\n")
     except Exception:
         path = ""
-    print("OK\t%d\t%s" % (len(items), path))
+    print("OK\t%d\t%s" % (len(must_list) + len(items), path))
 
 
 if __name__ == "__main__":

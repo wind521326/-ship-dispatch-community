@@ -287,6 +287,37 @@ else
   RC=1
 fi
 
+# ⑥ Dify 三态必报校验（2026-12-23 船长「你跑开工门，看到 dify 没有？怎么没见你提」后立）
+#    断点：开工门第⑤步已打 Dify 态并写留痕，但"向船长报一句"只靠自觉 ——
+#    本轮 NO_DOCKER 全程没提，被船长反问才暴露。与「有规则无强制执行点」同病。
+DRG="$DIR/dify_report_gate.py"
+if [ -f "$DRG" ]; then
+  if python3 "$DRG" "$DRAFT"; then
+    ok "Dify 三态已报（与开工门留痕一致）"
+  else
+    ng "复盘稿没报 Dify 状态或与留痕不一致——补『Dify 状态：<态>』一行后重过闸，禁止发出"
+    RC=1
+  fi
+else
+  ng "dify_report_gate.py 缺失，Dify 状态无法核验"
+  RC=1
+fi
+
+# ⑦ 清单补项校验（豆包出品，2026-12-23 船长「清单由你负责主要维护，发现漏点复盘后立即加进清单」）
+#    断点：漏点只写在复盘里＝下轮照样被关键词筛掉，清单永远长不大。
+CGG="$DIR/checklist_gap_gate.py"
+if [ -f "$CGG" ]; then
+  if python3 "$CGG" "$DRAFT"; then
+    ok "清单补项校验通过（漏点已进必列项）"
+  else
+    ng "复盘点了漏点但没补进必列项——就地补 references/checklists/必列项/<单据>.md 后重过闸"
+    RC=1
+  fi
+else
+  ng "checklist_gap_gate.py 缺失，清单补项无法核验"
+  RC=1
+fi
+
 if [ $RC -eq 0 ]; then
   echo "🟢 复盘收尾闸通过：复盘可发出"
   exit 0
