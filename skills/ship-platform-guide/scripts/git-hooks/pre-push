@@ -30,6 +30,37 @@ red()  { printf '\033[1;31m%s\033[0m\n' "$*"; }
 green(){ printf '\033[1;32m%s\033[0m\n' "$*"; }
 
 D="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+
+# ---------- 红线闸标记判据（GF-32，2026-12-24 船长「现在就改」） ----------
+# 复盘不能被"还没写草稿"绕过：开工门默认写 <本轮>.no-redline，一旦停在红线报请示，
+# 必须先跑 redline_gate.sh（三闸全绿）把标记换成 .redline-ok；两枚都没有 ⇒ 到了红线没交卷，拦。
+check_redline_marker(){   # $1=仓根 $2=LOW $3=HIGH ；返回 0=有标记(绿) 2=缺标记(红) 3=本轮无留痕
+  local dir="$1" low="$2" high="$3" newest base
+  newest="$(find "$dir" -path '*/references/preflight-logs/*.log' -newermt "@${low}" ! -newermt "@${high}" 2>/dev/null \
+            | xargs -r ls -1t 2>/dev/null | head -1)"
+  [ -z "$newest" ] && return 3
+  base="${newest%.log}"
+  [ -f "${base}.redline-ok" ] && return 0
+  [ -f "${base}.no-redline" ] && return 0
+  return 2
+}
+
+if [ "${1:-}" = "--selftest" ]; then
+  echo "=== pre-push 钩子自检：红线闸标记判据（红绿双向） ==="
+  TT="$(mktemp -d)"; trap 'rm -rf "$TT"' EXIT
+  mkdir -p "$TT/r/{{船名}}/skills/x/references/preflight-logs"
+  L="$TT/r/{{船名}}/skills/x/references/preflight-logs/20261224-070000-自检.log"; : > "$L"
+  LOW=$(( $(date +%s) - 43200 )); HIGH=$(( $(date +%s) + 300 )); rc=0
+  if check_redline_marker "$TT/r" "$LOW" "$HIGH"; then echo "  ❌ 无标记场景没被拦住"; rc=1
+  else echo "  ✅ 红：只有 .log、缺 .redline-ok／.no-redline → 拦（正确）"; fi
+  : > "${L%.log}.no-redline"
+  if check_redline_marker "$TT/r" "$LOW" "$HIGH"; then echo "  ✅ 绿：.no-redline（本轮未到红线）→ 放行"; else echo "  ❌ .no-redline 存在仍被拦"; rc=1; fi
+  rm -f "${L%.log}.no-redline"; : > "${L%.log}.redline-ok"
+  if check_redline_marker "$TT/r" "$LOW" "$HIGH"; then echo "  ✅ 绿：.redline-ok（已过 redline_gate）→ 放行"; else echo "  ❌ .redline-ok 存在仍被拦"; rc=1; fi
+  [ "$rc" = 0 ] && green "🟢 钩子自检全过" || red "🔴 钩子自检未过"
+  exit "$rc"
+fi
+
 say "=== pre-push 闸：${D}（${REMOTE}）==="
 
 # ---------- ① 先拉后推：真 pull --ff-only ----------
@@ -87,6 +118,18 @@ if [ "$PRIVATE" = "yes" ]; then
   LOG_DIR="$(find "$D" -type d -name 'preflight-logs' 2>/dev/null | head -1)"
   if [ "${RECENT:-0}" -ge 1 ]; then
     ok "本轮开工门留痕已就位（动手前 12 小时内，本批提交 T0=$(date -d "@$T0" '+%m-%d %H:%M' 2>/dev/null || echo "$T0")，留痕 ${RECENT} 份）"
+    # ★红线闸标记（GF-32）：到了红线必须已跑 redline_gate.sh（三闸全绿），由它写 .redline-ok；
+    #   本轮没到红线则由开工门写 .no-redline。两枚都没有＝停在红线却没交复盘，拦。
+    check_redline_marker "$D" "$LOW" "$HIGH"; RM=$?
+    if [ "$RM" = 0 ]; then
+      ok "红线闸标记在位（.redline-ok 或 .no-redline）"
+    else
+      red "🔴 pre-push 被拦：本轮留痕只有 .log，既没有 .redline-ok 也没有 .no-redline"
+      say "  含义：这一轮停在红线向船长请示过，却没先交四段复盘（GF-32，2026-12-24 实漏）。"
+      say "  处理：写复盘草稿 → 跑红线闸 → 再 push——"
+      say "    bash $D/{{船名}}/skills/ship-platform-guide/scripts/redline_gate.sh <航次号> <复盘草稿路径>"
+      exit 1
+    fi
   elif [ "${CH_GATE_SKIP:-0}" = "1" ]; then
     mkdir -p "$LOG_DIR" 2>/dev/null
     printf '%s skip=1 无开工门留痕，按 CH_GATE_SKIP 放行（供复盘追责）\n' \

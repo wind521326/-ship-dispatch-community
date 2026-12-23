@@ -435,6 +435,11 @@ EOF
   if [ -f "$LOGF" ]; then
     cp "$LOGF" "${LOGF%.actions}.log" 2>/dev/null
     ok "留痕已落：${LOGF%.actions}.log"
+    # ★红线声明（GF-32，2026-12-24）：开工门默认声明"本轮未到红线"；
+    #   一旦要停在红线向船长请示，必须先跑 redline_gate.sh，它会把 .no-redline 换成 .redline-ok。
+    #   pre-push 钩子核这两枚标记：到了红线却没跑红线闸 → 推送被拦（复盘不能再拖到收工才做）。
+    printf '%s 本轮未到红线（开工门默认声明；到红线须跑 redline_gate.sh 换成 .redline-ok）\n' \
+      "$(date '+%Y-%m-%d %H:%M:%S')" > "${LOGF%.actions}.no-redline" 2>/dev/null
   fi
 
   if [ "$RC" -eq 0 ]; then
