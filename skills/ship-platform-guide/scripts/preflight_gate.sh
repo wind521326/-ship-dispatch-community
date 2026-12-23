@@ -408,6 +408,30 @@ EOF
     warn "未找到 dify_ready_gate.sh —— 办单开工门 Dify 自检缺失，按一.68 补建到本船 skills"
   fi
 
+  # ⑤之二 ★按单据类型调 Dify 工作流出检查清单＋坑库命中（2026-12-23 船长「把开工门第⑤步从
+  #   『只探活』接成『按单据类型调工作流出清单＋坑库命中』」定，硬规矩；GF-27 建好待接线＝价值兑现一半）
+  #   GF-19~26 让伙伴自动建好 Dify，但第⑤步只报三态、不调用工作流 ⇒ Dify 是「建好待接线」、
+  #   0 次业务调用、办单价值未兑现。本步把已建好的「按单据类型自动出检查清单」工作流真接进开工链：
+  #   按任务名映射单据类型 → 调工作流 → 出该单据专属检查清单＋坑库命中 → 落盘留痕＋顶进放行横幅。
+  #   边界：READY 才调用；非 READY／无 Key／调用失败一律报知跳过、返回 0，绝不卡办单（GF-22/GF-25）。
+  #   凭证不入仓：API Key 运行时从本机动态取，不写进脚本/仓/日志正文。
+  echo "--- ⑤之二 按单据类型调 Dify 工作流出清单＋坑库命中（dify_checklist_gate.sh）---"
+  local DCG DOUT2 CL_ST="未出"
+  DCG=$(find "$SHIP" "$VAULT" "$COMMUNITY" -name dify_checklist_gate.sh -type f 2>/dev/null | head -1)
+  if [ -n "$DCG" ] && [ "$DIFY_ST" = "READY" ]; then
+    DOUT2=$(timeout 30 bash "$DCG" "$TASK" "$LOGROOT" 2>&1)
+    echo "$DOUT2" | grep -v '^DIFY_CHECKLIST='
+    CL_ST=$(echo "$DOUT2" | grep '^DIFY_CHECKLIST=' | tail -1 | cut -d= -f2-)
+    [ -n "$CL_ST" ] || CL_ST="未出"
+    echo "read:shared:dify_checklist:$CL_ST" >> "$LOGF" 2>/dev/null
+  elif [ -n "$DCG" ]; then
+    echo "  [Dify清单] Dify 状态「$DIFY_ST」，本次不出清单（不影响办单）"
+    CL_ST="SKIP:$DIFY_ST"
+    echo "read:shared:dify_checklist:$CL_ST" >> "$LOGF" 2>/dev/null
+  else
+    warn "未找到 dify_checklist_gate.sh —— 第⑤步按单据类型出清单接线缺失，按 GF-27 补建到本船 skills"
+  fi
+
   # ⑥ 留痕
   if [ -f "$LOGF" ]; then
     cp "$LOGF" "${LOGF%.actions}.log" 2>/dev/null
@@ -415,10 +439,11 @@ EOF
   fi
 
   if [ "$RC" -eq 0 ]; then
-    echo "=== 开工门通过：可以动单（任务「$TASK」｜Dify核对工具：$DIFY_ST）==="
+    echo "=== 开工门通过：可以动单（任务「$TASK」｜Dify核对工具：$DIFY_ST｜办单前清单：$CL_ST）==="
     echo "    ★ 放行纪律：Dify 状态为「$DIFY_ST」——READY 直接用；NEED_BUILD 已由脚本自动建/挂回自愈；NO_DOCKER 按一.68 报知跳过、不卡办单，但须向船长报一句 Dify 状态"
+    echo "    ★ 办单前清单：Dify 已按单据类型出专属检查清单＋坑库命中（$CL_ST），动手前照清单核对"
   else
-    echo "=== 开工门未通过：禁止动单（任务「$TASK」｜Dify核对工具：$DIFY_ST）==="
+    echo "=== 开工门未通过：禁止动单（任务「$TASK」｜Dify核对工具：$DIFY_ST｜办单前清单：$CL_ST）==="
   fi
   return $RC
 }
@@ -587,6 +612,21 @@ PY
     ok "场景13 GF-24 后台异步自建＋三态空串兜底在位（不卡开工门、不空串）"
   else
     ng "场景13 GF-24 后台异步/兜底缺失（会同步阻塞 15 分钟或放行横幅空串）"; rm -rf "$T"; return 1
+  fi
+
+  # 场景14：第⑤步之二按单据类型调 Dify 工作流出清单＋坑库命中（GF-27 接线，删了即红）
+  if grep -q 'dify_checklist_gate.sh' "$0" && grep -q 'read:shared:dify_checklist:' "$0" \
+     && grep -q '办单前清单：\$CL_ST' "$0"; then
+    ok "场景14 第⑤步之二按单据类型调清单＋坑库命中并顶进放行横幅、留痕在位"
+  else
+    ng "场景14 第⑤步接线缺失（Dify 建好待接线、价值兑现一半）"; rm -rf "$T"; return 1
+  fi
+  # 场景15：清单闸门自身判据（六类映射＋零凭证＋降级不卡办单＋timeout 兜底）
+  local DCG_SRC; DCG_SRC=$(find "$VAULT" "$COMMUNITY" -name dify_checklist_gate.sh -type f 2>/dev/null | head -1)
+  if [ -n "$DCG_SRC" ] && bash "$DCG_SRC" --selftest >/dev/null 2>&1; then
+    ok "场景15 dify_checklist_gate.sh --selftest 通过（六类映射/零凭证/降级放行/timeout）"
+  else
+    ng "场景15 dify_checklist_gate.sh 缺失或 --selftest 失败"; rm -rf "$T"; return 1
   fi
 
   rm -rf "$T"

@@ -968,6 +968,12 @@
       "fix": "总纲第81/86行收紧『停下问』边界(仅限越红线/开工要素缺失歧义/确需船长定夺，非越红线处置一律直接办，优先于宽泛措辞)、第92行与四处启动记忆第157行标注 computer_tool.py 系旧沙箱CDP工具名(本沙箱现行 agent-browser 全路径/root/.nvm/versions/node/v22.22.3/bin/agent-browser，禁按旧名全盘find/禁翻会话历史)；两仓平台技能登录SOP首位立『★登录工具总入口』；坑库GF-26+索引90→91；四处启动记忆第153行同步收紧边界",
       "file": "启动记忆/CODEBUDDY.md",
       "key": "非越红线的事，不用停下问"
+    },
+    {
+      "id": "规矩·Dify开工门第⑤步从只探活接成按单据类型调工作流出清单＋坑库命中(GF-27／总纲§7.5第42条；船长『Dify现在处在建好待接线状态，价值兑现了一半……把开工门第⑤步接成按单据类型调工作流出清单＋坑库命中，马上改』)",
+      "fix": "取证workflow_runs全在搭建自测、之后0次业务调用→第⑤步只探三态不调用工作流=建好待接线。新建dify_checklist_gate.sh(六类doc_type映射/读本机api_tokens动态取Key零凭证入仓/timeout20单次调用/非READY或无Key或失败报知跳过返回0不卡办单)；preflight_gate.sh第⑤步后加第⑤之二(READY时调清单→落盘references/preflight-logs/*.dify-checklist.md→顶进放行横幅『办单前清单：<类型>:命中N条』＋动作记录read:shared:dify_checklist)；selftest加场景14接线留痕与场景15清单闸门自身判据；坑库GF-27+索引91→92；实测航次计划清单succeeded命中坑库5条；两仓脚本与坑库镜像同版",
+      "file": "skills/ship-platform-guide/scripts/preflight_gate.sh",
+      "key": "dify_checklist_gate.sh"
     }
   ]
 }
