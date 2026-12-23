@@ -127,7 +127,7 @@ def all_passwords():
 # 18位身份证号
 IDCARD_RE = re.compile(r"\b[1-9][0-9]{16}[0-9Xx]\b")
 # 32位会话 token
-TOKEN_RE = re.compile(r"\b[0-9a-fA-F]{32}\b")
+TOKEN_RE = re.compile(r"\b[0-9a-fA-F]{32}(?![0-9A-Za-z_])")  # 后接 _ 为 URL 文件名 hex，非会话token（GF-35）
 # 邮箱（作者邮箱随历史公开，等于泄露身份线索）
 # 排除两类非泄露：git 的 noreply 提交者邮箱、仓库 SSH 地址里的 git@ 段（那是地址不是个人邮箱）
 EMAIL_RE = re.compile(r"(?<!git@)\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}")

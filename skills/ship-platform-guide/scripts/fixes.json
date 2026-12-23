@@ -1060,6 +1060,12 @@
       "fix": "总纲第57条钉七项硬规矩与不重建仓库边界；坑库GF-33/34两仓同版，索引计数同步",
       "file": "{{船名}}/00-规则总纲.md",
       "key": "RG-ALL-7FIX"
+    },
+    {
+      "id": "GF-35·脱敏器URL-hex假阳性与权限位/本地留痕排斥",
+      "fix": "gen_desens与history_leak_scan的32位hex正则排除后接下划线的URL文件名、重写保留755权限；两仓gitignore排除本地留痕与红线标记；坑库112条",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/gen_desens.py",
+      "key": "(?![0-9A-Za-z_])"
     }
   ]
 }
