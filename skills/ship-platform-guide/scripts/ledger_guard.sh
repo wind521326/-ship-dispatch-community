@@ -110,5 +110,13 @@ sys.exit(fail)
 PY
 rc=$?
 [ $rc -ne 0 ] && fail=1
+# 4. 复盘必做联动（2026-12-23 立）：当日台账有记录 → 必须有同日期复盘草稿，否则"只报状态不写复盘"仍能过闸
+case "$LEDGER" in
+  *daily-time-ledger.md)
+    if [ -f "$(dirname "${BASH_SOURCE[0]}")/wrapup_required_gate.sh" ]; then
+      echo "== 复盘必做联动 =="
+      bash "$(dirname "${BASH_SOURCE[0]}")/wrapup_required_gate.sh" --ledger "$LEDGER" || fail=1
+    fi ;;
+esac
 if [ $fail -eq 0 ]; then echo "  ✅ 台账结构闸门通过"; else echo "  ❌ 台账结构闸门未过"; fi
 exit $fail

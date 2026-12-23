@@ -29,6 +29,25 @@
 
   const D = document;
   const G = window;
+  // ★结果回传跨 frame 持久化（2026-12-23 229B 实测：保存后表单 frame 被销毁，__oneshotResult 随窗口一起消失，读不到 fail）
+  // 三处同时写：本窗口 G、顶层 window.top、localStorage（同源共享、frame 销毁不影响），读侧任取其一即可。
+  function persist(o) {
+    G.__oneshotResult = o;
+    try { if (window.top && window.top !== window) window.top.__oneshotResult = o; } catch (e) { }
+    try { localStorage.setItem('__oneshotResult', JSON.stringify(o)); } catch (e) { }
+    return o;
+  }
+  function persistLaunch(o) {
+    G.__launchResult = o;
+    try { if (window.top && window.top !== window) window.top.__launchResult = o; } catch (e) { }
+    try { localStorage.setItem('__launchResult', JSON.stringify(o)); } catch (e) { }
+    return o;
+  }
+  function readResult() {
+    try { var v = JSON.parse(localStorage.getItem('__oneshotResult') || 'null'); if (v) return v; } catch (e) { }
+    try { if (window.top && window.top.__oneshotResult) return window.top.__oneshotResult; } catch (e) { }
+    return G.__oneshotResult || null;
+  }
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const clean = s => (s || '').replace(/\s+/g, '');
   const get = id => D.getElementById(id);
@@ -330,7 +349,7 @@
         report.launched = false;
         report.fail.push({ where: 'launch', why: confirmed ? '审核层已点确定但未捕获提交成功回执，须回列表核对' : '未捕获提交审核层，疑发起未成功，须回列表核对' });
       } else { setTimeout(poll, 350); return; }
-      G.__oneshotResult = report;
+      persist(report);
     })();
   }
 
@@ -357,12 +376,12 @@
   // 不必再手工点 btn_submit、再补审核层确定。结果写 G.__launchResult，未捕获成功回执不谎报。
   function launch() {
     var R = { started: true, launched: false, layerConfirmed: false, layerSuccess: false, fail: [] };
-    G.__launchResult = R;
+    persistLaunch(R);
     var formDoc = null;
     allDocs().forEach(function (d) {
       if (!formDoc && d.getElementById('btn_submit') && d.getElementById('tx_zhc')) formDoc = d;
     });
-    if (!formDoc) { R.fail.push('未找到含 btn_submit/tx_zhc 的表单，须回列表核对'); R.done = true; G.__launchResult = R; return R; }
+    if (!formDoc) { R.fail.push('未找到含 btn_submit/tx_zhc 的表单，须回列表核对'); R.done = true; persistLaunch(R); return R; }
     formDoc.getElementById('btn_submit').click();
     var tries = 0;
     (function poll() {
@@ -380,7 +399,7 @@
         R.fail.push(R.layerConfirmed ? '审核层已确定但未捕获提交成功回执，须回列表核对' : '未捕获提交审核层，疑发起未成功，须回列表核对');
         R.done = true;
       } else { setTimeout(poll, 350); return; }
-      G.__launchResult = R;
+      persistLaunch(R);
     })();
     return R;
   }
@@ -389,7 +408,7 @@
     const opts = Object.assign({ save: true, gap: 130, addGap: 120 }, cfg.opts || {});
     const fail = [];
     const t0 = Date.now();
-    G.__oneshotResult = null;
+    persist(null);
     try {
       fillTexts(cfg.header, fail);
       fillTexts(cfg.safety, fail);
@@ -449,7 +468,7 @@
         report.layer = layerMsgs();
         report.saved = true;
       }
-      G.__oneshotResult = report;
+      persist(report);
       if (opts.submit && !fail.length) {
         // 保存前核对（逐字段写入即读回，fail 空）通过即发起，不必先保存/重开核对。
         // 异步：launchAfterSave 内部更新 __oneshotResult.launched/layerConfirmed/fail。
@@ -458,11 +477,10 @@
       }
       return report;
     } catch (e) {
-      G.__oneshotResult = { error: String(e), fail, elapsedMs: Date.now() - t0 };
-      return G.__oneshotResult;
+      return persist({ error: String(e), fail, elapsedMs: Date.now() - t0 });
     }
   }
 
-  G.__oneshot = { fill, snapshot, riskTable, layerMsgs, setVal, launch };
+  G.__oneshot = { fill, snapshot, riskTable, layerMsgs, setVal, launch, readResult };
   return 'ok';
 })();
