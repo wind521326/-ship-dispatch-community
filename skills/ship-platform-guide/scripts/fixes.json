@@ -992,6 +992,12 @@
       "fix": "229{{大副}}侧参与人确认表单(do=cybzrqr)含btn_bzrqr(编制人确认)/btn_save/btn_submit(审批)，按办单习惯盲取btn_submit误点审批，把计划直推待岸基确认、两侧参与人确认未完成且撤销/回退消失，无法自助回退。立即停下如实报用户定夺、不擅自补救、不带病办后续单。改法：进cybzrqr先读按钮文案，编制人确认只点btn_bzrqr、禁点btn_submit(审批)。落坑库VP-15，两仓同步。",
       "file": "{{船名}}/skills/ship-platform-guide/references/pitfalls/航次计划.md",
       "key": "VP-15 参与人确认表单（`cybzrqr`）里 `btn_submit` 是「审批」不是「编制人确认」"
+    },
+    {
+      "id": "规矩·航次计划办单过程中不点参与人确认、统一由巡查时再点(2026-12-23{{船长}}定，其他保持不变)",
+      "fix": "总纲第1节三条停手口径与新增硬规矩条〔锚点:RG-PART-INSPECT-ONLY〕明确办单过程中不点参与人确认、统一留到收尾巡查航次计划列表首页时按航次升序代点(漏点仍=违规)，船长确认代点/船长审批问放行/三单时限/红线/账号分工/普通人视角/VP-15全部保持不变；航次计划SKILL文首置顶新规+第五节第5步标时机后移；rules-source.json与rules_loader.py的参与人确认加timing=仅巡查时点+gen_rules.py参数卡输出时机；dispatch_guard.py账号分工与首页参与人确认巡检提示同步；四处启动记忆真源与共有仓ship-voyage-rules.md §2.1/§2.4同步；两仓fixes.json加本条",
+      "file": "community/ship-voyage-rules.md",
+      "key": "仅巡查时点，办单过程中不点"
     }
   ]
 }

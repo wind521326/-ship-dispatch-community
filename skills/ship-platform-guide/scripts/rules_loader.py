@@ -25,7 +25,7 @@ _DEFAULTS = {
     },
     "voyage_plan_delegate": {
         "船长确认": {"mode": "auto_delegate", "need_ask": False, "date_rule": "同岸基审核日期(zdy_rq_003)", "opinion": "已确认", "order": "按航次号升序(如223→223B→224→224B)"},
-        "参与人确认": {"mode": "auto_delegate", "need_ask": False, "accounts": ["{{船长}}", "{{大副}}"], "order": "按航次号升序"},
+        "参与人确认": {"mode": "auto_delegate", "need_ask": False, "accounts": ["{{船长}}", "{{大副}}"], "order": "按航次号升序", "timing": "仅巡查时点，办单过程中不点"},
         "船长审批": {"mode": "ask_then_delegate", "need_ask": True, "report_before_ask": ["航次号", "该航次预离时间"], "date_rule": "同预计离泊时间的日期"},
     },
     "upload_rhythm_days": 7,

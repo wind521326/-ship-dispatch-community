@@ -51,6 +51,8 @@ def gen_card():
     for k in ("船长确认", "参与人确认", "船长审批"):
         v = dg.get(k, {})
         lines.append(f"- {k}：mode={v.get('mode')}，需询问={v.get('need_ask')}，日期={v.get('date_rule')}，顺序={v.get('order', '—')}")
+        if v.get("timing"):
+            lines.append(f"    - 时机：{v['timing']}")
         if v.get("report_before_ask"):
             lines.append(f"    - 询问前先报：{', '.join(v['report_before_ask'])}")
     lines += ["", "## 上传节奏", "", f"- 每 **{days} 日**上传一次；入库：{', '.join(pol.get('to_library', []))}；仅本地：{', '.join(pol.get('local_only', []))}", ""]
