@@ -926,6 +926,18 @@
       "fix": "dify_ready_gate.sh新增--autobuild与dify_autobuild()：NEED_BUILD且有docker+bootstrap时脚本直接调dify_bootstrap.py自建/挂回自愈、建完复测三态；preflight_gate.sh第⑤步以--autobuild调用、三态落read:shared:dify_ready_gate:<ST>留痕、顶进放行横幅『开工门通过…｜Dify核对工具：<ST>』＋放行纪律一行；selftest加场景12/12b守着；一.68与onboarding四·补口径同步；坑库GF-21登记",
       "file": "skills/ship-platform-guide/scripts/preflight_gate.sh",
       "key": "Dify核对工具："
+    },
+    {
+      "id": "规矩·最高宗旨收口(GF-22，船长『又忘了最高宗旨、问一大堆、看不懂』当场纠正：伙伴09:28开工门四项原文全在、NEED_BUILD属真新沙箱缺凭据合规未建、只漏报一句，助手却围着核对工具抛A/B选择题连问四轮＝把手段当目的)",
+      "fix": "四处启动记忆一.68与onboarding四·补加★最高宗旨收口：Dify只是服务飞轮的核对工具非飞轮本身，NEED_BUILD/NO_DOCKER一律报知一句『本环境Dify核对工具：<三态>，不影响办单』即继续办单，不卡飞轮/不抛选择题/不为建工具反复请示，凭证只报船长本人不进仓；坑库GF-22登记、索引85→86",
+      "file": "启动记忆/CODEBUDDY.md",
+      "key": "不向船长抛选择题"
+    },
+    {
+      "id": "工具·真新沙箱从零全自动装Dify本体(GF-23，船长『要所有伙伴自动搞dify』：伙伴09:28真新沙箱RECOVER跳过挂回+NEED_CREDENTIALS停NEED_BUILD，根因dify_bootstrap原只负责装好后的建库建流、不含从零装本体与本地凭据)",
+      "fix": "dify_bootstrap.py新增install_dify(): _point_dockerd_to_data_root配大数据根vfs→clone官方1.21.0→最小.env→docker compose up -d起15容器→无认证POST/console/api/setup首次初始化管理员；_local_credentials本地随机凭据存本机state不进仓、do_build直接用之登录；_find_pitfalls自动探测伙伴不同仓名坑库；--selftest与main串起；环境不具备报知跳过不卡办单；一.68/onboarding/说明书口径同步；坑库GF-23登记(86→87条)",
+      "file": "community/onboarding-and-backup.md",
+      "key": "真新沙箱则从零全自动装 Dify 本体"
     }
   ]
 }

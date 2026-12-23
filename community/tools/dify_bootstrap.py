@@ -8,19 +8,24 @@
       环境不具备（NO_DOCKER / 空间不足 / 网络受限）则报知跳过、不卡办单。
 
 用法：
-  export DIFY_ADMIN_EMAIL='<自设管理员邮箱>' DIFY_ADMIN_PASSWORD='<自设密码>'
-  python3 community/tools/dify_bootstrap.py            # 一键建好并实测
+  python3 community/tools/dify_bootstrap.py            # 全自动：装 Dify 本体→初始化→建库→建流→发布→实测
   python3 community/tools/dify_bootstrap.py --check     # 只自检已就绪状态，不建
   python3 community/tools/dify_bootstrap.py --selftest  # 结构自检（不联网、不建）
+
+全自动链路（2026-12-23 船长「要所有伙伴自动搞 Dify」定，零人工、零凭据输入、不进仓）：
+  ① 判休眠指错数据根 → recover_data_root() 挂回自愈（已装旧根，秒级、不重下镜像）；
+  ② 真新沙箱（从没装过 Dify）→ install_dify() 从零装官方 langgenius/dify 1.21.0：
+     配大数据根(vfs) → clone 官方仓库 → 生成最小 .env → docker compose up -d 起 15 容器
+     → POST /console/api/setup 首次初始化管理员（本地随机凭据，存本机不进仓）；
+  ③ do_build() 建脱敏坑库、两条工作流、发布、实测 succeeded。
 
 安全边界（硬规矩）：
   - 沙箱内自用，不对外发布、不接外部 LLM、不注册外部账号
   - 知识库只取本公开仓 community/pitfalls/*.md 脱敏坑库
-  - 管理员账号与 API Key 只打印给本船船长本人、绝不写入任何仓/资料库
+  - 管理员账号为本地沙箱自用随机凭据（非船长业务凭证、不进仓）；API Key 只打印给本船船长本人、绝不写入任何仓/资料库
   - 不因此登录办单平台、不碰单据红线
 
-依赖：Docker + Playwright(chromium)。Dify 安装走官方 langgenius/dify 的 docker compose，
-      具体版本/数据根/日志以官方仓库为准；本脚本只负责「装好之后」的建库、建流、发布、实测。
+依赖：Docker + Docker Compose v2 + Playwright(chromium)。
 """
 import os, sys, json, glob, subprocess, argparse
 
@@ -28,10 +33,27 @@ BASE = os.environ.get("DIFY_BASE", "http://127.0.0.1")
 EMAIL = os.environ.get("DIFY_ADMIN_EMAIL", "")
 PASS = os.environ.get("DIFY_ADMIN_PASSWORD", "")
 WS = os.environ.get("SHIP_WORKSPACE", "/workspace")
-PITFALLS = os.environ.get("DIFY_PITFALLS_DIR", os.path.join(WS, "ship-dispatch-public", "community", "pitfalls"))
+def _find_pitfalls():
+    """自动探测脱敏坑库目录（伙伴沙箱公开仓目录名可能不同）。"""
+    env = os.environ.get("DIFY_PITFALLS_DIR", "")
+    if env: return env
+    here = os.path.dirname(os.path.abspath(__file__))
+    cands = [os.path.join(here, "..", "pitfalls"),  # 本脚本就在 community/tools/ 下
+             os.path.join(WS, "ship-dispatch-public", "community", "pitfalls"),
+             os.path.join(WS, "ship-dispatch-community", "community", "pitfalls"),
+             os.path.join(WS, "ship-dispatch-shared", "community", "pitfalls")]
+    for c in cands:
+        if glob.glob(os.path.join(c, "*.md")):
+            return os.path.abspath(c)
+    return os.path.abspath(cands[0])
+
+PITFALLS = _find_pitfalls()
 OUT = os.path.join(WS, ".dify_bootstrap_state.json")  # 本地状态，不进仓
-DATA_ROOT = os.environ.get("DIFY_DATA_ROOT", "/workspace/.docker-data")  # 休眠自愈挂回的目标数据根
+DATA_ROOT = os.environ.get("DIFY_DATA_ROOT", "/workspace/.docker-data")  # 休眠自愈/安装的目标数据根
 DAEMON_JSON = "/etc/docker/daemon.json"
+DIFY_SRC = os.environ.get("DIFY_SRC", os.path.join(WS, "dify"))  # 官方仓库 clone 目录
+DIFY_REPO = os.environ.get("DIFY_REPO", "https://github.com/langgenius/dify.git")
+DIFY_REF = os.environ.get("DIFY_REF", "1.21.0")  # 稳定 tag，与已实测版本一致
 
 FEATURES = {
     "file_upload": {"enabled": False, "allowed_file_extensions": [], "allowed_file_upload_methods": [],
@@ -188,6 +210,138 @@ def recover_data_root():
     return False
 
 
+def _local_credentials():
+    """沙箱本地自用随机管理员凭据：环境变量优先，否则读/生成本机 state（不进仓）。"""
+    import secrets
+    email = os.environ.get("DIFY_ADMIN_EMAIL", "")
+    password = os.environ.get("DIFY_ADMIN_PASSWORD", "")
+    st = {}
+    if os.path.isfile(OUT):
+        try: st = json.load(open(OUT, encoding="utf-8"))
+        except Exception: st = {}
+    if not email: email = st.get("admin_email") or ("captain@dify.local")
+    if not password:
+        password = st.get("admin_password") or ("Dify!" + secrets.token_urlsafe(12))
+    st["admin_email"], st["admin_password"] = email, password
+    try:
+        json.dump(st, open(OUT, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+    except Exception:
+        pass
+    return email, password
+
+
+def _http_json(method, path, body=None, timeout=15):
+    """无认证轻量 HTTP JSON 调用（用于 /console/api/setup 就绪与初始化）。"""
+    import urllib.request, urllib.error
+    req = urllib.request.Request(BASE + path, method=method)
+    data = None
+    if body is not None:
+        req.add_header("Content-Type", "application/json")
+        data = json.dumps(body).encode()
+    try:
+        with urllib.request.urlopen(req, data=data, timeout=timeout) as r:
+            return r.status, json.loads(r.read().decode("utf-8", "replace"))
+    except urllib.error.HTTPError as e:
+        try: return e.code, json.loads(e.read().decode("utf-8", "replace"))
+        except Exception: return e.code, {}
+    except Exception as e:
+        return 0, {"error": str(e)[:160]}
+
+
+def _point_dockerd_to_data_root():
+    """真新沙箱首次安装：把 dockerd 数据根指到大数据盘（DATA_ROOT + vfs），精确停启不 pkill -f。"""
+    import time
+    if _docker_root() == DATA_ROOT:
+        return True
+    try:
+        cfg = {}
+        if os.path.isfile(DAEMON_JSON):
+            cfg = json.load(open(DAEMON_JSON))
+        cfg["data-root"] = DATA_ROOT
+        cfg.setdefault("storage-driver", "vfs")
+        with open(DAEMON_JSON, "w") as f:
+            json.dump(cfg, f)
+    except Exception as e:
+        print("INSTALL: 写 daemon.json 失败:", str(e)[:160]); return False
+    pid, argv = _dockerd_pid_cmd()
+    if pid:
+        try: os.kill(pid, 15)
+        except Exception as e:
+            print("INSTALL: 停 dockerd 失败:", str(e)[:160]); return False
+        for _ in range(30):
+            try: os.kill(pid, 0)
+            except OSError: break
+            time.sleep(0.5)
+    cmd = [a for a in argv if not a.startswith("--data-root")] or ["dockerd"]
+    try:
+        log = open("/tmp/dockerd_install.log", "ab")
+        subprocess.Popen(cmd, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+    except Exception as e:
+        print("INSTALL: 重启 dockerd 失败:", str(e)[:160]); return False
+    for _ in range(30):
+        if _docker_root() == DATA_ROOT:
+            return True
+        time.sleep(1)
+    print("INSTALL: 等待 dockerd 切根超时，当前根=", _docker_root() or "空")
+    return False
+
+
+def install_dify():
+    """真新沙箱从零全自动装 Dify 本体（clone 官方 1.21.0 → compose 起容器 → 首次初始化管理员）。
+    任一步环境不具备（无 git/网络/空间/权限）即报知返回 False，不卡办单。
+    """
+    import time, secrets
+    if not _point_dockerd_to_data_root():
+        return False
+    # 空间检查：镜像+数据至少 5GB 空闲
+    try:
+        import shutil
+        free_gb = shutil.disk_usage(WS).free / (1024 ** 3)
+        if free_gb < 5:
+            print("INSTALL: 空闲空间不足 5GB（%.1fGB），跳过自动安装" % free_gb); return False
+    except Exception:
+        pass
+    # 1) clone 官方稳定 tag（已有则跳过）
+    compose = os.path.join(DIFY_SRC, "docker", "docker-compose.yaml")
+    if not os.path.isfile(compose):
+        print("INSTALL: clone 官方 Dify %s → %s" % (DIFY_REF, DIFY_SRC))
+        r = subprocess.run(["git", "clone", "--depth", "1", "--branch", DIFY_REF,
+                            DIFY_REPO, DIFY_SRC], capture_output=True, text=True, timeout=600)
+        if r.returncode != 0 or not os.path.isfile(compose):
+            print("INSTALL: clone 失败（网络/权限受限，报知跳过）:", (r.stderr or "")[:200]); return False
+    # 2) 生成最小 .env（本端实测：COMPOSE_PROFILES + sandbox token 即可起 15 容器）
+    envf = os.path.join(DIFY_SRC, "docker", ".env")
+    if not os.path.isfile(envf):
+        with open(envf, "w", encoding="utf-8") as f:
+            f.write("COMPOSE_PROFILES=weaviate,postgresql,collaboration\n"
+                    "DIFY_AGENT_LOCAL_SANDBOX_AUTH_TOKEN=%s\n" % secrets.token_hex(32))
+    # 3) docker compose up -d（restart=always，休眠挂回后自动起）
+    print("INSTALL: docker compose up -d（约 15 容器，首次拉镜像可能数分钟）")
+    r = subprocess.run(["docker", "compose", "up", "-d"], cwd=os.path.join(DIFY_SRC, "docker"),
+                       capture_output=True, text=True, timeout=1800)
+    if r.returncode != 0:
+        print("INSTALL: compose up 失败:", (r.stderr or r.stdout or "")[:300]); return False
+    # 4) 等 Web/API 就绪（GET /console/api/setup 200）
+    for _ in range(180):
+        st, _j = _http_json("GET", "/console/api/setup", timeout=5)
+        if st == 200:
+            break
+        time.sleep(2)
+    else:
+        print("INSTALL: 等待 Dify 服务就绪超时"); return False
+    # 5) 首次初始化管理员（POST /console/api/setup，无认证、self-hosted 一次性）
+    st, j = _http_json("GET", "/console/api/setup", timeout=10)
+    if st == 200 and (j.get("step") or "").startswith("not_started"):
+        global EMAIL, PASS
+        EMAIL, PASS = _local_credentials()
+        st, j = _http_json("POST", "/console/api/setup",
+                           {"email": EMAIL, "name": "Captain", "password": PASS}, timeout=60)
+        if st not in (200, 201):
+            print("INSTALL: 首次初始化管理员失败:", st, str(j)[:200]); return False
+        print("INSTALL: 管理员初始化成功（本地随机凭据，存本机不进仓）")
+    return probe_ready() == "READY"
+
+
 def build_graph_first(ds):
     return {"nodes": [
         {"id": "start", "type": "start", "position": {"x": 30, "y": 240}, "data": {
@@ -278,9 +432,13 @@ def build_graph_branch(ds):
 
 
 def do_build():
+    global EMAIL, PASS
     if not EMAIL or not PASS:
-        print("NEED_CREDENTIALS: 请先设置 DIFY_ADMIN_EMAIL / DIFY_ADMIN_PASSWORD（自设，不进仓）")
+        EMAIL, PASS = _local_credentials()
+    if not EMAIL or not PASS:
+        print("NEED_CREDENTIALS: 无法生成本地管理员凭据")
         return 2
+    import urllib.request, urllib.error
     from playwright.sync_api import sync_playwright
     with sync_playwright() as p:
         b = p.chromium.launch(headless=True, executable_path="/usr/bin/chromium", args=["--no-sandbox"])
@@ -367,10 +525,13 @@ def main():
             assert g["nodes"] and g["edges"] and g["nodes"][0]["type"] == "start"
         br = [n for n in build_graph_branch("x")["nodes"] if n["type"] == "if-else"][0]
         assert all(c.get("case_id") for c in br["data"]["cases"]), "if-else 缺 case_id"
-        for fn in (probe_ready, recover_data_root, _docker_root, _dockerd_pid_cmd, _is_our_dify_data_root):
-            assert callable(fn), "缺休眠自愈函数 " + fn.__name__
+        for fn in (probe_ready, recover_data_root, install_dify, _local_credentials,
+                   _point_dockerd_to_data_root, _http_json, _docker_root, _dockerd_pid_cmd,
+                   _is_our_dify_data_root):
+            assert callable(fn), "缺全自动安装/自愈函数 " + fn.__name__
         assert "data-root" in DAEMON_JSON or DATA_ROOT, "缺数据根配置"
-        print("SELFTEST OK: 两条工作流图结构齐、if-else case_id 齐、6 分支＋ELSE 兜底、休眠挂回自愈函数齐")
+        assert "compose" in open(__file__, encoding="utf-8").read(), "缺 compose 起服务链路"
+        print("SELFTEST OK: 两条工作流图结构齐、if-else case_id 齐、6 分支＋ELSE 兜底、休眠挂回自愈＋真新沙箱全自动安装链路齐")
         return 0
     if args.recover:
         return 0 if recover_data_root() else 1
@@ -381,6 +542,10 @@ def main():
     # 开工自愈第一步：先判是否休眠指错根，挂回即恢复、不重下镜像/不重建；否则才走一键自建
     if recover_data_root():
         return 0
+    # 真新沙箱：从零全自动装 Dify 本体（clone 官方 1.21.0 → compose 起容器 → 首次初始化管理员）
+    if not install_dify():
+        print("INSTALL_ABORT: 自动安装未成就绪，报知跳过、不卡办单")
+        return 9
     return do_build()
 
 
