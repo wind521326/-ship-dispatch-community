@@ -226,11 +226,15 @@ def check_structure(rep):
                             rep.ok("索引条数一致：%s = %d 条" % (fname, len(entries)))
                 else:
                     rep.bad("索引 README.md 里 %s 所在表格行找不到（无法核对条数）" % fname)
-        # 索引应声明总数
-        m = re.search(r"\*\*共\s*(\d+)\s*条\*\*", itext)
-        if m and int(m.group(1)) != total:
+        # 索引应声明总数（★GF-30 2026-12-23：原正则只认 `**共 N 条**`，
+        # 而真索引写的是 `**共 N 条。**`（句号在粗体内）⇒ 匹配失败且无 else 红灯＝静默放行，
+        # 总数写 97、实际 106 也报全绿。现放宽标点并补 else 红灯，禁"匹配不上就当没事"。）
+        m = re.search(r"\*\*共\s*(\d+)\s*条[。.、]?\s*\*\*", itext)
+        if not m:
+            rep.bad("索引 README.md 找不到「**共 N 条。**」总数声明行（无法核对总数，禁止静默放行）")
+        elif int(m.group(1)) != total:
             rep.bad("索引 README.md 声明总数 %s，实际 %d 条" % (m.group(1), total))
-        elif m:
+        else:
             rep.ok("索引声明总数 %d 条，与实际一致" % total)
 
     # ③ 技能文件须有坑库入口指针（否则助手不知道去哪儿读坑）
