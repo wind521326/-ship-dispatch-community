@@ -14,3 +14,9 @@ __pycache__/
 .last_library_upload
 *.bak*
 *.bak_*
+
+# 本地开工门/复盘留痕与红线标记（取证用，不进版本控制）
+**/references/preflight-logs/
+*.no-redline
+*.redline-ok
+*.redline-pending
