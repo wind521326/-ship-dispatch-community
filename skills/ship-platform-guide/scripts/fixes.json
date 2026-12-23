@@ -938,6 +938,12 @@
       "fix": "dify_bootstrap.py新增install_dify(): _point_dockerd_to_data_root配大数据根vfs→clone官方1.21.0→最小.env→docker compose up -d起15容器→无认证POST/console/api/setup首次初始化管理员；_local_credentials本地随机凭据存本机state不进仓、do_build直接用之登录；_find_pitfalls自动探测伙伴不同仓名坑库；--selftest与main串起；环境不具备报知跳过不卡办单；一.68/onboarding/说明书口径同步；坑库GF-23登记(86→87条)",
       "file": "community/onboarding-and-backup.md",
       "key": "真新沙箱则从零全自动装 Dify 本体"
+    },
+    {
+      "id": "工具·GF-24从零建库塞进同步自检拖死开工门15分钟且三态空串(09:56实跑:dify_autobuild同步python3 bootstrap的install_dify做docker compose up -d拉15镜像,timeout900强杀后DIFY_ST空串)",
+      "fix": "dify_autobuild改后台异步start_new_session+幂等锁(日志/workspace/.dify_bootstrap.log)、case加*)兜底NEED_BUILD；preflight_gate第⑤步timeout900→60且DIFY_ST非空兜底；两脚本selftest加场景13守着；两仓同版；坑库GF-24登记(87→88条)",
+      "file": "skills/ship-platform-guide/scripts/dify_ready_gate.sh",
+      "key": "start_new_session=True"
     }
   ]
 }

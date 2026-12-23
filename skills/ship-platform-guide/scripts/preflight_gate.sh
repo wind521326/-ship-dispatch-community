@@ -397,10 +397,12 @@ EOF
   DRG=$(find "$SHIP" "$VAULT" "$COMMUNITY" -name dify_ready_gate.sh -type f 2>/dev/null | head -1)
   BS=$(find "$SHIP" "$VAULT" "$COMMUNITY" -name dify_bootstrap.py -type f 2>/dev/null | head -1)
   if [ -n "$DRG" ]; then
-    # A 根治：--autobuild 让 NEED_BUILD 且环境具备时脚本直接自建，不等助手转述/自觉
-    DOUT=$(timeout 900 bash "$DRG" --autobuild "${BS:-}" 2>&1)
+    # A 根治＋GF-24：--autobuild 后台异步触发自建（秒级返回、不卡开工门）；timeout 60 兜底防意外卡死
+    DOUT=$(timeout 60 bash "$DRG" --autobuild "${BS:-}" 2>&1)
     echo "$DOUT" | grep -v '^READY$\|^NEED_BUILD$\|^NO_DOCKER$'
     DIFY_ST=$(echo "$DOUT" | grep -E '^(READY|NEED_BUILD|NO_DOCKER)$' | tail -1)
+    # GF-24：超时/探测异常绝不让三态变空串（空串会让放行横幅「Dify核对工具：」空白、信息倒退）
+    [ -n "$DIFY_ST" ] || DIFY_ST="NEED_BUILD"
     echo "read:shared:dify_ready_gate:$DIFY_ST" >> "$LOGF" 2>/dev/null
   else
     warn "未找到 dify_ready_gate.sh —— 办单开工门 Dify 自检缺失，按一.68 补建到本船 skills"
@@ -577,6 +579,14 @@ PY
     ok "场景12b dify_ready_gate.sh 含 dify_autobuild 且 --selftest 通过"
   else
     ng "场景12b dify_ready_gate.sh 脚本级自建缺失或 --selftest 失败"; rm -rf "$T"; return 1
+  fi
+
+  # 场景13：GF-24 后台异步＋三态兜底（超时/异常绝不空串、不阻塞开工门，删了即红）
+  if grep -q 'timeout 60 bash "$DRG"' "$0" && grep -q 'DIFY_ST="NEED_BUILD"' "$0" \
+     && [ -n "$DRG_SRC" ] && grep -q 'start_new_session=True' "$DRG_SRC" && grep -q 'ST="NEED_BUILD"' "$DRG_SRC"; then
+    ok "场景13 GF-24 后台异步自建＋三态空串兜底在位（不卡开工门、不空串）"
+  else
+    ng "场景13 GF-24 后台异步/兜底缺失（会同步阻塞 15 分钟或放行横幅空串）"; rm -rf "$T"; return 1
   fi
 
   rm -rf "$T"
