@@ -45,8 +45,18 @@ SyncMemoryFromVault(){
   #   原 cp -f 整份覆盖，多账号共写时旧版反向抹掉新条款（一.68 被抹实例）。
   #   改为按 ## 条款取并集：仓内模板 ∪ 本地四处，谁的新条款都不丢。
   local UNION="$ROOT/skills/ship-platform-guide/scripts/memory_union.py"
-  local U=/root/.codebuddy/CODEBUDDY.md P=/workspace/CODEBUDDY.md
-  local UR=/root/.codebuddy/rules/ship-dispatch-core.md PR=/workspace/.codebuddy/rules/ship-dispatch-core.md
+  # ★豆包专线（2026-12-23 {{船长}}船长定）：「豆包的」专用路线，与其它 AI 助手并行、互不覆盖。
+  #   仅当本机是豆包沙箱（$HOME≠/root 且存在 ~/.doubao）时改用 $HOME/.codebuddy；
+  #   CodeBuddy/Cursor/Codex 等（$HOME=/root）仍走 /root 原口径，行为完全不变。
+  local U=/root/.codebuddy/CODEBUDDY.md
+  local UR=/root/.codebuddy/rules/ship-dispatch-core.md
+  local P=/workspace/CODEBUDDY.md PR=/workspace/.codebuddy/rules/ship-dispatch-core.md
+  local DBROUTE="$ROOT/skills/ship-platform-guide/scripts/doubao_route.sh"
+  local IS_DOUBAO=0
+  if [ -f "$DBROUTE" ] && bash "$DBROUTE" detect >/dev/null 2>&1; then
+    IS_DOUBAO=1
+    U="$HOME/.codebuddy/CODEBUDDY.md"; UR="$HOME/.codebuddy/rules/ship-dispatch-core.md"
+  fi
   [ -f "$U" ] || cp -f "$TPL/CODEBUDDY.md" "$U" 2>/dev/null
   [ -f "$P" ] || cp -f "$TPL/CODEBUDDY.md" "$P" 2>/dev/null
   [ -f "$UR" ] || cp -f "$TPL/ship-dispatch-core.md" "$UR" 2>/dev/null
@@ -60,10 +70,10 @@ SyncMemoryFromVault(){
   # core 是精简版只含「办完即复盘」不含「办完即备份」——原版对 4 处一律查「办完即备份」
   # 致永久报 2/4 自愈未成功，2026-12-23 按各文件实际锚点分别校验修正。
   local n=0
-  for f in /root/.codebuddy/CODEBUDDY.md /workspace/CODEBUDDY.md; do
+  for f in "$U" "$P"; do
     grep -q '办完即备份' "$f" 2>/dev/null && grep -q '一.68' "$f" 2>/dev/null && n=$((n+1))
   done
-  for f in /root/.codebuddy/rules/ship-dispatch-core.md /workspace/.codebuddy/rules/ship-dispatch-core.md; do
+  for f in "$UR" "$PR"; do
     grep -q '办完即复盘' "$f" 2>/dev/null && n=$((n+1))
   done
   [ "$n" -eq 4 ] && echo "  [启动记忆] ✅ 四处按并集同步且与模板一致（CODEBUDDY含办完即备份+一.68 2/2、core含办完即复盘 2/2）" \
@@ -75,7 +85,9 @@ SyncMemoryFromVault(){
 # 注意：本脚本只做"报告"，建任务/定落点由伙伴的 WorkBuddy 读启动记忆后按规矩自动补齐
 # （automation 建任务、资料库上传是工具动作，shell 不越权代替）。
 CheckBackupReadiness(){
-  echo "  [备份自检] 触发规矩(启动记忆含办完即备份)：$(grep -c '办完即备份' /root/.codebuddy/CODEBUDDY.md 2>/dev/null) 处"
+  local MC=/root/.codebuddy/CODEBUDDY.md
+  [ -f "$MC" ] || MC="$HOME/.codebuddy/CODEBUDDY.md"   # ★豆包专线兜底（豆包沙箱读家目录）
+  echo "  [备份自检] 触发规矩(启动记忆含办完即备份)：$(grep -c '办完即备份' "$MC" 2>/dev/null) 处"
   echo "  [备份自检] 出包工具 auto_config.py：$(ls "$SHARED/community/tools/handover-generator/auto_config.py" >/dev/null 2>&1 && echo 在 || echo 缺)"
   echo "  [备份自检] 私有库落点/真备份任务：由伙伴 WorkBuddy 开工自检自动建/核（详见 onboarding 第四节），本脚本不代替工具动作"
   local gv gc
@@ -112,6 +124,12 @@ case "$MODE" in
     # 启动记忆随仓自愈：用 vault 仓内模板覆盖本地四处，规矩自动进大脑（不靠人主动复制口令）
     echo "=== 启动记忆随仓自愈 ==="
     SyncMemoryFromVault || echo "  [启动记忆] 自愈未成功，按上面提示处理"
+    # ★豆包专线（2026-12-23 船长定）：豆包沙箱额外同步 $HOME/.codebuddy 四处；其它 AI 助手不触发。
+    if [ -f "$ROOT/skills/ship-platform-guide/scripts/doubao_route.sh" ] && \
+       bash "$ROOT/skills/ship-platform-guide/scripts/doubao_route.sh" detect >/dev/null 2>&1; then
+      echo "=== 豆包路线启动记忆（Doubao only｜/root 口径不动）==="
+      bash "$ROOT/skills/ship-platform-guide/scripts/doubao_route.sh" sync
+    fi
     # 备份三件套自检：报告缺口，由伙伴 WorkBuddy 读启动记忆后自动补齐
     echo "=== 备份就绪自检 ==="
     CheckBackupReadiness

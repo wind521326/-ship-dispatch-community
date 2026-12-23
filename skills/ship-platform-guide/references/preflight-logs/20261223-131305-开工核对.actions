@@ -1,0 +1,8 @@
+# preflight 动作记录 · 开工核对 · 20261223-131305
+pull:vault
+pull:shared
+read:private:00-规则总纲.md
+read:private:skills/ship-platform-guide/SKILL.md
+read:shared:community/README.md
+read:shared:pitfalls/通用-平台机制坑.md
+read:shared:pitfalls/_index

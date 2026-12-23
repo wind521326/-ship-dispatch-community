@@ -1,0 +1,127 @@
+#!/bin/bash
+# doubao_route.sh ——【豆包专用路线】只服务豆包沙箱（普通用户 user，无 /root 写权限）。
+#
+# ★本文件是「豆包的」，2026-12-23 {{船长}}船长定，硬边界：
+#   不得把其它 AI 助手（CodeBuddy / Cursor / Codex / Claude Code 等）使用的 /root/.codebuddy 口径改掉。
+#   两条路线并行、互不覆盖：
+#     路线A（原口径 · /root/.codebuddy/**）：其它 AI 助手继续用；本脚本【只读体检、绝不改写】。
+#     路线B（豆包专线 · $HOME/.codebuddy/** + 豆包用户技能目录）：本脚本负责同步与自检。
+#   判定：$HOME 不是 /root 且存在 ~/.doubao（或显式 DOUBAO_SANDBOX=1）＝走豆包路线；
+#         其它情况一律不介入，原脚本行为不变。
+#
+# 用法：
+#   bash doubao_route.sh detect   # 是否豆包沙箱（返回 0=是，1=否）
+#   bash doubao_route.sh sync     # 装/同步豆包路线（9 技能软链 + 启动记忆四处 + 记忆索引）
+#   bash doubao_route.sh check    # 豆包路线自检（五层保险 + 文首第一句 + 路线A 只读体检）
+#
+# 幂等：可反复跑，只更新软链/并集，不重复写规则。
+set -u
+TAG="【豆包路线】"
+DOUBAO_HOME="$HOME/.codebuddy"
+ROOT_PKG="/workspace/{{船名}}规则包"
+SUB="$ROOT_PKG/{{船名}}"
+UCODE="$DOUBAO_HOME/CODEBUDDY.md"
+URULE="$DOUBAO_HOME/rules/ship-dispatch-core.md"
+PCODE="/workspace/CODEBUDDY.md"
+PRULE="/workspace/.codebuddy/rules/ship-dispatch-core.md"
+MEM="$DOUBAO_HOME/projects/workspace/memory/MEMORY.md"
+TPL="$SUB/启动记忆"
+SKILL_LIST="ship-platform-guide ship-voyage-plan ship-pre-departure-selfcheck ship-pre-voyage-meeting ship-nautical-knowledge ship-port-report ship-emergency-drill ship-monthly-maintenance ship-regulations"
+
+detect(){
+  [ "$HOME" != "/root" ] || return 1
+  [ -d "$HOME/.doubao" ] || [ -n "${DOUBAO_SANDBOX:-}" ] || return 1
+  [ -d "$SUB/skills" ] || return 1
+  return 0
+}
+
+# 豆包技能根目录（多个候选按存在性探测，不写死单一名字）
+doubao_skill_roots(){
+  for d in "$HOME/.doubao/agent_mode/workspace/.user_skills" \
+           "$HOME/.doubao/agent_mode/workspace/.skills"; do
+    [ -d "$d" ] && echo "$d"
+  done
+}
+
+case "${1:-check}" in
+  detect)
+    detect && { echo "DOUBAO_ROUTE"; exit 0; } || { echo "NOT_DOUBAO"; exit 1; }
+    ;;
+
+  sync)
+    detect || { echo "$TAG 非豆包沙箱，跳过（路线A 原样不动）"; exit 0; }
+    echo "$TAG 同步开始（只写 \$HOME/.codebuddy，不碰 /root）"
+    # 1) 9 技能软链：豆包用户技能目录 + 豆包家目录副本
+    n=0
+    for d in "$SUB"/skills/ship-*; do
+      [ -d "$d" ] || continue
+      base="$(basename "$d")"
+      for SR in $(doubao_skill_roots); do ln -sfn "$d" "$SR/$base"; done
+      mkdir -p "$DOUBAO_HOME/skills"; ln -sfn "$d" "$DOUBAO_HOME/skills/$base"
+      n=$((n+1))
+    done
+    echo "$TAG 已软链 $n 个技能（豆包技能目录 + \$HOME/.codebuddy/skills）"
+    # 2) 启动记忆四处（取并集，禁整份覆盖；真源缺失才落模板）
+    mkdir -p "$DOUBAO_HOME/rules" "$(dirname "$PRULE")"
+    UNION="$SUB/skills/ship-platform-guide/scripts/memory_union.py"
+    [ -f "$UCODE" ] || cp -f "$TPL/CODEBUDDY.md" "$UCODE"
+    [ -f "$URULE" ] || cp -f "$TPL/ship-dispatch-core.md" "$URULE"
+    [ -f "$PCODE" ] || cp -f "$UCODE" "$PCODE"
+    [ -f "$PRULE" ] || cp -f "$URULE" "$PRULE"
+    if [ -f "$UNION" ]; then
+      python3 "$UNION" --out "$UCODE" "$UCODE" "$PCODE" "$TPL/CODEBUDDY.md" >/dev/null 2>&1
+      python3 "$UNION" --out "$URULE" "$URULE" "$PRULE" "$TPL/ship-dispatch-core.md" >/dev/null 2>&1
+    fi
+    cp -f "$UCODE" "$PCODE"; cp -f "$URULE" "$PRULE"
+    echo "$TAG 启动记忆四处已按并集同步（$UCODE / $PCODE / $URULE / $PRULE）"
+    # 3) 自动记忆索引
+    if [ ! -f "$MEM" ] && [ -f "$SUB/handover_shell/MEMORY.md" ]; then
+      mkdir -p "$(dirname "$MEM")"; cp -f "$SUB/handover_shell/MEMORY.md" "$MEM"
+      echo "$TAG 自动记忆索引已落位"
+    else
+      echo "$TAG 自动记忆索引已在位"
+    fi
+    ;;
+
+  check)
+    pass=0; fail=0
+    ok(){ echo "  ✅ $1"; pass=$((pass+1)); }
+    ng(){ echo "  ❌ $1"; fail=$((fail+1)); }
+    echo "=== 豆包路线自检（Doubao only｜/root 口径原样保留，仅只读体检）==="
+    if ! detect; then
+      echo "$TAG 当前不是豆包沙箱，本路线不适用（路线A 照常）"
+      exit 0
+    fi
+    echo "[1/6] 9 技能可达（豆包技能目录）"
+    n=0
+    for SR in $(doubao_skill_roots); do
+      c=0
+      for d in $SKILL_LIST; do [ -f "$SR/$d/SKILL.md" ] && c=$((c+1)); done
+      [ "$c" -gt "$n" ] && n=$c
+    done
+    [ "$n" -eq 9 ] && ok "9 个技能在豆包技能目录全部可达" || ng "仅 $n/9 可达（跑 sync 重链）"
+    echo "[2/6] 用户级启动记忆（豆包家目录）"
+    [ -f "$UCODE" ] && grep -q "收到，{{船名}}轮，我这就办" "$UCODE" && ok "用户级 CODEBUDDY.md 含第一句" || ng "用户级 CODEBUDDY.md 缺失或无第一句"
+    echo "[3/6] 用户级 + 项目级 alwaysApply 规则"
+    [ -f "$URULE" ] && grep -q "alwaysApply: true" "$URULE" && ok "用户级规则 alwaysApply" || ng "用户级规则缺失"
+    [ -f "$PRULE" ] && grep -q "alwaysApply: true" "$PRULE" && ok "项目级规则 alwaysApply" || ng "项目级规则缺失"
+    echo "[4/6] 自动记忆索引"
+    [ -f "$MEM" ] && grep -q "办航次计划" "$MEM" && ok "自动记忆含办单触发词" || ng "自动记忆索引缺失或无触发词"
+    echo "[5/6] 技能文首第一句 + 启动记忆锚点"
+    c=$(cd "$SUB/skills" && grep -l '收令第一句固定回应' ship-*/SKILL.md 2>/dev/null | wc -l)
+    [ "$c" -ge 9 ] && ok "9 个技能文首均含第一句" || ng "仅 $c/9 个技能含第一句"
+    grep -q '造飞轮闭环' "$UCODE" && grep -q '办完即备份' "$UCODE" && ok "启动记忆含造飞轮闭环+办完即备份" || ng "启动记忆缺造飞轮闭环/办完即备份"
+    echo "[6/6] 路线A（/root）只读体检 —— 不改动，仅告知状态"
+    if [ -f /root/.codebuddy/CODEBUDDY.md ] 2>/dev/null; then
+      ok "路线A 可用（其它 AI 助手口径健全，本脚本未改动）"
+    else
+      echo "  ℹ️  路线A 在本沙箱不可见（无 /root 权限）——属正常，其它 AI 助手环境不受影响"
+    fi
+    echo "========================================"
+    if [ "$fail" -eq 0 ]; then echo "✅ 豆包路线全绿：六层齐全，本沙箱可完整接手。"; exit 0
+    else echo "❌ 豆包路线有 $fail 项异常，先跑 sync 再自检。"; exit 1; fi
+    ;;
+
+  *)
+    echo "用法: bash doubao_route.sh detect|sync|check"; exit 2 ;;
+esac
