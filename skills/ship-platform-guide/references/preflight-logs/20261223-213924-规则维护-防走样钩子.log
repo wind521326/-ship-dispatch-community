@@ -1,0 +1,12 @@
+# preflight 动作记录 · 规则维护-防走样钩子 · 20261223-213924
+pull:vault
+pull:shared
+read:private:00-规则总纲.md
+read:private:{{船名}}/skills/ship-platform-guide/SKILL.md
+read:shared:community/README.md
+read:shared:pitfalls/通用-平台机制坑.md
+read:shared:pitfalls/月度维护.md
+read:shared:pitfalls/规则与复盘坑.md
+read:shared:pitfalls/_index
+read:shared:dify_ready_gate:NO_DOCKER
+read:shared:dify_checklist:LOCAL:月度维护保养:命中8条

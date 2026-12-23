@@ -1,0 +1,108 @@
+#!/usr/bin/env bash
+# {{船名}} 规则仓 pre-push 闸（豆包出品·通用路线，任何 AI 助手同用，非某助手私有）
+# ---------------------------------------------------------------------------
+# 为什么有这个钩子：
+#   「先拉后推」与「改规则前先过开工门」两条规矩早就写进总纲（第 45 条／第 30 条），
+#   闸门脚本也早就写好了（prepush_gate.sh 真 pull --ff-only、preflight_gate.sh 出留痕），
+#   但它们只在"人记得手动调用"时才生效。2026-12-23 实测过：同一天两次 push，
+#   第一次手动跑了 prepush_gate.sh，第二次（总纲去重 69d7456）直接裸 git push，
+#   闸门形同虚设。本钩子把触发点焊在 git 必经路径上——只要 push，就绕不过去。
+#
+# 判据：
+#   ① 一律先过 prepush_gate.sh：真 git pull --ff-only，成功（含 up to date）才放行。
+#   ② 私有真相源仓（存在 {{船名}}/00-规则总纲.md）：本次待推提交若触碰红线路径
+#      （规则总纲／坑库 pitfalls／scripts／SKILL.md／agents），
+#      必须有「晚于远端最新提交」的开工门留痕，否则 abort。
+#      —— 改规则的人必须先读规则：改出来的东西就是下次办单要读的东西。
+#   ③ 公开镜像仓：只做 ①。其内容由 gen_desens 从私有仓派生，源头已留痕，不重复索证。
+#   ④ 逃生开关 CH_GATE_SKIP=1：放行，但在 preflight-logs 写一行 skipped-gate 留痕，
+#      供复盘追责；不设静默跳过。
+# 用法：安装后自动生效；手动装：bash scripts/git-hooks/install-hooks.sh
+# ---------------------------------------------------------------------------
+set -u
+REMOTE="${1:-origin}"
+STDIN_PAYLOAD="$(cat 2>/dev/null || true)"
+
+say()  { printf '%s\n' "$*"; }
+ok()   { printf '  ✅ %s\n' "$*"; }
+ng()   { printf '  ❌ %s\n' "$*"; }
+red()  { printf '\033[1;31m%s\033[0m\n' "$*"; }
+green(){ printf '\033[1;32m%s\033[0m\n' "$*"; }
+
+D="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+say "=== pre-push 闸：${D}（${REMOTE}）==="
+
+# ---------- ① 先拉后推：真 pull --ff-only ----------
+GATE=""
+for p in \
+  "$D/{{船名}}/skills/ship-platform-guide/scripts/prepush_gate.sh" \
+  "$D/skills/ship-platform-guide/scripts/prepush_gate.sh" \
+  "$D/skills/ship-platform-guide/scripts/prepush_gate.sh" ; do
+  [ -f "$p" ] && GATE="$p" && break
+done
+if [ -z "$GATE" ]; then
+  ng "找不到 prepush_gate.sh，无法证明已先拉后推——拒绝 push"
+  say "  处理：确认仓结构完整，或手动 git pull --ff-only 后再推"
+  exit 1
+fi
+if ! bash "$GATE" "$D" >/tmp/prepush_hook_gate.log 2>&1; then
+  ng "prepush_gate.sh 未通过（未真拉成功）——拒绝 push"
+  sed 's/^/    /' /tmp/prepush_hook_gate.log | tail -8
+  exit 1
+fi
+ok "已真 git pull --ff-only，允许继续"
+
+# ---------- ② 改规则必须先过开工门（仅私有真相源仓） ----------
+PRIVATE="no"
+[ -f "$D/{{船名}}/00-规则总纲.md" ] && PRIVATE="yes"
+
+if [ "$PRIVATE" = "yes" ]; then
+  BASE=""
+  if git -C "$D" rev-parse --verify -q "refs/remotes/${REMOTE}/master" >/dev/null 2>&1; then
+    BASE="$(git -C "$D" merge-base HEAD "refs/remotes/${REMOTE}/master" 2>/dev/null || true)"
+  fi
+  [ -z "$BASE" ] && BASE="$(git -C "$D" rev-parse -q --verify HEAD~1 2>/dev/null || true)"
+  FILES=""
+  [ -n "$BASE" ] && FILES="$(git -C "$D" diff --name-only "$BASE"..HEAD 2>/dev/null || true)"
+  HOT="$(printf '%s\n' "$FILES" | grep -E '(00-规则总纲\.md|/pitfalls/|/scripts/|/SKILL\.md|/agents/)' || true)"
+
+  if [ -n "$HOT" ]; then
+    say "  本次待推提交触碰红线路径："
+    printf '%s\n' "$HOT" | head -6 | sed 's/^/    · /'
+    # 判据不能用"固定时间窗"：本轮实测 180 分钟窗把上一轮办单的 18 份旧留痕全算了进来，
+    # 等于上一轮的门给这一轮作证（同族 GF-15/GF-23 的"闸门自欺"）。
+    # 也不能钉死单一目录：开工门留痕按 skills/ship-platform-guide/... 硬编码落盘，
+    # 而真相源技能目录叫 ship-platform-guide，留痕分裂两处（见坑 GF-31）。
+    # 也不能拿"远端最新提交"当下界：自己 push 一次基线就前移，同轮第二次推必被误拦。
+    # 正解：锚在「本批待推提交里最早那一次的提交时间 T0」——
+    #   门必须在动手写这批提交之前 12 小时内跑过（T0-12h ≤ 留痕 ≤ T0+5min），
+    #   同轮多次 push 一律放行；换了一批提交（T0 变）就得重新过门。
+    T0="$(git -C "$D" log --reverse --format=%ct "$BASE"..HEAD 2>/dev/null | head -1 || true)"
+    [ -z "${T0:-}" ] && T0="$(git -C "$D" log -1 --format=%ct HEAD 2>/dev/null || echo 0)"
+    LOW=$((T0-43200)); HIGH=$((T0+300))
+    RECENT="$(find "$D" -path '*/references/preflight-logs/*.log' -newermt "@${LOW}" ! -newermt "@${HIGH}" 2>/dev/null | wc -l | tr -d ' ')"
+    LOG_DIR="$(find "$D" -type d -name 'preflight-logs' 2>/dev/null | head -1)"
+    if [ "${RECENT:-0}" -ge 1 ]; then
+      ok "本轮开工门留痕已就位（动手前 12 小时内，本批提交 T0=$(date -d "@$T0" '+%m-%d %H:%M' 2>/dev/null || echo "$T0")，留痕 ${RECENT} 份）"
+    elif [ "${CH_GATE_SKIP:-0}" = "1" ]; then
+      mkdir -p "$LOG_DIR" 2>/dev/null
+      printf '%s skip=1 触碰红线路径但无开工门留痕，按 CH_GATE_SKIP 放行（供复盘追责）\n' \
+        "$(date '+%Y-%m-%d %H:%M:%S')" >> "$LOG_DIR/skipped-gate.log" 2>/dev/null
+      red "  ⚠️  CH_GATE_SKIP=1：无开工门留痕仍放行，已写 skipped-gate.log"
+    else
+      red "🔴 pre-push 被拦：改了规则／坑库／脚本，却没有本轮开工门留痕"
+      say "  规矩：改规则前先读规则（总纲第 30／45 条）。改出来的东西就是下轮办单要读的东西。"
+      say "  处理：先跑开工门，再 push——"
+      say "    cd $D && bash {{船名}}/skills/ship-platform-guide/scripts/preflight_gate.sh 规则维护 {{船名}}/skills/ship-platform-guide/SKILL.md"
+      say "  （技能路径必须相对仓根写，绝对路径会报「技能文件不存在」）"
+      exit 1
+    fi
+  else
+    ok "未触碰红线路径，免开工门留痕"
+  fi
+else
+  ok "公开镜像仓：内容由私有仓派生，只验先拉后推"
+fi
+
+green "🟢 pre-push 闸通过"
+exit 0
