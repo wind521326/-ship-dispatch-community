@@ -1114,6 +1114,12 @@
       "fix": "坑库GF篇新增GF-36/37/38/39/40覆盖P0→P2七项，索引与三处镜像同步，pitfall_index_guard 50项全绿",
       "file": "{{船名}}/skills/ship-platform-guide/references/pitfalls/规则与复盘坑.md",
       "key": "GF-36"
+    },
+    {
+      "id": "P0-②补记230台账超时三件套(逐单成对闸当场抓到漏记整单)",
+      "fix": "wrapup_required_gate逐单成对抓到230复盘草稿在、台账无230行；补记230办单行(06:40:58-06:50:44,00:09:46,超红线1'46\",exit2)+耗时去向表(最大类=登录认证02'00\")+本超时条目，三件套齐备；草稿原貌作评估证据不改",
+      "file": "{{船名}}/skills/ship-platform-guide/references/daily-time-ledger.md",
+      "key": "超红线1'46"
     }
   ]
 }
