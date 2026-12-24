@@ -1,0 +1,20 @@
+*.pyc
+# 沙箱临时
+*.tmp
+.DS_Store
+# 本船泄露扫描词表（含实名与口令，严禁进版本控制）
+.local/
+**/sensitive-terms.local.json
+
+# 版本/备份痕迹文件（历史遗留，无脚本读取，不入库；只留必要版本号在文档）
+.asset_version
+.share_pkg_version
+.last_library_upload
+*.bak*
+*.bak_*
+
+# 本地开工门/复盘留痕与红线标记（取证用，不进版本控制）
+**/references/preflight-logs/
+*.no-redline
+*.redline-ok
+*.redline-pending

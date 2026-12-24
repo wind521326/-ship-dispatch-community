@@ -1150,6 +1150,24 @@
       "fix": "consistency_guard.py将GF32_FILE硬编码单路径改为GF32_CANDS多候选并补ship-dispatch-shared的README候选，消除换沙箱读不到坑库正解致反例2假绿、卡住publish_assets的缺陷；selftest四场景全过",
       "file": "{{船名}}/skills/ship-platform-guide/scripts/consistency_guard.py",
       "key": "GF32_CANDS"
+    },
+    {
+      "id": "执行中段门禁·清单机器可执行(2026-12-24总纲第59条)",
+      "fix": "针对229B开工门全绿清单命中19条仍踩五坑，新增exec_gate.py三查(check-js语法/三引号换行/禁btn_submit、check-click白名单禁A空壳、check-result跨frame fail空)，preflight_gate第⑤之三由清单生成manifest.json并在横幅亮执行门禁；selftest 10/10、开工门selftest 18场景全过",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/exec_gate.py",
+      "key": "check-click"
+    },
+    {
+      "id": "豆包路线装到位自检第7层(2026-12-24总纲第59条)",
+      "fix": "doubao_route.sh sync真装两仓pre-push钩子并生成豆包环境适配卡，check增[7/7]层实跑exec_gate自检与两仓钩子在位；路线A /root口径只读体检一字不改，消GF-34豆包侧钩子未装",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/doubao_route.sh",
+      "key": "豆包环境适配卡"
+    },
+    {
+      "id": "复盘收尾闸全盘find性能死锁(2026-12-24 GF-43)",
+      "fix": "review_wrapup_gate.sh第415行_ROOT解析为/workspace含.docker-data海量小文件，find全树遍历致update.sh pull联动自检卡死6分34秒；加.docker-data与.git的-prune后selftest由卡死降为37秒6场景全绿，坑库GF-43落双仓",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/review_wrapup_gate.sh",
+      "key": "-name '.docker-data' -o -name '.git'"
     }
   ]
 }

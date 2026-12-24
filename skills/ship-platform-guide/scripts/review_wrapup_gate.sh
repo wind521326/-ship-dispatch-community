@@ -412,7 +412,10 @@ if [ $RC -eq 0 ]; then
   _ROOT="$(cd "$DIR/../../../.." 2>/dev/null && pwd || pwd)"
   _LOW=$(( $(date +%s) - 43200 ))
   # 与 pre-push 同口径：按文件名时间戳取最新，不按 mtime（clone 后 mtime 全同会选错基名）
-  _NEWEST="$(find "$_ROOT" -path '*/references/preflight-logs/*.log' -newermt "@${_LOW}" 2>/dev/null \
+  # ★GF-43 性能修：$_ROOT 为 /workspace，含 .docker-data 等海量小文件目录；
+  #   不 prune 会让 update.sh pull 的联动自检卡死 6 分钟以上，剪掉隐藏大目录与 .git。
+  _NEWEST="$(find "$_ROOT" \( -name '.docker-data' -o -name '.git' \) -prune -o \
+             -path '*/references/preflight-logs/*.log' -newermt "@${_LOW}" -print 2>/dev/null \
              | awk -F/ '{print $NF "\t" $0}' | sort -r | head -1 | cut -f2-)"
   if [ -n "$_NEWEST" ]; then
     _BASE="${_NEWEST%.log}"
