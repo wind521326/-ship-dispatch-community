@@ -53,6 +53,7 @@ INVENTORY = {
     "report_gate.sh": ("必经", "复盘第3段把办单流水账当整改、声称已落地却无写回证据"),
     "panorama_gate.sh": ("必经", "开工不报三单全景、收尾缺未完结状态卡"),
     "dispatch_guard.py": ("必经", "办单收尾漏答必答核对项（口述规则进硬规矩等）"),
+    "exec_gate.py": ("必经", "开工门清单的机器执行段：JS语法/三引号换行、按钮白名单(禁同名A空壳与误点btn_submit)、跨frame结果fail空（229B五坑中段拦截）"),
     "fix_guard.py": ("必经", "汇报声称已落地 N 项整改但 fixes.json 无对应 key 真在真相源"),
     "login_count_gate.py": ("必经", "同一标签连登多账号互顶 token、登录往返次数失真"),
     "shared_guard.py": ("必经", "公共仓路径写死单名、换端改名即断链或推错旧仓"),

@@ -82,6 +82,28 @@ case "${1:-check}" in
     else
       echo "$TAG 自动记忆索引已在位"
     fi
+    # 4) ★装到位＝闸门真正在位（2026-12-24 总纲第57条）：
+    #    豆包只软链技能、不装 git hooks → pre-push 闸在豆包沙箱形同虚设（GF-34）。
+    #    此处真装两仓 pre-push 钩子（幂等，通用路线脚本，不碰 /root 口径）。
+    HINST="$SUB/skills/ship-platform-guide/scripts/git-hooks/install-hooks.sh"
+    for R in "/workspace/{{船名}}规则包" "/workspace/ship-dispatch-shared"; do
+      [ -d "$R/.git" ] || continue
+      [ -f "$HINST" ] && bash "$HINST" "$R" 2>/dev/null | tail -1
+    done
+    # 5) 环境适配卡：豆包沙箱浏览器工具名/路径与 /root 口径不同，坑库命令不能盲抄
+    CARD="/workspace/豆包环境适配卡.md"
+    {
+      echo "# 豆包环境适配卡（ doubao_route.sh sync 自动生成）"
+      echo
+      echo "- HOME：$HOME（豆包路线 B，与 /root 路线 A 并行，互不覆盖）"
+      echo "- 浏览器工具：$(command -v agent-browser 2>/dev/null || echo '未找到 agent-browser；按豆包侧实际工具名换算，禁照抄 /root 路径')"
+      echo "- python3：$(command -v python3 2>/dev/null || echo 缺失)"
+      echo "- node：$(command -v node 2>/dev/null || echo 缺失)"
+      echo "- 执行中段门禁：$(ls "$SUB/skills/ship-platform-guide/scripts/exec_gate.py" >/dev/null 2>&1 && echo '已就位，办单写 JS/点按钮/核结果前必过 exec_gate.py' || echo '缺失')"
+      echo "- 装好自检：bash \"$SUB/skills/ship-platform-guide/scripts/doubao_route.sh\" check"
+      echo "- 办单口令：办单先跑 preflight_gate.sh，横幅报「执行门禁：已生成」后按 manifest 白名单执行"
+    } > "$CARD"
+    echo "$TAG 环境适配卡已落位：$CARD"
     ;;
 
   check)
@@ -93,7 +115,7 @@ case "${1:-check}" in
       echo "$TAG 当前不是豆包沙箱，本路线不适用（路线A 照常）"
       exit 0
     fi
-    echo "[1/6] 9 技能可达（豆包技能目录）"
+    echo "[1/7] 9 技能可达（豆包技能目录）"
     n=0
     for SR in $(doubao_skill_roots); do
       c=0
@@ -101,25 +123,33 @@ case "${1:-check}" in
       [ "$c" -gt "$n" ] && n=$c
     done
     [ "$n" -eq 9 ] && ok "9 个技能在豆包技能目录全部可达" || ng "仅 $n/9 可达（跑 sync 重链）"
-    echo "[2/6] 用户级启动记忆（豆包家目录）"
+    echo "[2/7] 用户级启动记忆（豆包家目录）"
     [ -f "$UCODE" ] && grep -q "收到，{{船名}}轮，我这就办" "$UCODE" && ok "用户级 CODEBUDDY.md 含第一句" || ng "用户级 CODEBUDDY.md 缺失或无第一句"
-    echo "[3/6] 用户级 + 项目级 alwaysApply 规则"
+    echo "[3/7] 用户级 + 项目级 alwaysApply 规则"
     [ -f "$URULE" ] && grep -q "alwaysApply: true" "$URULE" && ok "用户级规则 alwaysApply" || ng "用户级规则缺失"
     [ -f "$PRULE" ] && grep -q "alwaysApply: true" "$PRULE" && ok "项目级规则 alwaysApply" || ng "项目级规则缺失"
-    echo "[4/6] 自动记忆索引"
+    echo "[4/7] 自动记忆索引"
     [ -f "$MEM" ] && grep -q "办航次计划" "$MEM" && ok "自动记忆含办单触发词" || ng "自动记忆索引缺失或无触发词"
-    echo "[5/6] 技能文首第一句 + 启动记忆锚点"
+    echo "[5/7] 技能文首第一句 + 启动记忆锚点"
     c=$(cd "$SUB/skills" && grep -l '收令第一句固定回应' ship-*/SKILL.md 2>/dev/null | wc -l)
     [ "$c" -ge 9 ] && ok "9 个技能文首均含第一句" || ng "仅 $c/9 个技能含第一句"
     grep -q '造飞轮闭环' "$UCODE" && grep -q '办完即备份' "$UCODE" && ok "启动记忆含造飞轮闭环+办完即备份" || ng "启动记忆缺造飞轮闭环/办完即备份"
-    echo "[6/6] 路线A（/root）只读体检 —— 不改动，仅告知状态"
+    echo "[6/7] 路线A（/root）只读体检 —— 不改动，仅告知状态"
     if [ -f /root/.codebuddy/CODEBUDDY.md ] 2>/dev/null; then
       ok "路线A 可用（其它 AI 助手口径健全，本脚本未改动）"
     else
       echo "  ℹ️  路线A 在本沙箱不可见（无 /root 权限）——属正常，其它 AI 助手环境不受影响"
     fi
+    echo "[7/7] 执行中段门禁与 pre-push 钩子在位（总纲第57条：装好必须真能拦）"
+    EG="$SUB/skills/ship-platform-guide/scripts/exec_gate.py"
+    [ -f "$EG" ] && python3 "$EG" --selftest >/dev/null 2>&1 && ok "exec_gate 中段门禁自检 10/10 全过" || ng "exec_gate 缺失或自检失败（中段零拦截，229B 同族必复发）"
+    HN=0
+    for R in "/workspace/{{船名}}规则包" "/workspace/ship-dispatch-shared"; do
+      [ -f "$R/.git/hooks/pre-push" ] && [ -x "$R/.git/hooks/pre-push" ] && HN=$((HN+1))
+    done
+    [ "$HN" -eq 2 ] && ok "两仓 pre-push 钩子均已装位（跑 sync 自动装）" || ng "仅 $HN/2 仓装了 pre-push 钩子（跑 sync 补装）"
     echo "========================================"
-    if [ "$fail" -eq 0 ]; then echo "✅ 豆包路线全绿：六层齐全，本沙箱可完整接手。"; exit 0
+    if [ "$fail" -eq 0 ]; then echo "✅ 豆包路线全绿：七层齐全，本沙箱可完整接手。"; exit 0
     else echo "❌ 豆包路线有 $fail 项异常，先跑 sync 再自检。"; exit 1; fi
     ;;
 
