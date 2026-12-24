@@ -48,20 +48,76 @@ def entries(data, date=None):
     return d, data[d]
 
 
+VAULT_ROOT = os.path.dirname(ROOT)  # 仓根（2026-12-24 修 ROOT 盲区：复盘草稿在仓根 docs/复盘/）
+
+
 def resolve_file(rel):
-    """兼容船名子目录迁移前后的 file 写法。
-    迁移后 ROOT=.../{{船名}}（船名子目录）；历史条目 file 仍带 '{{船名}}/' 前缀，
-    直接拼会成 {{船名}}/{{船名}}/... 全 MISS。先按原样拼，不存在再去掉首段船名前缀重试。
+    """兼容船名子目录迁移前后的 file 写法，并支持仓根相对路径（2026-12-24 修 ROOT 盲区）。
+
+    2026-12-24 前本函数只拼 ROOT（船名子目录），导致：
+      · 仓根 `docs/复盘/xxx.md` 拼成 `{{船名}}/docs/复盘/xxx.md` → 必 MISS；
+      · 当时只能用**绝对路径**绕过去，absolute 路径写进 fixes.json 后又随脱敏
+        变成 `/workspace/{{船名}}规则包/docs/复盘/...`（公开仓侧成死路径）。
+    现按候选顺序解析：① ROOT/rel ② 仓根/rel ③ ROOT/去首段 ④ 仓根/去首段；
+    绝对路径仍原样生效（os.path.join 遇绝对路径覆盖前缀，兼容历史条目）。
     """
+    if os.path.isabs(rel):
+        return rel
     p = os.path.join(ROOT, rel)
     if os.path.exists(p):
         return p
+    p_root = os.path.join(VAULT_ROOT, rel)
+    if os.path.exists(p_root):
+        return p_root
     parts = rel.replace("\\", "/").split("/")
     if len(parts) > 1:
         p2 = os.path.join(ROOT, *parts[1:])  # 去掉第一段（可能是船名子目录）
         if os.path.exists(p2):
             return p2
+        p3 = os.path.join(VAULT_ROOT, *parts[1:])
+        if os.path.exists(p3):
+            return p3
     return p  # 都不存在，返回原样让上层报 MISS
+
+
+def selftest():
+    """ROOT 基准盲区回归（2026-12-24 GF-52 配套）：仓根相对路径必须能解析。
+
+    用临时目录模拟「仓根/船名子目录/docs/复盘」结构，四例红绿：
+      ① 船名子目录内相对路径 → 解析到 ROOT 下；
+      ② 带船名子目录前缀的历史写法 → 去首段后命中；
+      ③ 仓根相对路径 docs/复盘/xxx.md → 走仓根候选命中（本轮修的盲区）；
+      ④ 不存在的路径 → 原样返回、exists=False（不得误报命中）。
+    """
+    import tempfile
+    global ROOT, VAULT_ROOT
+    old_root, old_vault = ROOT, VAULT_ROOT
+    ok = True
+    with tempfile.TemporaryDirectory() as td:
+        vroot = os.path.join(td, "规则包")
+        r = os.path.join(vroot, "{{船名}}")
+        os.makedirs(os.path.join(r, "skills", "demo"))
+        os.makedirs(os.path.join(vroot, "docs", "复盘"))
+        f1 = os.path.join(r, "skills", "demo", "a.md")
+        f2 = os.path.join(vroot, "docs", "复盘", "b.md")
+        open(f1, "w").write("x")
+        open(f2, "w").write("x")
+        ROOT, VAULT_ROOT = r, vroot
+        cases = [
+            ("船名子目录内相对路径", "skills/demo/a.md", True),
+            ("带船名前缀历史写法", "{{船名}}/skills/demo/a.md", True),
+            ("仓根相对路径(本轮修的盲区)", "docs/复盘/b.md", True),
+            ("不存在的路径", "docs/复盘/不存在.md", False),
+        ]
+        for name, rel, want in cases:
+            got = os.path.exists(resolve_file(rel))
+            tag = "OK" if got == want else "FAIL"
+            if got != want:
+                ok = False
+            print(f"  [{tag}] {name}: {rel} → {resolve_file(rel)}")
+    ROOT, VAULT_ROOT = old_root, old_vault
+    print("fix_guard selftest " + ("PASS" if ok else "FAIL"))
+    return 0 if ok else 1
 
 
 def verify(date=None):
@@ -145,11 +201,14 @@ def check_claim(text):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
+    ap.add_argument("--selftest", action="store_true")
     sub = ap.add_subparsers(dest="cmd")
     pv = sub.add_parser("verify"); pv.add_argument("--date")
     pr = sub.add_parser("report"); pr.add_argument("--date")
     pc = sub.add_parser("check-claim"); pc.add_argument("text")
     a = ap.parse_args()
+    if getattr(a, "selftest", False):
+        sys.exit(selftest())
     if a.cmd == "verify":
         sys.exit(verify(a.date))
     elif a.cmd == "report":
