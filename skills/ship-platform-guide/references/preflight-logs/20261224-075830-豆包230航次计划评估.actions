@@ -1,0 +1,11 @@
+# preflight 动作记录 · 豆包230航次计划评估 · 20261224-075830
+pull:vault
+pull:shared
+read:private:00-规则总纲.md
+read:private:skills/ship-voyage-plan/SKILL.md
+read:shared:community/README.md
+read:shared:pitfalls/通用-平台机制坑.md
+read:shared:pitfalls/航次计划.md
+read:shared:pitfalls/_index
+read:shared:dify_ready_gate:READY
+read:shared:dify_checklist:航次计划:命中0条
