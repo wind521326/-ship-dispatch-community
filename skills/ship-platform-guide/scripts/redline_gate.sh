@@ -39,13 +39,15 @@ red()  { printf '\033[1;31m%s\033[0m\n' "$*"; }
 green(){ printf '\033[1;32m%s\033[0m\n' "$*"; }
 
 SELF="$(cd "$(dirname "$0")" && pwd)"
-ROOT="${REDLINE_ROOT:-$(cd "$SELF/../../../.." 2>/dev/null && pwd || pwd)}"   # 剧本所在技能目录 → 仓根
+# ★GF-43 同族修（2026-12-24）：SELF 在 <仓根>/skills/<技能>/scripts/，往上 3 层才是仓根；
+#   原来 4 层算到 /workspace，find 扫 .docker-data 海量小文件卡死 6 分钟以上。
+ROOT="${REDLINE_ROOT:-$(cd "$SELF/../../.." 2>/dev/null && pwd || pwd)}"   # 脚本所在技能目录 → 仓根
 TOOLS_DIR="${REDLINE_TOOLS_DIR:-$SELF}"
 
 find_tool(){
   # 先在本仓找，再到同目录兄弟仓找（公开镜像仓也有一份同名脚本）
   local n="$1"; local p
-  for p in "$TOOLS_DIR/$n" "$SELF/$n" "$ROOT/{{船名}}/skills/ship-platform-guide/scripts/$n" ; do
+  for p in "$TOOLS_DIR/$n" "$SELF/$n" "$ROOT/昌汇688/skills/changhui688-platform-guide/scripts/$n" ; do
     [ -f "$p" ] && { printf '%s' "$p"; return 0; }
   done
   find "$ROOT" -name "$n" -type f 2>/dev/null | head -1
@@ -57,13 +59,14 @@ anchor_log_base(){
   local now="$1" draft="$2"
   if [ -n "${REDLINE_LOG:-}" ]; then
     local found
-    found=$(find "$ROOT" -path '*/references/preflight-logs/*.log' \
-              -name "${REDLINE_LOG%.log}.log" 2>/dev/null | head -1)
+    found=$(find "$ROOT" \( -name '.docker-data' -o -name '.git' \) -prune -o \
+              -path '*/references/preflight-logs/*.log' -name "${REDLINE_LOG%.log}.log" -print 2>/dev/null | head -1)
     [ -n "$found" ] && { printf '%s' "${found%.log}"; return 0; }
   fi
   local dref="$now"
   [ -f "$draft" ] && dref=$(stat -c %Y "$draft" 2>/dev/null || echo "$now")
-  find "$ROOT" -path '*/references/preflight-logs/*.log' -newermt "@$((now-43200))" 2>/dev/null \
+  find "$ROOT" \( -name '.docker-data' -o -name '.git' \) -prune -o \
+       -path '*/references/preflight-logs/*.log' -newermt "@$((now-43200))" -print 2>/dev/null \
     | while IFS= read -r p; do
         m=$(stat -c %Y "$p" 2>/dev/null || echo 0)
         [ "$m" -le "$((dref+60))" ] && printf '%s\t%s\n' "$((dref-m))" "$p"
@@ -139,11 +142,11 @@ gate_main(){
 # ---------------- selftest：注入临时环境真跑主流程红绿双向 ----------------
 if [ "${1:-}" = "selftest" ]; then
   T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
-  mkdir -p "$T/repo/{{船名}}/skills/x/references/preflight-logs" "$T/tools"
+  mkdir -p "$T/repo/昌汇688/skills/x/references/preflight-logs" "$T/tools"
   export REDLINE_ROOT="$T/repo" REDLINE_TOOLS_DIR="$T/tools"
   ROOT="$T/repo"; TOOLS_DIR="$T/tools"   # 顶层已求值，selftest 须显式改指向临时环境
-  L="$T/repo/{{船名}}/skills/x/references/preflight-logs/20261224-064058-本批.log"
-  L_OTHER="$T/repo/{{船名}}/skills/x/references/preflight-logs/20261224-075830-另一轮.log"
+  L="$T/repo/昌汇688/skills/x/references/preflight-logs/20261224-064058-本批.log"
+  L_OTHER="$T/repo/昌汇688/skills/x/references/preflight-logs/20261224-075830-另一轮.log"
   : > "$L"; : > "$L_OTHER"
   NOW="$(date +%s)"
   touch -d '2 hours ago' "$L"; touch -d '10 min ago' "$L_OTHER"
