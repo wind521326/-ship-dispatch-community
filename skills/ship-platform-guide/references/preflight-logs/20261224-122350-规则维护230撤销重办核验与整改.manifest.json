@@ -1,0 +1,53 @@
+{
+  "generator": "exec_gate.py",
+  "source": "20261224-122350-规则维护230撤销重办核验与整改.checklist.md",
+  "form_context": "unknown",
+  "form_contexts": {
+    "plan_edit": [
+      "btn_approve",
+      "btn_sp"
+    ],
+    "participant_confirm": [
+      "btn_approve",
+      "btn_sp",
+      "btn_submit"
+    ],
+    "unknown": [
+      "btn_approve",
+      "btn_sp",
+      "btn_submit"
+    ]
+  },
+  "must": [
+    "GP-32",
+    "GP-32",
+    "GP-32",
+    "GP-17",
+    "GP-19",
+    "GP-23",
+    "GP-27",
+    "待补"
+  ],
+  "allowed_buttons": [],
+  "forbidden_buttons": [
+    "btn_approve",
+    "btn_sp",
+    "btn_submit"
+  ],
+  "must_items": [
+    "- [GP-32] **读码首选原色 6 倍放大**（刷新新图→`imageSmoothingEnabled=false`→肉眼→同一次 eval 填+登录）；滤镜／字符图只是后备，一次不中立刻退回原色。",
+    "- [GP-32] **连错 2 次立即转人工接管**（`browserControl`），不做第 3 次猜；接管前把账号密码代填、光标置 `#txtCode`、放大图贴左上。",
+    "- [GP-32] 填码前**必须强制刷新新图**（`img.src=...Verify_code.ashx?t='+Date.now()`，等 `naturalWidth>0`），禁读失败后被平台作废的旧图。",
+    "- [GP-17] 登录后**禁 `goto` 重载同一 token**（会把它作废）；要重载就整页 navigate 到**带 token** 的 mainpage 地址。",
+    "- [GP-19] **切号＝按次重登**，别指望存状态带过去；一号一标签，禁点\"退出登录\"；每账号登录次数如实进台账。",
+    "- [GP-23] 无浏览器走 HTTP 直连时：账号/口令**双层编码**（base32 rstrip('=') → base64_urlsafe），验证码与业务参数只一层；**\"系统繁忙\"＝编码错，不是密码错**。",
+    "- [GP-27] 列表页**单独带 token 打开会报\"登录超时\"**，必须从菜单/iframe 进入；`saveAction` 直提回 `err`。",
+    "- [待补] 尚无实漏记录，本轮起按复盘补入。"
+  ],
+  "rules": {
+    "no_python_triple_quote_newline_literal": true,
+    "no_anonymous_a_text_click": true,
+    "require_cross_frame_result_persist": true,
+    "require_contract_probe_before_write": true
+  }
+}

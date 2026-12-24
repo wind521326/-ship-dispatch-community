@@ -1198,6 +1198,48 @@
       "fix": "新增captcha_gate.py三查probe实读ulogin.html img#Verify_codeImag的src作唯一真相、assert-url核路径前缀忽略?t=、verify核非白像素<0.5%判空图禁三刷；挂preflight_gate.sh放行纪律与doubao_route.sh第7层，selftest 5/5、闸门盘点33道",
       "file": "{{船名}}/skills/ship-platform-guide/scripts/captcha_gate.py",
       "key": "CAPTCHA_URL"
+    },
+    {
+      "id": "清单补项闸按坑编号认补入(2026-12-24 GF-49治必列项漏点假红)",
+      "fix": "checklist_gap_gate.py新增_has_marker：原稿只认日期字符串出现在清单正文，而清单条目体例是「- [编号] 一句话」可不含日期，导致豆包真补GF-48/GP-33两条仍被判红；改为日期或该稿点名的坑编号(GF-/GP-/VP-等)任一命中即认定已补",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/checklist_gap_gate.py",
+      "key": "_has_marker"
+    },
+    {
+      "id": "Dify状态闸留痕按文件名排序+跨沙箱稿只判是否报状态(2026-12-24 GF-49同族修)",
+      "fix": "dify_report_gate.py原按getmtime倒序取最新留痕，clone后mtime全同致排序退化随机取到别的轮次留痕；改按文件名时间戳倒序；并补跨沙箱判定：留痕与稿不同期时只判『稿内是否报了Dify状态』不判一致性，避免拿别轮留痕判别沙箱稿假红",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/dify_report_gate.py",
+      "key": "_same_round"
+    },
+    {
+      "id": "GP-33根因取证更正(2026-12-24 助手实测推翻豆包原口径)",
+      "fix": "豆包GP-33写『列表不点查询就没有数据、渲染依赖点查询』，助手平台时序实测：点菜单04:14:46.985→04:14:47.999读khqzclist已得11行、全程未点查询，真因是渲染未完成就抢读；坑库三处镜像改根因为异步渲染延迟、正解改为等1-2秒重读，0数据行不下『没有单』结论",
+      "file": "/workspace/ship-dispatch-shared/community/pitfalls/通用-平台机制坑.md",
+      "key": "GP-33 例会／自查列表进页瞬间表格尚未渲染"
+    },
+    {
+      "id": "补记豆包230撤销重办台账行(2026-12-24 逐单成对闸)",
+      "fix": "豆包11:52-11:57办230航次计划撤销重办（改预离0400/预抵0800）并出复盘，但台账无本轮230行，按『逐单成对』规则补记，含平台真读核验结论与三处口径问题",
+      "file": "{{船名}}/skills/ship-platform-guide/references/daily-time-ledger.md",
+      "key": "办单·230去程航次计划撤销重办"
+    },
+    {
+      "id": "exec_gate跨行判据按JS词法根治(2026-12-24 GF-48落地)",
+      "fix": "exec_gate.py新增_string_literal_has_newline()按JS词法逐字符跟踪引号状态，只在字面量确实跨行且未闭合时判红，替换原正则['\\\"][^'\\\"]*\\\\n[^'\\\"]*['\\\"]（正常多行JS被误判）；红绿双向四场景回测全过并固化为selftest用例，21/21全过",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/exec_gate.py",
+      "key": "_string_literal_has_newline"
+    },
+    {
+      "id": "VP-16改预离必核指令侧口径(2026-12-24 230轮实漏)",
+      "fix": "新坑VP-16落航次计划坑篇三处镜像＋必列项航次计划.md：计划侧预离/预抵改了，航次指令列表CBHCZLList同一航次行的预计开航时间不会自动跟着变（230轮计划侧04:00、指令侧仍06:00差2小时，豆包自述完全没提）；正解＝改完必去指令列表真读一遍，对不上当场报船长",
+      "file": "{{船名}}/skills/ship-platform-guide/references/pitfalls/航次计划.md",
+      "key": "VP-16 改预离/预抵后航次指令侧"
+    },
+    {
+      "id": "两闸补自带selftest(2026-12-24 GF-49配套)",
+      "fix": "checklist_gap_gate.py与dify_report_gate.py改判据后补红绿双向自检（各6/6）：清单闸修MUSTDIR模块加载期求值导致自检改环境变量不生效、自检各反例共用目录互相覆盖两处隔离缺陷；Dify闸加_stamp兼容稿名只含日期与留痕含时刻两种写法、同轮口径改为同日期",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/checklist_gap_gate.py",
+      "key": "CHECKLIST_GAP_GATE SELFTEST"
     }
   ]
 }

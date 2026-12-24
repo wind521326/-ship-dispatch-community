@@ -31,7 +31,7 @@
   在航次计划编辑页(hcdopage.html?do=edit)是「发起」合法动作。
   原来 DANGEROUS_BTN 当全局常量一刀切，把唯一正确动作拦死 ⇒ 改为按表单上下文判，
   拦下时回显按钮文案；未声明上下文按 unknown 保守禁点并提示如何声明。
-★GF-44 三账号标签在册（2026-12-24 豆包连开登录页把陈政顶成 about:blank）：
+★GF-44 三账号标签在册（2026-12-24 豆包连开登录页把{{船长}}顶成 about:blank）：
   check-tabs 核对当前标签列表不得出现 about:blank 顶替、期望账号须在册。
 """
 import json
@@ -354,16 +354,16 @@ def selftest():
     # GF-44 标签在册：about:blank 顶替／缺账号红灯，三号齐备绿灯
     tabs_ok = os.path.join(t, "tabs_ok.json")
     open(tabs_ok, "w", encoding="utf-8").write(json.dumps([
-        {"id": "t1", "account": "陈政", "url": "mainpage.aspx?token=a"},
-        {"id": "t2", "account": "周振国", "url": "mainpage.aspx?token=b"},
-        {"id": "t3", "account": "尤善茂", "url": "mainpage.aspx?token=c"}], ensure_ascii=False))
+        {"id": "t1", "account": "{{船长}}", "url": "mainpage.aspx?token=a"},
+        {"id": "t2", "account": "{{大副}}", "url": "mainpage.aspx?token=b"},
+        {"id": "t3", "account": "{{轮机长}}", "url": "mainpage.aspx?token=c"}], ensure_ascii=False))
     tabs_bad = os.path.join(t, "tabs_bad.json")
     open(tabs_bad, "w", encoding="utf-8").write(json.dumps([
         {"id": "t1", "account": "", "url": "about:blank"},
-        {"id": "t2", "account": "周振国", "url": "mainpage.aspx?token=b"}], ensure_ascii=False))
-    cases.append(("GF-44 三号在册放行", check_tabs(tabs_ok, "陈政,周振国,尤善茂") == 0))
+        {"id": "t2", "account": "{{大副}}", "url": "mainpage.aspx?token=b"}], ensure_ascii=False))
+    cases.append(("GF-44 三号在册放行", check_tabs(tabs_ok, "{{船长}},{{大副}},{{轮机长}}") == 0))
     cases.append(("GF-44 about:blank顶替拦住", check_tabs(tabs_bad) == 1))
-    cases.append(("GF-44 期望账号缺席拦住", check_tabs(tabs_bad, "陈政") == 1))
+    cases.append(("GF-44 期望账号缺席拦住", check_tabs(tabs_bad, "{{船长}}") == 1))
     for name, good in cases:
         print(("  ✅ " if good else "  ❌ ") + name)
     bad = [n for n, g in cases if not g]

@@ -29,7 +29,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 _CANDS = [
     os.path.join(_HERE, "..", "references", "preflight-logs"),
     os.path.join(_HERE, "..", "..", "ship-platform-guide", "references", "preflight-logs"),
-    os.path.join(_HERE, "..", "..", "changhui688-platform-guide", "references", "preflight-logs"),
+    os.path.join(_HERE, "..", "..", "ship-platform-guide", "references", "preflight-logs"),
 ]
 
 
