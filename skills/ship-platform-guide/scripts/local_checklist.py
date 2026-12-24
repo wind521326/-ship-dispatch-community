@@ -135,7 +135,107 @@ def score(blk, title, wide, self_doc=""):
     return s
 
 
+# ★覆盖关系过滤与编号去重（豆包230评估 P1-⑥，2026-12-24）：
+#   230 清单「本单红线」段把被覆盖的旧句与新句并列（如"凡涉及文字…"旧句与已被
+#   "覆盖本条下半句/旧句含审批已废止"取代的新句同时输出），且 [:110] 硬截半句、
+#   一个读码编号复用于三条规则。根因＝清单生成器未按覆盖关系过滤旧句、编号未去重、
+#   按字符硬截断。以下三函数即强制执行点。
+COVER_MARK = ("覆盖", "更正", "废止", "已废止", "旧口径", "旧句", "不再")
+
+
+def _topic_sig(t):
+    """主题签名：去括号说明/日期/粗体/引号，取前 16 字（同主题新旧句签名相同）。"""
+    s = re.sub(r"（[^）]*）|\([^)]*\)", "", t)
+    s = re.sub(r"\*\*|`|\"|“|”|'|" + r"\d{4}-\d{2}-\d{2}", "", s)
+    return re.sub(r"\s+", "", s)[:16]
+
+
+def _last_date(t):
+    ds = re.findall(r"(20\d{2})-(\d{2})-(\d{2})", t)
+    return max(ds) if ds else ("0000", "00", "00")
+
+
+def _trim_sentence(t, limit=150):
+    """按句读截断，禁 [:110] 硬切半句或留悬挂引号。"""
+    t = re.sub(r"\s+", " ", t).strip()
+    if len(t) <= limit:
+        return t
+    cut = -1
+    for end in ("。", "；", "！", "?", "？"):
+        p = t.find(end, 60)
+        if 0 < p <= limit:
+            cut = p + 1
+    return (t[:cut] if cut > 0 else t[:limit]).rstrip("“（(：:，,")
+
+
+def filter_redlines(raw_lines):
+    """按覆盖关系过滤旧句、同主题去重、编号去重。返回过滤后的红线行列表。"""
+    cleaned = []
+    for line in raw_lines:
+        t = _trim_sentence(line)
+        if t and t not in cleaned:
+            cleaned.append(t)
+    # 同主题分组：保留「含覆盖/更正声明」或「日期最新」的一条，剔除被覆盖旧句
+    groups = {}
+    for t in cleaned:
+        groups.setdefault(_topic_sig(t), []).append(t)
+    kept = []
+    for sig, items in groups.items():
+        if len(items) == 1:
+            kept.append(items[0]); continue
+        # 优先含覆盖/更正声明者，其次日期最新者
+        def rank(x):
+            return (int(any(m in x for m in COVER_MARK)), _last_date(x))
+        kept.append(max(items, key=rank))
+    # 编号去重：同一读码编号（如 GF-32 / GP-17）只保留一条
+    seen_codes, dedup = set(), []
+    for t in kept:
+        codes = re.findall(r"\b[A-Z]{1,3}-\d+\b", t)
+        if codes and codes[0] in seen_codes:
+            continue
+        if codes:
+            seen_codes.add(codes[0])
+        dedup.append(t)
+    return dedup
+
+
+def selftest():
+    """红绿双向：验证被覆盖旧句剔除、编号去重、禁硬截半句。"""
+    raw = [
+        "航次计划内容不再先发用户核对（2026-11-29 用户定，覆盖本条下半句）**：文字一律由脚本直接填，不要先成稿发给用户看、不要等“可以”再填。",
+        "凡涉及文字（航次指令内容、审批意见），一律先发给用户看；用户明确说“提交/发起/可以”才点。（旧句含“审批”已废止：船长审批自 2026-12-16 起按报航次号办理）",
+        "口令口径（2026-12-07 用户更正，覆盖此前旧口径）**：用户回 0 或 7 = 继续往下走。",
+        "凡涉及文字（航次指令内容、审批意见），一律先发给用户看；用户明确说“提交/发起/可以”才点“发起”“接收”“确认”“审批”。**",
+        "未经用户明确指令不得提交任何单据；出错要返工时先问清用“回退”还是“作废”。",
+        "口令口径（旧句）：用户回 0 仅知情、不算放行。",
+    ]
+    got = filter_redlines(raw)
+    ok = True
+    dup_old = [x for x in got if "才点“发起”“接收”“确认”“审批”" in x]
+    if dup_old:
+        print("❌ selftest 失败：被覆盖的『凡涉及文字』旧句未剔除"); ok = False
+    else:
+        print("✅ 反例1（被覆盖旧句）→ 剔除")
+    if sum(1 for x in got if x.startswith("凡涉及文字")) != 1:
+        print("❌ selftest 失败：同主题未去重"); ok = False
+    else:
+        print("✅ 正例1（同主题新旧句）→ 只留含覆盖/废止声明的新句")
+    if any(x.endswith("“") or x.endswith("（") for x in got):
+        print("❌ selftest 失败：硬截断留悬挂符号"); ok = False
+    else:
+        print("✅ 正例2（按句读截断）→ 无悬挂引号/半句")
+    codes = [c for x in got for c in re.findall(r"\b[A-Z]{1,3}-\d+\b", x)]
+    if len(codes) != len(set(codes)):
+        print("❌ selftest 失败：编号未去重"); ok = False
+    else:
+        print("✅ 正例3（编号去重）→ 无重复编号")
+    print("SELFTEST %s" % ("PASS" if ok else "FAIL"))
+    return 0 if ok else 1
+
+
 def main():
+    if len(sys.argv) >= 2 and sys.argv[1] == "--selftest":
+        sys.exit(selftest())
     if len(sys.argv) < 7:
         print("FAIL\t用法错")
         return
@@ -172,17 +272,16 @@ def main():
                 seg = st[start:start + (nxt.start() if nxt else 3000)]
                 break
         body = seg or st
+        raw_red = []
         for line in body.split("\n"):
             t = line.strip()
             if t.startswith(("- ", "* ", "1.", "2.", "3.", "4.", "5.")) and len(t) > 10:
                 t = t.lstrip("-*0123456789. ").strip()
                 if "坑库入口" in t or "两个视图" in t:
                     continue
-                t = re.sub(r"\s+", " ", t)[:110]
-                if t not in redlines:
-                    redlines.append(t)
-            if len(redlines) >= 6:
-                break
+                raw_red.append(t)
+        # P1-⑥：按覆盖关系过滤旧句、同主题/编号去重、禁硬截半句
+        redlines = filter_redlines(raw_red)[:6]
     except Exception:
         pass
 

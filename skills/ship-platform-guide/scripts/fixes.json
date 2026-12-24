@@ -514,7 +514,7 @@
     },
     {
       "id": "给无独立私有仓的新成员出火种包·两仓口径与先验证后出包",
-      "fix": "2026-12-21 20:46 用户「你看一下,私有仓有{{新成员船名}}轮的内容,给他出一个火种包,到资料库」。取证:①git ls-tree实查私有仓——无{{新成员船名}}子目录,「{{新成员船名}}的内容」实为散在总纲§7.5(飞轮接入/新成员独有资料/取并集三条)与平台指南里的相关条目;②按2026-12-18设计口径「新成员不建私有仓」,实测git ls-remote三个候选私有仓名(haiyang118-vault/haiyang118/haiyang118-rules)全部404——{{新成员船名}}确实无自己私有仓;③故火种两仓口径定为{{船名}}私有仓(含{{新成员船名}}规则条目)+共有仓,skill_prefix=changhui688、vault_remote=ship-vault、ssh_key_name=haiyang118_ed25519、key_mode=bundle。硬规矩:①给无私有仓成员出火种包一律clone主船私有仓+共有仓,唤醒卡VAULT_REMOTE指向主船私有仓,禁臆造该成员的私有仓地址(臆造=点火即失败);②出包前先验钥匙(ssh -T通+ls-remote两仓HEAD与本地一致)再打包,先验证后出包;③私钥指纹必须与当初交付说明逐字核对(本轮SHA256:ivavkgGA40R6mQLK8YeVwwVaxDstoyyX39a6h40HgEg与12-18交付说明一致);④出包后隔离实测须16项全绿(真用包内钥匙clone两仓+install.sh恢复9技能软链+验启动记忆含造飞轮闭环/办完即备份),不绿即报错退出不打包;⑤上传资料库后必须回下载校验(curl -sL下载+md5一致+从私钥ssh-keygen -y导出公钥核对指纹,本轮md5 843a10e0f1f05154efd7d564155a5df8指纹逐字相符);⑥先查资料库落点再定新建还是覆盖,无同名落点=首次新建记node_id、有=file_id同名覆盖绝不重复建条目;⑦火种只进本人私有资料库绝不进公开仓/免登录直链。落地:总纲§7.5立第34条;upload-ledger.md新增「火种包落点速查」表({{船名}}-火种包IJMCHXhtGSXNiYosrhztK6、{{新成员船名}}-火种包Xv1sGVLSD6rHI2RSjPMhN1);共有仓community/README.md二之七节双写。本轮实跑:出包3536字节、隔离实测16项成功0失败、资料库首次新建node=Xv1sGVLSD6rHI2RSjPMhN1、回下载md5一致。",
+      "fix": "2026-12-21 20:46 用户「你看一下,私有仓有{{新成员船名}}轮的内容,给他出一个火种包,到资料库」。取证:①git ls-tree实查私有仓——无{{新成员船名}}子目录,「{{新成员船名}}的内容」实为散在总纲§7.5(飞轮接入/新成员独有资料/取并集三条)与平台指南里的相关条目;②按2026-12-18设计口径「新成员不建私有仓」,实测git ls-remote三个候选私有仓名(haiyang118-vault/haiyang118/haiyang118-rules)全部404——{{新成员船名}}确实无自己私有仓;③故火种两仓口径定为{{船名}}私有仓(含{{新成员船名}}规则条目)+共有仓,skill_prefix=changhui688、vault_remote=ship-vault、ssh_key_name=haiyang118_ed25519、key_mode=bundle。硬规矩:①给无私有仓成员出火种包一律clone主船私有仓+共有仓,唤醒卡VAULT_REMOTE指向主船私有仓,禁臆造该成员的私有仓地址(臆造=点火即失败);②出包前先验钥匙(ssh -T通+ls-remote两仓HEAD与本地一致)再打包,先验证后出包;③私钥指纹必须与当初交付说明逐字核对(本轮SHA256:ivavkgGA40R6mQLK8YeVwwVaxDstoyyX39a6h40HgEg与12-18交付说明一致);④出包后隔离实测须16项全绿(真用包内钥匙clone两仓+install.sh恢复9技能软链+验启动记忆含造飞轮闭环/办完即备份),不绿即报错退出不打包;⑤上传资料库后必须回下载校验(curl -sL下载+md5一致+从私钥ssh-keygen -y导出公钥核对指纹,本轮md5 {{会话token}}指纹逐字相符);⑥先查资料库落点再定新建还是覆盖,无同名落点=首次新建记node_id、有=file_id同名覆盖绝不重复建条目;⑦火种只进本人私有资料库绝不进公开仓/免登录直链。落地:总纲§7.5立第34条;upload-ledger.md新增「火种包落点速查」表({{船名}}-火种包IJMCHXhtGSXNiYosrhztK6、{{新成员船名}}-火种包Xv1sGVLSD6rHI2RSjPMhN1);共有仓community/README.md二之七节双写。本轮实跑:出包3536字节、隔离实测16项成功0失败、资料库首次新建node=Xv1sGVLSD6rHI2RSjPMhN1、回下载md5一致。",
       "file": "{{船名}}/00-规则总纲.md",
       "key": "给\"无独立私有仓\"的新成员出火种包：两仓口径＝主船私有仓（含其规则条目）＋共有仓",
       "community": "community/README.md"
@@ -1028,7 +1028,7 @@
     {
       "id": "P1-③·第56条明示覆盖第44条口径打架(豆包评估③)",
       "fix": "第56条第4款明示覆盖第44条①③非办单不要求实读，第44条加指向头注，合第49条③打架点名规则",
-      "file": "{{船名}}/00-规则总纲.md",
+      "file": "00-规则总纲.md",
       "key": "明示覆盖第 44 条①③"
     },
     {
@@ -1058,7 +1058,7 @@
     {
       "id": "总纲第57条·7项全部整改收口＋坑库GF-33/34(109→111)",
       "fix": "总纲第57条钉七项硬规矩与不重建仓库边界；坑库GF-33/34两仓同版，索引计数同步",
-      "file": "{{船名}}/00-规则总纲.md",
+      "file": "00-规则总纲.md",
       "key": "RG-ALL-7FIX"
     },
     {
@@ -1066,6 +1066,54 @@
       "fix": "gen_desens与history_leak_scan的32位hex正则排除后接下划线的URL文件名、重写保留755权限；两仓gitignore排除本地留痕与红线标记；坑库112条",
       "file": "{{船名}}/skills/ship-platform-guide/scripts/gen_desens.py",
       "key": "(?![0-9A-Za-z_])"
+    },
+    {
+      "id": "P0-①·实算耗时触发超时三件套(豆包230评估①；GF-36)",
+      "fix": "新增actual_time_guard.py从台账起止实算超线办单；review_wrapup_gate第④段改双源并集触发，回避超时字样也拦；selftest加反例",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/actual_time_guard.py",
+      "key": "actual_time_guard"
+    },
+    {
+      "id": "P0-②·成对校验按航次·单据名逐单(豆包230评估②；GF-37)",
+      "fix": "wrapup_required_gate.sh保留基础数量判据、增按(航次,单据)键逐单成对，漏整张单/台账漏记均红；selftest加情形5/6",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/wrapup_required_gate.sh",
+      "key": "逐单成对"
+    },
+    {
+      "id": "P0-③·复盘与真相源一致性闸(豆包230评估③；GF-38)",
+      "fix": "新增consistency_guard.py核坑库条数声明与未落地项和真相源一致，挂review_wrapup_gate第⑨段；selftest正反例",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/consistency_guard.py",
+      "key": "consistency_guard"
+    },
+    {
+      "id": "P1-④·红线闸自检真跑主流程+留痕按本批锚定+许可证串核验(豆包230评估④；GF-39)",
+      "fix": "redline_gate.sh抽gate_main供selftest注入临时三闸真跑红绿双向、anchor_log_base按本批草稿时刻锚定、新增verify_license核串原样贴进报红线消息",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/redline_gate.sh",
+      "key": "gate_main"
+    },
+    {
+      "id": "P1-⑤·第2段办单业务坑不得缺席(豆包230评估⑤；GF-40)",
+      "fix": "review_guard.py加[第2段全为机制坑]判据，办单轮逐坑行须至少一条命中业务坑词表；selftest反例18/正例18b",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/review_guard.py",
+      "key": "第2段全为机制坑"
+    },
+    {
+      "id": "P1-⑥·清单按覆盖关系过滤旧句+编号去重(豆包230评估⑥；GF-40)",
+      "fix": "local_checklist.py加filter_redlines按覆盖关系过滤旧句、同主题/编号去重、按句读截断禁半句；清理SKILL.md三条被覆盖旧句",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/local_checklist.py",
+      "key": "filter_redlines"
+    },
+    {
+      "id": "P2-⑦·统一复盘草稿目录(豆包230评估⑦；GF-40)",
+      "fix": "9篇子目录草稿迁至仓根docs/复盘/，wrapup_required_gate不再扫子目录，新增draft_dir_guard.py挂sync_rules E段防复发；台账顶部路径同步",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/draft_dir_guard.py",
+      "key": "draft_dir_guard"
+    },
+    {
+      "id": "GF-36至GF-40·豆包230评估五条坑入库(112→117)",
+      "fix": "坑库GF篇新增GF-36/37/38/39/40覆盖P0→P2七项，索引与三处镜像同步，pitfall_index_guard 50项全绿",
+      "file": "{{船名}}/skills/ship-platform-guide/references/pitfalls/规则与复盘坑.md",
+      "key": "GF-36"
     }
   ]
 }

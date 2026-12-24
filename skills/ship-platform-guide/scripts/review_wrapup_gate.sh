@@ -35,6 +35,8 @@ selftest(){
   echo "=== 复盘收尾闸自检 ==="
   RC=0
   TMPD="$(mktemp -d)"
+  : > "$TMPD/empty_ledger.md"   # selftest 与真实台账隔离，避免真超线行干扰正反例
+  export LEDGER_OVERRIDE="$TMPD/empty_ledger.md"
   # ★动态『过去的』起止区间——避免静态写死的时刻在某些钟点变成『未来时刻』而误判正例
   _T0=$(python3 -c "import time;n=time.localtime();now=n.tm_hour*3600+n.tm_min*60+n.tm_sec;f=lambda x: '%02d:%02d:%02d'%(x//3600,(x%3600)//60,x%60);s0=(now-431)%86400;s1=(now)%86400;print(f(s0)+chr(8212)+f(s1)+chr(65292)+'%02d:%02d:%02d'%(431//3600,(431%3600)//60,431%60))")
   echo "  [selftest] 动态耗时区间 = $_T0"
@@ -172,6 +174,38 @@ EOF
   else
     ok "坑未落库样例 → 红灯（拦住）"
   fi
+  # 反例5：草稿回避「超时/超线」字样，但台账实算超线且三件套缺项
+  # → 第④段须由 actual_time_guard 实算触发、红灯拦住（2026-12-24 豆包230评估 P0-①）
+  cat > "$TMPD/avoid_word.md" <<'EOF'
+【复盘行动 · 回避超时字样测试】
+1. 本次耗时：__TSPAN__；环节：填表00:09:46；账号认证无。
+2. 复盘发现：① 航次计划填表偏慢，根因是逐控件试探。
+3. 已落地整改与提速：
+本次整改措施·已推到共有仓：
+一、把口径写进社区仓；新坑已落 community/pitfalls/通用-平台机制坑.md 坑库篇目。
+已推到私有仓措施：
+一、补一条说明。
+- 已写进硬规矩，可核实：00-规则总纲.md §7.5 第4b条 → 两仓；闸门实测（本地自检、不推仓）全过。
+4. 未落地项及理由：另有事项待办，本轮只同步新增节。
+
+三单全景待办（当前航次230，会议结束18:58、预计离泊06:00）：
+- 航次会议：待确认，会议结束时间18:58。
+- 航次计划：待船长审批，预计离泊时间06:00。
+- 开航前自查：进行中，43 项＝是 33／否 0／不适用 10 项。
+
+未完结状态卡：
+- 230 航次计划：待船长审批，预计离泊时间 2026-12-24 06:00
+EOF
+  sed -i "s|__TSPAN__|$_T0|g" "$TMPD/avoid_word.md"
+  cat > "$TMPD/over_ledger.md" <<'EOF'
+| 2026-12-24 | 办单·230去程航次计划 | 07:49:00 | 07:58:46 | 00:09:46 | 未提超时二字 |
+EOF
+  if LEDGER_OVERRIDE="$TMPD/over_ledger.md" bash "$0" "$TMPD/avoid_word.md" >/dev/null 2>&1; then
+    ng "草稿回避超时字样但台账实算超线样例没被拦住"; RC=1
+  else
+    ok "草稿回避超时字样但台账实算超线 → 红灯（拦住，治绕过）"
+  fi
+  unset LEDGER_OVERRIDE
   rm -rf "$TMPD"
   echo "SELFTEST $([ $RC -eq 0 ] && echo PASS || echo FAIL)"
   return $RC
@@ -236,16 +270,25 @@ else
   ok "状态卡无占位字样"
 fi
 
-# ④ 超时强制三件套（2026-12-22 用户「这个时间超时了，规则是怎么规定的」追问后立）
-#    背景：227B 两单实测 11'50"（超 3'50"）与 7'27"（超 2'27"）双双超线，
-#    而台账未记超时、坑台账无条目、复盘未呈耗时去向表——三件套一条未做却照样绿灯放行。
-#    根因＝规则有门槛无强制执行点。本段即那个强制执行点：
-#    草稿里只要出现"超时/超线"字样（自认超线），就必须三件套齐备，否则红灯拦住发出。
+# ④ 超时强制三件套（2026-12-22 用户「这个时间超时了，规则是怎么规定的」追问后立；
+#    2026-12-24 豆包230评估 P0-① 整改：改由「台账实算」触发，不再只看草稿是否写「超时/超线」）
+#    背景：227B 两单实测 11'50"（超 3'50"）与 7'27"（超 2'27"）双双超线，三件套一条未做却放行；
+#    230 实耗 9'46"（超 1'46"）复盘草稿回避「超时」字样再绕一次。
+#    根因＝超线判定挂在「草稿自认」这个可绕过的输入上。本段改为双源并集：
+#      A. actual_time_guard.py 从台账「起｜止」实算本轮窗口内超线办单（草稿回避字样也抓得到）；
+#      B. 草稿自认的「<单据名> 实耗时 <秒>」解析；
+#    只要任一源判超线，就必须三件套齐备，否则红灯拦住发出。
+OTG="$DIR/overtime_guard.py"
+ATG="$DIR/actual_time_guard.py"
+REAL_PAIRS=""
+if [ -f "$ATG" ]; then
+  _ATG_ARGS="--pairs-only"
+  [ -n "${LEDGER_OVERRIDE:-}" ] && _ATG_ARGS="$_ATG_ARGS --ledger $LEDGER_OVERRIDE"
+  REAL_PAIRS=$(python3 "$ATG" $_ATG_ARGS 2>/dev/null || true)
+fi
+DRAFT_PAIRS=""
 if grep -qE '超时|超线' "$DRAFT"; then
-  OTG="$DIR/overtime_guard.py"
-  if [ -f "$OTG" ]; then
-    # 从草稿里解析 "<单据名>:<实耗秒>"，支持「航次计划 11'50"」「航次计划 710 秒」两种写法
-    PAIRS=$(python3 - "$DRAFT" <<'PYEOF'
+  DRAFT_PAIRS=$(python3 - "$DRAFT" <<'PYEOF'
 import re, sys
 txt = open(sys.argv[1], encoding='utf-8').read()
 docs = ['航次计划', '开航前自查', '航次会议']
@@ -259,23 +302,25 @@ for d in docs:
 print(" ".join(out))
 PYEOF
 )
+fi
+PAIRS=$(printf '%s\n' "$REAL_PAIRS $DRAFT_PAIRS" | tr ' ' '\n' | grep -v '^$' | sort -u | tr '\n' ' ')
+if [ -n "$PAIRS" ] || { grep -qE '超时|超线' "$DRAFT" && [ -z "$DRAFT_PAIRS" ] && [ -z "$REAL_PAIRS" ]; }; then
+  if [ -f "$OTG" ]; then
     if [ -z "$PAIRS" ]; then
-      ng "复盘草稿出现『超时/超线』字样，但解析不出超线单据与实耗秒数——须写明『<单据名> 实耗时 <秒>』，否则无法核验三件套"
+      ng "复盘草稿出现『超时/超线』字样，但实算与解析都拿不到超线单据与实耗秒数——须写明『<单据名> 实耗时 <秒>』，否则无法核验三件套"
       RC=1
+    elif python3 "$OTG" --review "$DRAFT" --pairs $PAIRS; then
+      ok "超时强制三件套齐备（去向表＋机器台账＋脚本出表；实算触发=$REAL_PAIRS）"
     else
-      if python3 "$OTG" --review "$DRAFT" --pairs $PAIRS; then
-        ok "超时强制三件套齐备（去向表＋机器台账＋脚本出表）"
-      else
-        ng "超时强制三件套未齐——就地补齐后重过闸，禁止发出"
-        RC=1
-      fi
+      ng "超时强制三件套未齐——就地补齐后重过闸，禁止发出"
+      RC=1
     fi
   else
     ng "overtime_guard.py 缺失，超线单据无法核验三件套"
     RC=1
   fi
 else
-  ok "本篇无超时/超线单据，不触发三件套校验"
+  ok "台账实算与草稿自认均无超线单据，不触发三件套校验"
 fi
 
 # ⑤ 坑库回写校验（2026-12-22 用户「从下令办航次计划到复盘结束的完整读坑过程」追问时实测查出）
@@ -340,6 +385,22 @@ if [ -f "$PAG" ]; then
   fi
 else
   ng "pitfall_add_gate.py 缺失，写坑前置无法核验"
+  RC=1
+fi
+
+# ⑨ 复盘与真相源一致性校验（豆包230评估 P0-③，2026-12-24）
+#    断点：三闸只查格式，不查草稿引用的坑库条数、未落地项声明与当前真相源/已推提交是否一致；
+#    230 草稿写坑库109条（实际112）、称已落地的机器闸"本轮未做"，照样绿灯。
+CG="$DIR/consistency_guard.py"
+if [ -f "$CG" ]; then
+  if python3 "$CG" "$DRAFT"; then
+    ok "复盘与真相源一致性通过（坑库条数/未落地项与当前真相源一致）"
+  else
+    ng "复盘与真相源不一致——就地更正草稿里的条数/未落地声明后重过闸，禁止发出"
+    RC=1
+  fi
+else
+  ng "consistency_guard.py 缺失，一致性无法核验"
   RC=1
 fi
 
