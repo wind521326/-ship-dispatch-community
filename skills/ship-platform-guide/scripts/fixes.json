@@ -1240,6 +1240,12 @@
       "fix": "checklist_gap_gate.py与dify_report_gate.py改判据后补红绿双向自检（各6/6）：清单闸修MUSTDIR模块加载期求值导致自检改环境变量不生效、自检各反例共用目录互相覆盖两处隔离缺陷；Dify闸加_stamp兼容稿名只含日期与留痕含时刻两种写法、同轮口径改为同日期",
       "file": "{{船名}}/skills/ship-platform-guide/scripts/checklist_gap_gate.py",
       "key": "CHECKLIST_GAP_GATE SELFTEST"
+    },
+    {
+      "id": "脚本镜像走生成器不手抄(2026-12-24 GF-50治共有仓实名残留)",
+      "fix": "改完私有仓脚本用cp手抄共有仓＝绕过gen_desens脱敏链，publish_assets.sh验收报shared仓实名残留9处；更正＝脚本镜像一律跑gen_desens.py生成产物再覆盖、手抄后grep复检实名0处、脱敏后再跑该脚本--selftest验判据未因占位符替换而坏（本轮脱敏版exec_gate 21/21、dify 6/6、checklist 6/6全绿）",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/gen_desens.py",
+      "key": "gen_desens.py"
     }
   ]
 }
