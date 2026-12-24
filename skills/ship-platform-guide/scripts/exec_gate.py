@@ -31,7 +31,7 @@
   在航次计划编辑页(hcdopage.html?do=edit)是「发起」合法动作。
   原来 DANGEROUS_BTN 当全局常量一刀切，把唯一正确动作拦死 ⇒ 改为按表单上下文判，
   拦下时回显按钮文案；未声明上下文按 unknown 保守禁点并提示如何声明。
-★GF-44 三账号标签在册（2026-12-24 豆包连开登录页把{{船长}}顶成 about:blank）：
+★GF-44 三账号标签在册（2026-12-24 豆包连开登录页把陈政顶成 about:blank）：
   check-tabs 核对当前标签列表不得出现 about:blank 顶替、期望账号须在册。
 """
 import json
@@ -110,6 +110,69 @@ def load_manifest(path):
     return json.load(open(path, encoding="utf-8"))
 
 
+def _string_literal_has_newline(src):
+    """★GF-48 根治（2026-12-24 助手落地）：按 JS 词法切字符串字面量，只在**字面量内部**查裸换行。
+
+    原判据 `['"][^'"]*\\n[^'"]*['"]` 不分"引号内换行"与"引号外两段引号跨行相邻"，
+    正常格式化的多行 JS（字面量本身都在单行内、换行只出现在语句之间与对象字面量内）
+    会被误判成"字符串内真换行"，逼人手写成 895 字符单行（豆包 230 轮实测踩中）。
+
+    新判据：手工扫一遍源码，逐字符跟踪引号状态：
+      - 单引号 `'…'`：遇 `\\` 跳过下一字符；遇行尾且未闭合 ⇒ 字面量未闭合（真错）
+      - 双引号 `"…"`：同上，另处理行尾续行（反斜杠结尾）合法
+      - 反引号模板串 `` `…` ``：允许换行（模板串本就支持多行），但 `\\`` 转义要跳
+    只在"字面量确实跨行且该行引号未闭合"时报红。
+    """
+    i, n = 0, len(src)
+    while i < n:
+        ch = src[i]
+        if ch == "/" and i + 1 < n and src[i + 1] == "/":
+            while i < n and src[i] != "\n":
+                i += 1
+            continue
+        if ch == "/" and i + 1 < n and src[i + 1] == "*":
+            j = src.find("*/", i + 2)
+            i = (n if j < 0 else j + 2)
+            continue
+        if ch in "'\"":
+            quote = ch
+            i += 1
+            closed = False
+            while i < n:
+                c = src[i]
+                if c == "\\":
+                    # 反斜杠转义：跳下一字符（若正好在行尾，是行续行，合法）
+                    i += 2
+                    continue
+                if c == quote:
+                    closed = True
+                    i += 1
+                    break
+                if c == "\n":
+                    # 换行出现在字面量内部且未闭合 ⇒ 真的裸换行
+                    return True
+                i += 1
+            if not closed:
+                # 引号未闭合（跨行或到文件尾）——真错
+                return True
+            continue
+        if ch == "`":
+            # 模板字符串：允许换行，仅处理反斜杠转义与 ${} 内嵌套（嵌套按普通字符跳过）
+            i += 1
+            while i < n:
+                c = src[i]
+                if c == "\\":
+                    i += 2
+                    continue
+                if c == "`":
+                    i += 1
+                    break
+                i += 1
+            continue
+        i += 1
+    return False
+
+
 def check_js(manifest_path, js_path):
     try:
         m = load_manifest(manifest_path)
@@ -120,7 +183,7 @@ def check_js(manifest_path, js_path):
     src = open(js_path, encoding="utf-8", errors="replace").read()
     # 坑①：Python 三引号里写 \n 字面量被转成真换行，JS 字符串字面量跨行 → Invalid or unexpected token
     code_only = re.sub(r"/\*.*?\*/|//[^\n]*", "", src, flags=re.S)
-    if re.search(r"""['"][^'"]*\n[^'"]*['"]""", code_only):
+    if _string_literal_has_newline(code_only):
         return fail("坑①：JS 字符串字面量内出现真换行（Python 三引号把 \\n 转成真换行致 script_failed），改用 join 或 String.fromCharCode(10)")
     # 坑②：按文案取同名 <a> 空壳点击，未锁定 btn_ id
     if re.search(r"querySelectorAll\([^)]*\)\.filter\([^)]*/\s*(确认|提交|登录)\s*/", src) and not re.search(r"btn_bzrqr|btn_[a-z0-9_]+\b", src):
@@ -242,6 +305,25 @@ def selftest():
     cases.append(("check-js 正例放行", check_js(m, js_ok) == 0))
     cases.append(("check-js 反例三引号\\n拦住", check_js(m, js_bad) == 1))
     cases.append(("check-js 反例误点btn_submit拦住", check_js(m, js_sub) == 1))
+    # ★GF-48 红绿双向（2026-12-24 助手落地）：正常多行 JS 必须放行、真裸换行必须拦住
+    js_multi = os.path.join(t, "multi.js")
+    open(js_multi, "w", encoding="utf-8").write(
+        "(function(){\n"
+        "  var d = document.getElementById('MainFrame').contentDocument;\n"
+        "  var out = [];\n"
+        "  Array.from(d.querySelectorAll('a')).forEach(function(a){\n"
+        "    var t = (a.innerText || '').trim();\n"
+        "    if (t === '查询') { out.push(t); }\n"
+        "  });\n"
+        "  return JSON.stringify({count: out.length});\n"
+        "})()\n")
+    js_tpl = os.path.join(t, "tpl.js")
+    open(js_tpl, "w", encoding="utf-8").write("var t = `multi\nline`;\n")
+    js_unclosed = os.path.join(t, "unclosed.js")
+    open(js_unclosed, "w", encoding="utf-8").write("var s = 'line\nnext';\n")
+    cases.append(("GF-48 正常多行JS放行（原判据误判点）", check_js(m, js_multi) == 0))
+    cases.append(("GF-48 模板字符串多行放行", check_js(m, js_tpl) == 0))
+    cases.append(("GF-48 引号未闭合跨行拦住", check_js(m, js_unclosed) == 1))
     cases.append(("check-click 白名单放行", check_click(m, "btn_bzrqr") == 0))
     cases.append(("check-click 危险按钮拦住", check_click(m, "btn_submit") == 1))
     cases.append(("check-click 空壳/未知id拦住", check_click(m, "btn_unknown") == 1))
@@ -272,16 +354,16 @@ def selftest():
     # GF-44 标签在册：about:blank 顶替／缺账号红灯，三号齐备绿灯
     tabs_ok = os.path.join(t, "tabs_ok.json")
     open(tabs_ok, "w", encoding="utf-8").write(json.dumps([
-        {"id": "t1", "account": "{{船长}}", "url": "mainpage.aspx?token=a"},
-        {"id": "t2", "account": "{{大副}}", "url": "mainpage.aspx?token=b"},
-        {"id": "t3", "account": "{{轮机长}}", "url": "mainpage.aspx?token=c"}], ensure_ascii=False))
+        {"id": "t1", "account": "陈政", "url": "mainpage.aspx?token=a"},
+        {"id": "t2", "account": "周振国", "url": "mainpage.aspx?token=b"},
+        {"id": "t3", "account": "尤善茂", "url": "mainpage.aspx?token=c"}], ensure_ascii=False))
     tabs_bad = os.path.join(t, "tabs_bad.json")
     open(tabs_bad, "w", encoding="utf-8").write(json.dumps([
         {"id": "t1", "account": "", "url": "about:blank"},
-        {"id": "t2", "account": "{{大副}}", "url": "mainpage.aspx?token=b"}], ensure_ascii=False))
-    cases.append(("GF-44 三号在册放行", check_tabs(tabs_ok, "{{船长}},{{大副}},{{轮机长}}") == 0))
+        {"id": "t2", "account": "周振国", "url": "mainpage.aspx?token=b"}], ensure_ascii=False))
+    cases.append(("GF-44 三号在册放行", check_tabs(tabs_ok, "陈政,周振国,尤善茂") == 0))
     cases.append(("GF-44 about:blank顶替拦住", check_tabs(tabs_bad) == 1))
-    cases.append(("GF-44 期望账号缺席拦住", check_tabs(tabs_bad, "{{船长}}") == 1))
+    cases.append(("GF-44 期望账号缺席拦住", check_tabs(tabs_bad, "陈政") == 1))
     for name, good in cases:
         print(("  ✅ " if good else "  ❌ ") + name)
     bad = [n for n, g in cases if not g]
