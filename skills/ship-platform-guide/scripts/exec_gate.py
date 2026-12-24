@@ -18,12 +18,21 @@
       init          → 开工门出清单时同步生成机器可读 manifest，清单不再只是一页文本
 
 用法：
-  python3 exec_gate.py init <清单.md>            # 生成同目录 <基名>.manifest.json
+  python3 exec_gate.py init <清单.md> [表单上下文]   # 生成同目录 <基名>.manifest.json
   python3 exec_gate.py check-js <manifest.json> <js文件>
-  python3 exec_gate.py check-click <manifest.json> <按钮id>
+  python3 exec_gate.py check-click <manifest.json> <按钮id> [表单上下文] [按钮文案]
   python3 exec_gate.py check-result <manifest.json> <result.json>
+  python3 exec_gate.py check-tabs <tabs.json> [期望账号,逗号分隔]
   python3 exec_gate.py --selftest
 退出码：0=放行；1=拦住（打印具体原因与对应坑号）。
+
+★GF-42 上下文化（2026-12-24 230改预离0500 豆包踩坑后立）：
+  btn_submit 在参与人确认页(cybzrqr/btn_bzrqr)是「审批」禁点，
+  在航次计划编辑页(hcdopage.html?do=edit)是「发起」合法动作。
+  原来 DANGEROUS_BTN 当全局常量一刀切，把唯一正确动作拦死 ⇒ 改为按表单上下文判，
+  拦下时回显按钮文案；未声明上下文按 unknown 保守禁点并提示如何声明。
+★GF-44 三账号标签在册（2026-12-24 豆包连开登录页把{{船长}}顶成 about:blank）：
+  check-tabs 核对当前标签列表不得出现 about:blank 顶替、期望账号须在册。
 """
 import json
 import os
@@ -31,9 +40,18 @@ import re
 import subprocess
 import sys
 
-# 允许出现的按钮白名单只从 manifest 里读；这几个是 VP-15 明确要求禁点的提交类按钮
+# 按表单上下文区分危险按钮（同一 id 语义随表单变，禁一刀切）
 DANGEROUS_BTN = {"btn_submit", "btn_approve", "btn_sp"}
+CONTEXT_DANGEROUS = {
+    "plan_edit": {"btn_approve", "btn_sp"},            # hcdopage.html?do=edit：btn_submit=发起，合法
+    "participant_confirm": {"btn_submit", "btn_approve", "btn_sp"},  # cybzrqr：btn_submit=审批，禁点
+    "unknown": set(DANGEROUS_BTN),                     # 未声明上下文：保守禁点
+}
 WINDOW_TOP_MARK = "Illegal invocation"
+
+
+def dangerous_for(ctx):
+    return CONTEXT_DANGEROUS.get(ctx or "unknown", CONTEXT_DANGEROUS["unknown"])
 
 
 def fail(msg):
@@ -46,7 +64,7 @@ def ok(msg):
     return 0
 
 
-def init_manifest(list_path):
+def init_manifest(list_path, form_context=None):
     if not os.path.isfile(list_path):
         return fail("清单文件不存在：" + list_path)
     txt = open(list_path, encoding="utf-8", errors="replace").read()
@@ -54,15 +72,25 @@ def init_manifest(list_path):
     out = base + ".manifest.json"
     must = re.findall(r"^\s*-\s*\[([^\]]+)\]", txt, re.M)
     buttons = sorted(set(re.findall(r"\bbtn_[a-z0-9_]+\b", txt)))
-    # 红线白名单只收非危险按钮；btn_submit 等提交类永不自动入白名单
-    allow = [b for b in buttons if b not in DANGEROUS_BTN]
+    declared = None
+    for ln in txt.splitlines():
+        if ln.strip().startswith("FORM_CONTEXT="):
+            declared = ln.strip().split("=", 1)[1].strip()
+    ctx = form_context or declared or "unknown"
+    if ctx not in CONTEXT_DANGEROUS:
+        return fail("未知表单上下文 %s（须为 %s）" % (ctx, "/".join(sorted(CONTEXT_DANGEROUS))))
+    danger = dangerous_for(ctx)
+    # 按上下文收白名单：plan_edit 下 btn_submit=发起可入白名单；其他上下文仍禁
+    allow = [b for b in buttons if b not in danger]
     lines = [l.strip() for l in txt.splitlines() if l.strip().startswith("- [")]
     data = {
         "generator": "exec_gate.py",
         "source": os.path.basename(list_path),
+        "form_context": ctx,
+        "form_contexts": {k: sorted(v) for k, v in CONTEXT_DANGEROUS.items()},
         "must": must,
         "allowed_buttons": allow,
-        "forbidden_buttons": sorted(DANGEROUS_BTN),
+        "forbidden_buttons": sorted(danger),
         "must_items": lines,
         "rules": {
             "no_python_triple_quote_newline_literal": True,
@@ -114,26 +142,62 @@ def check_js(manifest_path, js_path):
         r = subprocess.run([node, "--check", js_path], capture_output=True, text=True, timeout=10)
         if r.returncode != 0:
             return fail("坑①：JS 语法预检失败 —— " + (r.stderr or "").strip().splitlines()[0][:200])
-    # 白名单检查：JS 里直接点危险按钮即拦
-    for bad in m.get("forbidden_buttons", []):
+    # 白名单检查：JS 里直接点危险按钮即拦（GF-42 按表单上下文判，不再一刀切）
+    ctx = m.get("form_context", "unknown")
+    forbid = dangerous_for(ctx)
+    for bad in sorted(forbid):
         if re.search(r"getElementById\(['\"]" + re.escape(bad) + r"['\"]\)\.click\s*\(", src):
-            return fail("坑②/VP-15：禁直接点 " + bad + "（审批/提交类按钮越权）")
+            return fail("坑②/VP-15：表单上下文=%s 下禁直接点 %s（审批/提交类按钮越权；若当前是计划编辑页发起键，须以 plan_edit 上下文生成 manifest）" % (ctx, bad))
     return ok("JS 语法＋按钮白名单＋iframe 定位预检通过（%s）" % os.path.basename(js_path))
 
 
-def check_click(manifest_path, button_id):
+def check_click(manifest_path, button_id, button_label=None, form_context=None):
     try:
         m = load_manifest(manifest_path)
     except Exception as e:
         return fail(str(e))
+    ctx = form_context or m.get("form_context", "unknown")
+    if ctx not in CONTEXT_DANGEROUS:
+        return fail("未知表单上下文 %s（须为 %s）" % (ctx, "/".join(sorted(CONTEXT_DANGEROUS))))
     allow = set(m.get("allowed_buttons", []))
-    forbid = set(m.get("forbidden_buttons", []))
+    forbid = dangerous_for(ctx)
+    label_txt = ("文案=「%s」" % button_label) if button_label else "文案未提供（须先读 innerText）"
     if button_id in forbid:
-        return fail("坑②/VP-15：%s 是禁点按钮（误点会跳过两侧确认或越红线）" % button_id)
+        hint = "；若当前是航次计划编辑页的「发起」键，请传上下文 plan_edit 并附文案「发起」" \
+            if button_id == "btn_submit" and ctx != "plan_edit" else ""
+        return fail("坑②/VP-15：表单=%s、%s，%s 是禁点按钮（误点会跳过两侧确认或越红线）%s" %
+                    (ctx, label_txt, button_id, hint))
     if button_id in allow:
-        return ok("按钮 %s 在本单白名单内" % button_id)
-    return fail("坑②：按钮 %s 不在本单白名单（%s）；同名 A 空壳点了无效，先读按钮文案再核 id" %
-                (button_id, ",".join(sorted(allow)) or "空"))
+        return ok("表单=%s、%s，按钮 %s 在本单白名单内" % (ctx, label_txt, button_id))
+    if ctx == "plan_edit" and button_id == "btn_submit" and (button_label is None or "发起" in button_label):
+        return ok("表单=%s、%s，按钮 %s 为计划编辑页「发起」键，放行（GF-42）" % (ctx, label_txt, button_id))
+    return fail("坑②：表单=%s、%s，按钮 %s 不在本单白名单（%s）；同名 A 空壳点了无效，先读按钮文案再核 id" %
+                (ctx, label_txt, button_id, ",".join(sorted(allow)) or "空"))
+
+
+def check_tabs(tabs_path, expected=None):
+    """GF-44：核对标签在册，禁连开登录页把旧账号顶成 about:blank。"""
+    if not os.path.isfile(tabs_path):
+        return fail("GF-44：未找到标签清单文件（须回读 list_tabs() 落盘再核）")
+    try:
+        d = json.load(open(tabs_path, encoding="utf-8"))
+    except Exception as e:
+        return fail("GF-44：标签清单不可解析 —— " + str(e))
+    tabs = d.get("tabs", d) if isinstance(d, dict) else d
+    if not isinstance(tabs, list) or not tabs:
+        return fail("GF-44：标签清单为空，无法确认账号在册")
+    blank = [t.get("id", "?") for t in tabs if isinstance(t, dict) and
+             ("about:blank" in str(t.get("url", "")) or not str(t.get("account", "")).strip())]
+    if blank:
+        return fail("GF-44：%s 号标签被顶成 about:blank／无账号（连开登录页顶掉旧标签），回读全部标签核对在册" % ",".join(blank))
+    accounts = {str(t.get("account", "")).strip() for t in tabs if isinstance(t, dict)}
+    if expected:
+        need = [x.strip() for x in expected.split(",") if x.strip()]
+        lack = [x for x in need if x not in accounts]
+        if lack:
+            return fail("GF-44：期望账号 %s 不在册（当前 %s）；禁只按'新开标签'动作推进" %
+                        (",".join(lack), ",".join(sorted(accounts)) or "空"))
+    return ok("GF-44：标签在册核对通过（%s）" % ",".join(sorted(accounts)))
 
 
 def check_result(manifest_path, result_path):
@@ -188,6 +252,36 @@ def selftest():
     cases.append(("check-result 正例放行", check_result(m, r_ok) == 0))
     cases.append(("check-result 反例fail非空拦住", check_result(m, r_bad) == 1))
     cases.append(("check-result 反例缺结果拦住", check_result(m, os.path.join(t, "missing.json")) == 1))
+    # GF-42 红绿双向：plan_edit 下 btn_submit=发起放行；participant_confirm 下 btn_submit=审批拦住
+    lst_edit = os.path.join(t, "230改预离0500.checklist.md")
+    open(lst_edit, "w", encoding="utf-8").write("FORM_CONTEXT=plan_edit\n- [发起] 底部 btn_submit 发起\n")
+    m_edit = lst_edit.replace(".checklist.md", ".manifest.json")
+    cases.append(("GF-42 plan_edit 生成manifest含btn_submit白名单",
+                  init_manifest(lst_edit) == 0 and "btn_submit" in json.load(open(m_edit, encoding="utf-8"))["allowed_buttons"]))
+    cases.append(("GF-42 plan_edit 点btn_submit「发起」放行",
+                  check_click(m_edit, "btn_submit", "发起", "plan_edit") == 0))
+    cases.append(("GF-42 plan_edit check-js放行发起",
+                  check_js(m_edit, js_sub) == 0))
+    cases.append(("GF-42 participant_confirm 点btn_submit「审批」拦住",
+                  check_click(m_edit, "btn_submit", "审批", "participant_confirm") == 1))
+    m_pc = os.path.join(t, "participant_confirm.manifest.json")
+    json.dump({"form_context": "participant_confirm", "allowed_buttons": ["btn_bzrqr"],
+               "forbidden_buttons": sorted(CONTEXT_DANGEROUS["participant_confirm"])},
+              open(m_pc, "w", encoding="utf-8"))
+    cases.append(("GF-42 participant_confirm check-js拦住", check_js(m_pc, js_sub) == 1))
+    # GF-44 标签在册：about:blank 顶替／缺账号红灯，三号齐备绿灯
+    tabs_ok = os.path.join(t, "tabs_ok.json")
+    open(tabs_ok, "w", encoding="utf-8").write(json.dumps([
+        {"id": "t1", "account": "{{船长}}", "url": "mainpage.aspx?token=a"},
+        {"id": "t2", "account": "{{大副}}", "url": "mainpage.aspx?token=b"},
+        {"id": "t3", "account": "{{轮机长}}", "url": "mainpage.aspx?token=c"}], ensure_ascii=False))
+    tabs_bad = os.path.join(t, "tabs_bad.json")
+    open(tabs_bad, "w", encoding="utf-8").write(json.dumps([
+        {"id": "t1", "account": "", "url": "about:blank"},
+        {"id": "t2", "account": "{{大副}}", "url": "mainpage.aspx?token=b"}], ensure_ascii=False))
+    cases.append(("GF-44 三号在册放行", check_tabs(tabs_ok, "{{船长}},{{大副}},{{轮机长}}") == 0))
+    cases.append(("GF-44 about:blank顶替拦住", check_tabs(tabs_bad) == 1))
+    cases.append(("GF-44 期望账号缺席拦住", check_tabs(tabs_bad, "{{船长}}") == 1))
     for name, good in cases:
         print(("  ✅ " if good else "  ❌ ") + name)
     bad = [n for n, g in cases if not g]
@@ -201,12 +295,14 @@ if __name__ == "__main__":
         sys.exit(selftest())
     cmd = a[0]
     if cmd == "init" and len(a) >= 2:
-        sys.exit(init_manifest(a[1]))
+        sys.exit(init_manifest(a[1], a[2] if len(a) >= 3 else None))
     if cmd == "check-js" and len(a) >= 3:
         sys.exit(check_js(a[1], a[2]))
     if cmd == "check-click" and len(a) >= 3:
-        sys.exit(check_click(a[1], a[2]))
+        sys.exit(check_click(a[1], a[2], a[4] if len(a) >= 5 else None, a[3] if len(a) >= 4 else None))
     if cmd == "check-result" and len(a) >= 3:
         sys.exit(check_result(a[1], a[2]))
-    print("用法: exec_gate.py init <清单.md> | check-js <manifest> <js> | check-click <manifest> <按钮id> | check-result <manifest> <result.json> | --selftest")
+    if cmd == "check-tabs" and len(a) >= 2:
+        sys.exit(check_tabs(a[1], a[2] if len(a) >= 3 else None))
+    print("用法: exec_gate.py init <清单.md> [上下文] | check-js <manifest> <js> | check-click <manifest> <按钮id> [上下文] [文案] | check-result <manifest> <result.json> | check-tabs <tabs.json> [期望账号] | --selftest")
     sys.exit(2)

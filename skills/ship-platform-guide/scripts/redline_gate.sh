@@ -47,7 +47,7 @@ TOOLS_DIR="${REDLINE_TOOLS_DIR:-$SELF}"
 find_tool(){
   # 先在本仓找，再到同目录兄弟仓找（公开镜像仓也有一份同名脚本）
   local n="$1"; local p
-  for p in "$TOOLS_DIR/$n" "$SELF/$n" "$ROOT/昌汇688/skills/changhui688-platform-guide/scripts/$n" ; do
+  for p in "$TOOLS_DIR/$n" "$SELF/$n" "$ROOT/{{船名}}/skills/ship-platform-guide/scripts/$n" ; do
     [ -f "$p" ] && { printf '%s' "$p"; return 0; }
   done
   find "$ROOT" -name "$n" -type f 2>/dev/null | head -1
@@ -142,11 +142,11 @@ gate_main(){
 # ---------------- selftest：注入临时环境真跑主流程红绿双向 ----------------
 if [ "${1:-}" = "selftest" ]; then
   T="$(mktemp -d)"; trap 'rm -rf "$T"' EXIT
-  mkdir -p "$T/repo/昌汇688/skills/x/references/preflight-logs" "$T/tools"
+  mkdir -p "$T/repo/{{船名}}/skills/x/references/preflight-logs" "$T/tools"
   export REDLINE_ROOT="$T/repo" REDLINE_TOOLS_DIR="$T/tools"
   ROOT="$T/repo"; TOOLS_DIR="$T/tools"   # 顶层已求值，selftest 须显式改指向临时环境
-  L="$T/repo/昌汇688/skills/x/references/preflight-logs/20261224-064058-本批.log"
-  L_OTHER="$T/repo/昌汇688/skills/x/references/preflight-logs/20261224-075830-另一轮.log"
+  L="$T/repo/{{船名}}/skills/x/references/preflight-logs/20261224-064058-本批.log"
+  L_OTHER="$T/repo/{{船名}}/skills/x/references/preflight-logs/20261224-075830-另一轮.log"
   : > "$L"; : > "$L_OTHER"
   NOW="$(date +%s)"
   touch -d '2 hours ago' "$L"; touch -d '10 min ago' "$L_OTHER"

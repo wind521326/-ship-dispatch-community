@@ -40,7 +40,7 @@ ITEMS = [
     # ===== 开工前 start =====
     ("start", "all", "航次连续性", "已倒序读同类列表、核缺号/跳号/重复号/B方向；去程整数返程带B；报下一号"),
     ("start", "all", "三单全景", "当日首次登录已实际打开会议/计划/自查三类列表各读一遍、按当前航次书面报'已办/未办/停在待用户点'三行并留痕；只在书面核对里打勾不算，须真读三列表"),
-    ("start", "all", "三账号同时在线", "三号各开一个标签、三账号开工前同时登录在线待命(验证码代填自点)，用到谁切谁标签、不串行登完一个再登下一个；只登当前要用的一两个=走样"),
+    ("start", "all", "三账号同时在线", "★GF-44改口径：按token台账用browser_goto带token重载当前标签按需切号(禁连开多标签把旧账号顶成about:blank)，每次切号后回读location.href与list_tabs()落tabs.json过exec_gate.py check-tabs核对在册；验证码代填自点"),
     ("start", "all", "合办范围", "去程任一任务发现其他未办(含尚未建单)自查/会议→默认三单一次办到红线前；返程计划+自查直接合办"),
     ("start", "all", "账号分工", "填表/保存/发起/撤销只在{{大副}}(填报人)；{{船长}}只接收/参与人确认/船长审批/船长确认；参与人确认办单过程中不点、统一巡查时点（2026-12-23船长定）；普通人员视角，不脚本越权"),
     ("start", "all", "规则原文已读", "动手前已读本单据SKILL与总纲红线/红线口径，不凭记忆；发起类非红线、终止类才红线"),
@@ -108,7 +108,7 @@ def cmd_list(type_, stage):
     return 0
 
 
-def cmd_check(path):
+def cmd_check(path, type_override=None):
     text = open(path, encoding="utf-8").read()
     answered = set()
     answer_text = {}
@@ -125,13 +125,24 @@ def cmd_check(path):
     # 作答可跨多个单据/阶段，故对全部 ITEMS 的键，看作答覆盖了哪些"本次声明要办的"
     # 简化：check 时要求至少覆盖 start/submit/finish 三类各一条 + 用户自定义的
     # 由调用方在文件首行声明 "TYPE=..." "STAGE=..." 决定必答集
-    declared_type = "all"
+    # ★GF-45：原来默认 TYPE=all，豆包办单没写 TYPE 就被逼答 meeting/selfcheck 专属 6 条。
+    #   现在强制声明（文件首行 TYPE= 或 --type），禁默认 all 全量必答。
+    declared_type = ""
     declared_stage = "all"
     for ln in text.splitlines():
         if ln.startswith("TYPE="):
             declared_type = ln.split("=", 1)[1].strip()
         elif ln.startswith("STAGE="):
             declared_stage = ln.split("=", 1)[1].strip()
+    if type_override:
+        declared_type = type_override
+    if not declared_type:
+        print("🔴 办单自查闸未通过：未声明单据类型（文件首行写 TYPE=meeting|plan|selfcheck|all，或 check 传 --type <类型>）；"
+              "禁止默认 all 全量必答、把别单专属项逼成必答（GF-45）")
+        return 1
+    if declared_type not in VALID_TYPES:
+        print("🔴 办单自查闸未通过：未知单据类型 %s（须为 meeting/plan/selfcheck/all）" % declared_type)
+        return 1
     required = applicable(declared_type, declared_stage)
     missing = [(st, k) for st, k, _ in required if k not in answered]
     if missing:
@@ -205,9 +216,17 @@ STAGE=finish
     g = tempfile.NamedTemporaryFile('w', delete=False, encoding='utf-8'); g.write(good); g.close()
     b = tempfile.NamedTemporaryFile('w', delete=False, encoding='utf-8'); b.write(bad); b.close()
     w = tempfile.NamedTemporaryFile('w', delete=False, encoding='utf-8'); w.write(weak); w.close()
+    # GF-45 反例：不声明 TYPE= 须红灯（治"默认 all 白答别单 6 条"）
+    notype = """STAGE=all
+[finish] 台账+复盘=已出
+"""
+    nt = tempfile.NamedTemporaryFile('w', delete=False, encoding='utf-8'); nt.write(notype); nt.close()
+    g_notype = "\n".join(l for l in good.splitlines() if not l.startswith("TYPE="))
+    gn = tempfile.NamedTemporaryFile('w', delete=False, encoding='utf-8'); gn.write(g_notype); gn.close()
     rg = cmd_check(g.name); rb = cmd_check(b.name); rw = cmd_check(w.name)
-    os.unlink(g.name); os.unlink(b.name); os.unlink(w.name)
-    ok = (rg == 0 and rb == 1 and rw == 1)
+    rnt = cmd_check(nt.name); rov = cmd_check(gn.name, "plan")
+    os.unlink(g.name); os.unlink(b.name); os.unlink(w.name); os.unlink(nt.name); os.unlink(gn.name)
+    ok = (rg == 0 and rb == 1 and rw == 1 and rnt == 1 and rov == 0)
     print("SELFTEST PASS" if ok else "SELFTEST FAIL")
     return 0 if ok else 1
 
@@ -221,7 +240,8 @@ def main():
     if a[0] == "list" and len(a) >= 3:
         return cmd_list(a[1], a[2])
     if a[0] == "check" and len(a) >= 2:
-        return cmd_check(a[1])
+        ov = a[3] if len(a) >= 4 and a[2] == "--type" else None
+        return cmd_check(a[1], ov)
     print("未知用法，见 --help 顶部说明")
     return 2
 

@@ -778,6 +778,28 @@ def check(text):
             % ("、".join(hit[:4]), ln.strip()[:70])
         )
 
+    # ★GF-46 留痕声明不实（2026-12-24 豆包230复盘称"留痕随 909ad7b 推私有仓"，
+    #   实际 .gitignore 排除 **/references/preflight-logs/，该 commit 一条留痕都没有）：
+    #   凡复盘声称"随 <hash> 推仓"，必须真能从该 commit 查到留痕文件，否则红灯。
+    try:
+        import subprocess
+        for h in sorted(set(re.findall(r"随\s*[`']?([0-9a-f]{7,12})[`']?\s*推(?:私有仓|共有仓|两仓)", text))):
+            got = False
+            for repo in ("/workspace/{{船名}}规则包", "/workspace/ship-dispatch-shared"):
+                if not os.path.isdir(repo):
+                    continue
+                r = subprocess.run(["git", "-C", repo, "show", "--stat", "--format=", h],
+                                   capture_output=True, text=True, timeout=8)
+                if r.returncode == 0 and re.search(r"preflight-logs|\.actions|\.checklist\.md|\.manifest\.json", r.stdout):
+                    got = True
+                    break
+            if not got:
+                errors.append(
+                    "[留痕声明不实] 复盘称留痕随 %s 推仓，但该 commit 查无 preflight-logs 留痕文件"
+                    "（.gitignore 已排除 **/references/preflight-logs/）；禁把未进仓的本地留痕写成『已推仓』（GF-46）" % h)
+    except Exception:
+        pass
+
     return errors
 
 
@@ -1317,6 +1339,15 @@ def selftest():
         ok = False
     else:
         print("✅ 正例18b（办单轮含业务坑）→ 绿灯（未被误判）")
+
+    # 反例19（2026-12-24 GF-46）：复盘称留痕随 <hash> 推仓，但该 commit 查无 preflight-logs → 红灯
+    bad19 = good18b + "\n附：本轮留痕随 `0000000` 推私有仓。\n"
+    e19 = check(bad19)
+    if not any("留痕声明不实" in e for e in e19):
+        print("❌ selftest 失败：留痕声明不实样例没被拦住", e19)
+        ok = False
+    else:
+        print("✅ 反例19（留痕随空commit推仓）→ 红灯拦下（留痕声明不实）")
 
     return 0 if ok else 1
 

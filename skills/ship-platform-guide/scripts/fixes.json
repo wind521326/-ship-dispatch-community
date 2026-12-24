@@ -1168,6 +1168,36 @@
       "fix": "review_wrapup_gate.sh第415行_ROOT解析为/workspace含.docker-data海量小文件，find全树遍历致update.sh pull联动自检卡死6分34秒；加.docker-data与.git的-prune后selftest由卡死降为37秒6场景全绿，坑库GF-43落双仓",
       "file": "{{船名}}/skills/ship-platform-guide/scripts/review_wrapup_gate.sh",
       "key": "-name '.docker-data' -o -name '.git'"
+    },
+    {
+      "id": "中段门禁btn_submit表单上下文化(2026-12-24 GF-42落地)",
+      "fix": "exec_gate.py增CONTEXT_DANGEROUS按plan_edit/participant_confirm/unknown判危险键并回显按钮文案，plan_edit下btn_submit「发起」放行、participant_confirm下「审批」拦住；新增check-tabs核三账号标签在册；selftest 18/18红绿双向全过",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/exec_gate.py",
+      "key": "CONTEXT_DANGEROUS"
+    },
+    {
+      "id": "三账号标签在册与切号口径对齐(2026-12-24 GF-44)",
+      "fix": "dispatch_guard.py「三账号同时在线」条目由『三号各开一个标签』改为browser_goto带token重载当前标签禁连开多标签，配exec_gate.py check-tabs核about:blank顶替与期望账号缺席；消自查闸与现行切号闸自相矛盾",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/dispatch_guard.py",
+      "key": "GF-44改口径"
+    },
+    {
+      "id": "办单自查闸强制声明单据类型(2026-12-24 GF-45)",
+      "fix": "dispatch_guard.py cmd_check不再默认TYPE=all，缺TYPE=且无--type一律红灯，支持check <文件> --type <类型>；selftest增缺TYPE反例与--type正例，治逼答别单专属6条",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/dispatch_guard.py",
+      "key": "禁止默认 all 全量必答"
+    },
+    {
+      "id": "复盘留痕推仓声明机器核验(2026-12-24 GF-46)",
+      "fix": "review_guard.py新增[留痕声明不实]判据：凡称『随<hash>推私有仓/共有仓/两仓』即git show --stat核该commit真含preflight-logs留痕文件，查无即红；selftest反例19全过",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/review_guard.py",
+      "key": "留痕声明不实"
+    },
+    {
+      "id": "验证码图地址动作前硬闸(2026-12-24 GF-47治GP-32重犯)",
+      "fix": "新增captcha_gate.py三查probe实读ulogin.html img#Verify_codeImag的src作唯一真相、assert-url核路径前缀忽略?t=、verify核非白像素<0.5%判空图禁三刷；挂preflight_gate.sh放行纪律与doubao_route.sh第7层，selftest 5/5、闸门盘点33道",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/captcha_gate.py",
+      "key": "CAPTCHA_URL"
     }
   ]
 }

@@ -142,7 +142,11 @@ case "${1:-check}" in
     fi
     echo "[7/7] 执行中段门禁与 pre-push 钩子在位（总纲第57条：装好必须真能拦）"
     EG="$SUB/skills/ship-platform-guide/scripts/exec_gate.py"
-    [ -f "$EG" ] && python3 "$EG" --selftest >/dev/null 2>&1 && ok "exec_gate 中段门禁自检 10/10 全过" || ng "exec_gate 缺失或自检失败（中段零拦截，229B 同族必复发）"
+    [ -f "$EG" ] && python3 "$EG" --selftest >/dev/null 2>&1 && ok "exec_gate 中段门禁自检 18/18 全过（GF-42 表单上下文＋GF-44 标签在册）" || ng "exec_gate 缺失或自检失败（中段零拦截，229B 同族必复发）"
+    CG="$SUB/skills/ship-platform-guide/scripts/captcha_gate.py"
+    [ -f "$CG" ] && python3 "$CG" --selftest >/dev/null 2>&1 && ok "captcha_gate 验证码硬闸自检 5/5 全过（GF-47 治 GP-32 重犯）" || ng "captcha_gate 缺失或自检失败（验证码空图三刷必复发）"
+    DG="$SUB/skills/ship-platform-guide/scripts/dispatch_guard.py"
+    [ -f "$DG" ] && python3 "$DG" --selftest >/dev/null 2>&1 && ok "dispatch_guard 自查闸自检全过（GF-45 强制声明 TYPE）" || ng "dispatch_guard 缺失或自检失败"
     HN=0
     for R in "/workspace/{{船名}}规则包" "/workspace/ship-dispatch-shared"; do
       [ -f "$R/.git/hooks/pre-push" ] && [ -x "$R/.git/hooks/pre-push" ] && HN=$((HN+1))

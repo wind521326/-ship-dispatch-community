@@ -17,7 +17,7 @@ import tempfile
 import shutil
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-# ★GF-43 同族修（2026-12-24）：脚本经 <船名仓> 与 <船名仓>/昌汇688 两种根路径调用，
+# ★GF-43 同族修（2026-12-24）：脚本经 <船名仓> 与 <船名仓>/{{船名}} 两种根路径调用，
 #   docs/复盘 权威目录在仓根；逐级上溯到真正含 docs/复盘 的那一层，避免符号链接/子目录两种调用口径一绿一红。
 _CAND = os.path.abspath(os.path.join(HERE, "../../.."))
 ROOT = _CAND if os.path.isdir(os.path.join(_CAND, "docs", "复盘")) else os.path.abspath(os.path.join(_CAND, ".."))
