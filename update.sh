@@ -57,6 +57,16 @@ SyncMemoryFromVault(){
     IS_DOUBAO=1
     U="$HOME/.codebuddy/CODEBUDDY.md"; UR="$HOME/.codebuddy/rules/ship-dispatch-core.md"
   fi
+  # 先建四处父目录（新沙箱 ~/.codebuddy/rules 与 .codebuddy/rules 往往不存在，
+  # 原 cp -f 静默失败导致启动记忆仅 2/4、handoff_check 报"用户级/项目级规则缺失"）
+  mkdir -p "$(dirname "$U")" "$(dirname "$P")" "$(dirname "$UR")" "$(dirname "$PR")" 2>/dev/null
+  # 自动记忆索引兜底（前200行自动加载，五层保险第4层）：新沙箱缺 MEMORY.md 时由仓内模板落位
+  local MEM_TPL="$ROOT/{{船名}}/handover_shell/MEMORY.md"
+  local MEM="/root/.codebuddy/projects/workspace/memory/MEMORY.md"
+  if [ ! -f "$MEM" ] && [ -f "$MEM_TPL" ]; then
+    mkdir -p "$(dirname "$MEM")" 2>/dev/null
+    cp -f "$MEM_TPL" "$MEM" 2>/dev/null
+  fi
   [ -f "$U" ] || cp -f "$TPL/CODEBUDDY.md" "$U" 2>/dev/null
   [ -f "$P" ] || cp -f "$TPL/CODEBUDDY.md" "$P" 2>/dev/null
   [ -f "$UR" ] || cp -f "$TPL/ship-dispatch-core.md" "$UR" 2>/dev/null

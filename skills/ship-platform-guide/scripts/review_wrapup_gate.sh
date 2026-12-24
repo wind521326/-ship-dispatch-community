@@ -411,8 +411,9 @@ if [ $RC -eq 0 ]; then
   #   与 pre-push 的 check_redline_marker 取同一个「窗口内最新 .log 基名」，口径一致。
   _ROOT="$(cd "$DIR/../../../.." 2>/dev/null && pwd || pwd)"
   _LOW=$(( $(date +%s) - 43200 ))
+  # 与 pre-push 同口径：按文件名时间戳取最新，不按 mtime（clone 后 mtime 全同会选错基名）
   _NEWEST="$(find "$_ROOT" -path '*/references/preflight-logs/*.log' -newermt "@${_LOW}" 2>/dev/null \
-             | xargs -r ls -1t 2>/dev/null | head -1)"
+             | awk -F/ '{print $NF "\t" $0}' | sort -r | head -1 | cut -f2-)"
   if [ -n "$_NEWEST" ]; then
     _BASE="${_NEWEST%.log}"
     printf '%s 本轮复盘收尾闸全绿·未触红线（明确无红线收尾动作）\n' \

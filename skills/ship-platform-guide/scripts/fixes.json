@@ -1120,6 +1120,18 @@
       "fix": "wrapup_required_gate逐单成对抓到230复盘草稿在、台账无230行；补记230办单行(06:40:58-06:50:44,00:09:46,超红线1'46\",exit2)+耗时去向表(最大类=登录认证02'00\")+本超时条目，三件套齐备；草稿原貌作评估证据不改",
       "file": "{{船名}}/skills/ship-platform-guide/references/daily-time-ledger.md",
       "key": "超红线1'46"
+    },
+    {
+      "id": "火种安装链路三bug修复(install/update/auto_push·2026-12-24)",
+      "fix": "install.sh误引$HOOK_SH改$_HOOK_SH；update.sh同步启动记忆前mkdir -p四处父目录并补MEMORY.md自愈(2/4→4/4)；auto_push.sh初始化V_DIRTY并锚定GITROOT( resolve_pkg_root返船名子目录致恒NOREPO)；实测handoff_check全绿、补推检出dirty=3",
+      "file": "{{船名}}/update.sh",
+      "key": "自动记忆索引兜底"
+    },
+    {
+      "id": "定时任务口径更新·只对本助手有效(2026-12-24船长定)",
+      "fix": "总纲§6.6新增定时任务口径更新条款+启动记忆一.73：本助手每周日05:00与豆包每天23:00巡检任务只对本助手有效，不推及全体伙伴，全体仍走当场推+开工补推两层机制",
+      "file": "00-规则总纲.md",
+      "key": "这两个定时任务只对本助手有效"
     }
   ]
 }

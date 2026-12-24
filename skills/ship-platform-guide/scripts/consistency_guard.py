@@ -31,9 +31,16 @@ PITFALL_README_CANDS = [
     os.path.join(ROOT, "{{船名}}/skills/ship-platform-guide/references/pitfalls/README.md"),
     os.path.join(ROOT, "{{船名}}/skills/ship-platform-guide/references/community/pitfalls/README.md"),
     os.path.join(ROOT, "skills/ship-platform-guide/references/community/pitfalls/README.md"),
+    "/workspace/ship-dispatch-shared/community/pitfalls/README.md",
     "/workspace/ship-dispatch-community/community/pitfalls/README.md",
 ]
-GF32_FILE = "/workspace/ship-dispatch-community/community/pitfalls/规则与复盘坑.md"
+# 共享仓路径多候选探测（禁写死单一仓名：换沙箱/仓改名就断链，
+# 反例2 会因读不到坑库正解而假绿，连 publish_assets 一起被卡）；与 lib_path.sh 同口径。
+GF32_CANDS = [
+    "/workspace/ship-dispatch-shared/community/pitfalls/规则与复盘坑.md",
+    "/workspace/ship-dispatch-community/community/pitfalls/规则与复盘坑.md",
+    os.path.join(ROOT, "{{船名}}/skills/ship-platform-guide/references/community/pitfalls/规则与复盘坑.md"),
+]
 
 # 已落地机制探针：(第4段关键词, 真相源脚本, 坑库落地标记)
 LANDED = [
@@ -77,7 +84,11 @@ def check(txt, total=None, root=ROOT):
         if not re.search(r"本轮未做|留作下一轮|未落地", s4):
             continue
         sp = os.path.join(HERE, script)
-        gf = open(GF32_FILE, encoding="utf-8", errors="replace").read() if os.path.isfile(GF32_FILE) else ""
+        gf = ""
+        for cand in GF32_CANDS:
+            if os.path.isfile(cand):
+                gf = open(cand, encoding="utf-8", errors="replace").read()
+                break
         if os.path.isfile(sp) and landed_mark in gf:
             errs.append("[一致性·未落地项冲突] 第4段称『%s…本轮未做/留作下一轮』，"
                         "但真相源 %s 已存在且坑库正解已标『%s』——禁把已落地说成未落地"

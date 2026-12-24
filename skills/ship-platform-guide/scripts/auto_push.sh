@@ -1,11 +1,15 @@
 #!/bin/bash
-# 开工补推脚本（2026-12-17 用户定：改规则当场推 + 开工补推，两层零额外积分；用户明确不要定时任务）
+# 开工补推脚本（2026-12-17 用户定：改规则当场推 + 开工补推，两层零额外积分；
+# 2026-12-24 口径更新：船长单独给本助手建的码云巡检定时任务只对本助手有效，不改全体伙伴两层机制）
 # 职责：检测两仓是否有"本地已改动但未推"的内容；有则先过自检闸门、全绿才补推，红则停下报警不推（防半成品）。
 # 无改动秒退（省时省积分）。以普通操作人员视角：只做先拉后推，绝不 --force。
 # 由 update.sh pull 在开工同步末尾调用；也可单独 bash auto_push.sh 手动触发。
 set -u
 source "$(dirname "${BASH_SOURCE[0]}")/lib_path.sh"
 ROOT="$(resolve_pkg_root)"
+# resolve_pkg_root 在双仓布局下返回船名子目录（真相源），不是 git 仓根；
+# 补推检测必须锚到真实 git 仓根，否则 git status 恒报 NOREPO、开工补推形同虚设。
+GITROOT="$(git -C "$ROOT" rev-parse --show-toplevel 2>/dev/null || echo "$ROOT")"
 # 共有仓动态探测（★2026-12-21 修：原写死 /workspace/ship-dispatch-shared，
 # 实测该远端 404、现行权威名是 ship-dispatch-community → 推仓时找不到共有仓）
 SHARED=""
@@ -32,6 +36,7 @@ echo "=== 开工补推检测（本地已改动未推内容 → 自检 → 补推
 # 返回 0=有待推 1=干净；结果存入全局 V_DIRTY V_AHEAD
 need_push(){
   local D="$1"
+  V_DIRTY=0; V_AHEAD=0   # 先初始化：NOREPO 早退时调用方读 $V_DIRTY 不触发 set -u unbound variable
   [ -d "$D/.git" ] || { echo "NOREPO"; return 1; }
   V_DIRTY=$(git -C "$D" status --porcelain 2>/dev/null | wc -l)
   V_AHEAD=$(git -C "$D" rev-list --count origin/master..HEAD 2>/dev/null || echo 0)
@@ -72,7 +77,7 @@ gate_check(){
 }
 
 # 先检测两仓，都干净就秒退（各自结果立即存独立变量，避免被第二次检测覆盖）
-need_push "$ROOT";    vp=$?; VD=$V_DIRTY; VA=$V_AHEAD
+need_push "$GITROOT"; vp=$?; VD=$V_DIRTY; VA=$V_AHEAD
 need_push "$SHARED";  sp=$?; SD=$V_DIRTY; SA=$V_AHEAD
 if [ "$vp" -eq 1 ] && [ "$sp" -eq 1 ]; then
   echo "  ✅ 两仓均无本地未推改动，跳过补推（零耗时零积分）"

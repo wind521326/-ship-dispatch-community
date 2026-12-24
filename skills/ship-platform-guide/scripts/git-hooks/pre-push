@@ -39,8 +39,10 @@ D="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
 #   两枚都没有（或只有 .redline-pending）⇒ 到了红线没交卷，拦。
 check_redline_marker(){   # $1=仓根 $2=LOW $3=HIGH ；返回 0=有标记(绿) 2=缺标记(红) 3=本轮无留痕
   local dir="$1" low="$2" high="$3" newest base
+  # 按文件名时间戳取最新（YYYYMMDD-HHMMSS），不按 mtime：新沙箱 git clone 会把所有留痕
+  # mtime 统一为 clone 时刻，按 mtime 排序会与复盘收尾闸选中不同基名、造成 .no-redline 死锁。
   newest="$(find "$dir" -path '*/references/preflight-logs/*.log' -newermt "@${low}" ! -newermt "@${high}" 2>/dev/null \
-            | xargs -r ls -1t 2>/dev/null | head -1)"
+            | awk -F/ '{print $NF "\t" $0}' | sort -r | head -1 | cut -f2-)"
   [ -z "$newest" ] && return 3
   base="${newest%.log}"
   [ -f "${base}.redline-ok" ] && return 0

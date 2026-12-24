@@ -100,6 +100,10 @@ def parse_all(root):
             if not fn.endswith(".md"):
                 continue
             p = os.path.join(dirpath, fn)
+            # 复盘草稿的「### 已推到私有仓/共有仓」是整改分类标题，不是坑库条目；
+            # 纳入既有条目会与复盘草稿自身误判相似度 1.00，拦住正常复盘收尾。
+            if "/docs/复盘/" in p or p.startswith("docs/复盘/"):
+                continue
             try:
                 txt = open(p, encoding="utf-8", errors="replace").read()
             except Exception:
@@ -130,7 +134,8 @@ def main():
     else:
         print("✅ 先拉后推：本地与远端 0/0")
 
-    ents = new_entries(root)
+    ents = [b for b in new_entries(root)
+            if not re.match(r"^###\s*已推到(私有仓|共有仓)", b.split("\n")[0])]
     if not ents:
         print("✅ 本次无新增坑条目，无需查重")
         print("PASS" if not fail else "FAIL")

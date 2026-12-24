@@ -80,5 +80,5 @@ fi
 echo "=============================="
 # 装 git pre-push 钩子（2026-12-23 定：先拉后推＋改规则先过开工门，焊在 git 必经路径；见坑 GF-31）
 _HOOK_SH="$TRUTH/skills/ship-platform-guide/scripts/git-hooks/install-hooks.sh"
-[ -f "$HOOK_SH" ] && bash "$_HOOK_SH" "$TRUTH" 2>/dev/null | tail -1
+[ -f "$_HOOK_SH" ] && bash "$_HOOK_SH" "$TRUTH" 2>/dev/null | tail -1
 echo "装好了。新开一个会话说「办单」即自动加载技能；开工先读 手册柜总索引.md。"
