@@ -1,6 +1,0 @@
-# preflight 动作记录 · 航次计划-227回归 · 20261221-195143
-pull:vault
-pull:shared
-read:private:00-规则总纲.md
-read:private:skills/ship-voyage-plan/SKILL.md
-read:shared:community/README.md

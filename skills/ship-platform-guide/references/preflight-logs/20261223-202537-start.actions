@@ -1,9 +1,0 @@
-# preflight 动作记录 · start · 20261223-202537
-pull:vault
-pull:shared
-read:private:00-规则总纲.md
-read:shared:community/README.md
-read:shared:pitfalls/通用-平台机制坑.md
-read:shared:pitfalls/_index
-read:shared:dify_ready_gate:NO_DOCKER
-read:shared:dify_checklist:LOCAL:其他非常规任务:命中8条

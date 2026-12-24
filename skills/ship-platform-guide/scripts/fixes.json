@@ -1264,6 +1264,30 @@
    "fix": "docs/复盘/复盘草稿-230撤销重办全方位核验与整改-20261224.md 第4段两条当轮更正并注明更正来源（船长当轮裁决＋会话JSONL取证复核）：「待船长定夺」改为「已知差异·船长裁定允许存在」，「预离04:00系豆包自行顺延」划改并注明实为船长本人给定；daily-time-ledger.md 230行同一处错口径同步更正",
    "file": "/workspace/{{船名}}规则包/docs/复盘/复盘草稿-230撤销重办全方位核验与整改-20261224.md",
    "key": "★2026-12-24 12:5x 当轮更正"
+  },
+  {
+   "id": "GF-52闸门盲区通则+GF-53手改公共共建区真名进仓(2026-12-24 230轮·发布验收撞真名残留)",
+   "fix": "①新坑GF-52（闸门自身有盲区＝整改核不全：盲区要当场补闸门，不能只当轮绕过）＋GF-53（手改公共共建区文档＝绕过真相源＋真名进公开仓＋下一轮被覆盖）落规则与复盘坑篇；②公开仓顶层community/README.md的「二之六」节真名「{{船长}}船长」换占位符、私有源references/community/README.md补同一节并与公开仓顶层逐字一致；③双写闸门dual_write_parity.py的公开仓内部同版段从只查坑库一对扩为两组配对（新增community/*.md↔skills/…/references/community/*.md），selftest补场景6（共建区文档两处不同版→必红）回测6/6；④总纲新增第61条《公共共建区规矩文档的同步路径：私有源先行，公开仓顶层是派生产物》五条硬规矩",
+   "file": "{{船名}}/skills/ship-platform-guide/references/pitfalls/规则与复盘坑.md",
+   "key": "GF-52 闸门自身有盲区"
+  },
+  {
+   "id": "双写闸门补共建区文档镜像对+selftest场景6(2026-12-24 GF-52配套)",
+   "fix": "dual_write_parity.py 新增 PUBLIC_INTERNAL_PAIRS 配对表（坑库一对＋公共共建区文档一对），check_public_internal 由「只查坑库」扩为「两组配对」；selftest 场景6 造「community/README.md 与 skills/…/references/community/README.md 不同版」反例，断言必红；本轮实测6/6通过",
+   "file": "{{船名}}/skills/ship-platform-guide/scripts/dual_write_parity.py",
+   "key": "PUBLIC_INTERNAL_PAIRS"
+  },
+  {
+   "id": "私有源community/README补二之六节+公开仓两处逐字对齐(2026-12-24 GF-53配套)",
+   "fix": "私有源 references/community/README.md 补「二之六、★两单口径不齐的处置·口径的证据责任在助手」节（占位符版，禁真名）；公开仓顶层 community/README.md 与 skills/ship-platform-guide/references/community/README.md 用 gen_desens.py 生成器产物逐字替换；实测私有源脱敏后与公开仓顶层逐字一致、两处公开仓 README 同版、公开仓实名残留0处",
+   "file": "{{船名}}/skills/ship-platform-guide/references/community/README.md",
+   "key": "二之六、★两单口径不齐的处置"
+  },
+  {
+   "id": "TM-05生成器加目录级排除+公开仓补.gitignore(2026-12-24 230轮·发现105个留痕已入库)",
+   "fix": "①gen_desens.py 新增 EXCLUDE_DIRS={'references/preflight-logs','.local'}，遍历段按目录名整棵子树跳过（不逐文件判，避免漏网）；②公开仓新建 .gitignore：排除 **/references/preflight-logs/、**/references/sensitive-terms.local.json、.local/；③新坑TM-05立脱敏与还原坑篇（生成器不继承.gitignore⇒本机操作轨迹被带进公开仓，两套排除机制只取交集须改并集）；④历史遗留105个已入库留痕不擅自批量删（破坏性动作先报数与来源、请船长定夺，要删优先git rm保留历史可回滚）",
+   "file": "{{船名}}/skills/ship-platform-guide/scripts/gen_desens.py",
+   "key": "EXCLUDE_DIRS"
   }
  ]
 }

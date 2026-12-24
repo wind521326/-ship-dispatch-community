@@ -188,20 +188,45 @@ def check_content(desens_dir, public):
     return bad, miss, rows, len(seen)
 
 
+# ★2026-12-24 GF-52 新增：公开仓内部同版配对表（GF-52 闸门盲区通则配套）。
+#   原先只查「community/pitfalls ↔ skills/…/references/pitfalls」一对，
+#   导致「community/*.md ↔ skills/…/references/community/*.md」这一对无人管——
+#   本轮实犯：私有源真相源没改、只手改公开仓顶层 community/README.md，
+#   且写入真名，publish 验收才报实名残留（而错版本身闸门从不报）。
+#   每对 = (公开侧目录A的glob, 公开侧目录B的glob, 标签)
+PUBLIC_INTERNAL_PAIRS = [
+    (os.path.join('community', 'pitfalls'),
+     os.path.join('skills', 'ship-platform-guide', 'references', 'pitfalls'),
+     '坑库'),
+    (os.path.join('community'),
+     os.path.join('skills', 'ship-platform-guide', 'references', 'community'),
+     '公共共建区文档'),
+]
+
+
 def check_public_internal(public):
-    """公开仓内部两处坑库必须同版（P0-1：31 条 vs 25 条而闸门不报）。"""
-    a = os.path.join(public, 'community', 'pitfalls')
-    b = os.path.join(public, 'skills', 'ship-platform-guide', 'references', 'pitfalls')
-    if not (os.path.isdir(a) and os.path.isdir(b)):
-        return 0, []
+    """公开仓内部两处必须同版。
+
+    P0-1：坑库 31 条 vs 25 条而闸门不报。
+    GF-52：公共共建区顶层文档（community/*.md）与生成器镜像
+    （skills/…/references/community/*.md）这一对原先无人管，导致
+    「只手改公开仓顶层、漏改私有真相源」这类错版长期滞留且真名进仓。
+    """
     rows = []
-    for f in sorted(glob.glob(os.path.join(a, '*.md'))):
-        base = os.path.basename(f)
-        q = os.path.join(b, base)
-        if not os.path.isfile(q):
-            rows.append((base, "第二处缺失"))
-        elif md5(f) != md5(q):
-            rows.append((base, first_diff_line(f, q)))
+    for rel_a, rel_b, label in PUBLIC_INTERNAL_PAIRS:
+        a = os.path.join(public, rel_a)
+        b = os.path.join(public, rel_b)
+        if not (os.path.isdir(a) and os.path.isdir(b)):
+            continue
+        pat_a = '*.md' if rel_a.endswith('community') else '*.md'
+        for f in sorted(glob.glob(os.path.join(a, pat_a))):
+            base = os.path.basename(f)
+            q = os.path.join(b, base)
+            tag = '%s：%s' % (label, base)
+            if not os.path.isfile(q):
+                rows.append((tag, "第二处缺失（%s）" % rel_b))
+            elif md5(f) != md5(q):
+                rows.append((tag, first_diff_line(f, q)))
     return len(rows), rows
 
 
@@ -230,16 +255,16 @@ def check_core(vault, public, strict):
         if not os.environ.get("DWP_DESENS_DIR"):
             shutil.rmtree(desens, ignore_errors=True)
 
-    print("\n=== ③ 公开仓内部同版（community/pitfalls ↔ skills/…/references/pitfalls）===")
+    print("\n=== ③ 公开仓内部同版（坑库 + 公共共建区文档 两组配对）===")
     n, rows = check_public_internal(public)
     for base, why in rows[:10]:
         print("  ❌ %s —— %s" % (base, why))
     if n:
-        print("  ❌ 公开仓内部两份坑库不同版 %d 篇（读到旧版即按旧口径办单）" % n)
+        print("  ❌ 公开仓内部不同版 %d 篇（读到旧版即按旧口径办单；GF-53：共建区手改须先改私有真相源）" % n)
         if strict:
             fatal = True
     else:
-        print("  ✅ 两处坑库同版")
+        print("  ✅ 两处坑库同版 + 公共共建区文档同版")
 
     if fatal:
         print("\n🔴 双写一致性未通过%s" % ("（--strict 硬红，禁止发布）" if strict else ""))
@@ -257,11 +282,15 @@ def selftest():
     p = os.path.join(v, '测试船', 'skills', 'ship-platform-guide', 'references', 'community')
     os.makedirs(p)
     for sub in ['community/pitfalls', 'skills/ship-platform-guide/references/pitfalls',
-                'skills/ship-platform-guide/scripts', 'agents/_共用', 'skills/ship-x']:
+                'skills/ship-platform-guide/scripts', 'agents/_共用', 'skills/ship-x',
+                'skills/ship-platform-guide/references/community']:
         os.makedirs(os.path.join(q, sub), exist_ok=True)
         os.makedirs(os.path.join(d, sub), exist_ok=True)
     open(os.path.join(p, 'README.md'), 'w').write('同一内容\n')
     open(os.path.join(q, 'community', 'README.md'), 'w').write('同一内容\n')
+    # GF-52/GF-53：共建区文档的生成器镜像也落同版（场景6 反例源）
+    open(os.path.join(q, 'skills', 'ship-platform-guide', 'references', 'community', 'README.md'),
+         'w').write('同一内容\n')
 
     def _w(root, rel, txt):
         fp = os.path.join(root, rel)
@@ -325,6 +354,15 @@ def selftest():
         print("  ✅ 场景5 非 strict 只警告不拦（兼容其它助手）")
     else:
         print("  ❌ 场景5 非 strict 也拦了（会误伤别人）"); ok = False
+
+    # GF-52/GF-53 场景6：公共共建区文档两处不同版（手改公开仓顶层、镜像没跟）→ 应红
+    _w(q, os.path.join('skills', 'ship-platform-guide', 'references', 'community', 'README.md'),
+       '同一内容\n手改漏同步\n')
+    print("\n--- 场景6 共建区文档两处不同版 → 应红（GF-52/GF-53）")
+    if check_core(v, q, strict=True) == 1:
+        print("  ✅ 场景6 共建区文档不同版 → 红（GF-52/GF-53 拦得住）")
+    else:
+        print("  ❌ 场景6 共建区文档不同版没拦住"); ok = False
 
     os.environ.pop('DWP_DESENS_DIR', None)
     shutil.rmtree(T, ignore_errors=True)

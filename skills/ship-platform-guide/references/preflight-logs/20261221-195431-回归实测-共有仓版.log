@@ -1,5 +1,0 @@
-# preflight 动作记录 · 回归实测-共有仓版 · 20261221-195431
-pull:vault
-pull:shared
-read:private:00-规则总纲.md
-read:shared:community/README.md

@@ -1,6 +1,0 @@
-# preflight 动作记录 · 返程西口0830航次计划 · 20261222-052540
-pull:vault
-pull:shared
-read:private:00-规则总纲.md
-read:private:skills/ship-voyage-plan/SKILL.md
-read:shared:community/README.md
