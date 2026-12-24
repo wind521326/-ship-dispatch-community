@@ -1288,6 +1288,12 @@
    "fix": "①gen_desens.py 新增 EXCLUDE_DIRS={'references/preflight-logs','.local'}，遍历段按目录名整棵子树跳过（不逐文件判，避免漏网）；②公开仓新建 .gitignore：排除 **/references/preflight-logs/、**/references/sensitive-terms.local.json、.local/；③新坑TM-05立脱敏与还原坑篇（生成器不继承.gitignore⇒本机操作轨迹被带进公开仓，两套排除机制只取交集须改并集）；④历史遗留105个已入库留痕不擅自批量删（破坏性动作先报数与来源、请船长定夺，要删优先git rm保留历史可回滚）",
    "file": "{{船名}}/skills/ship-platform-guide/scripts/gen_desens.py",
    "key": "EXCLUDE_DIRS"
+  },
+  {
+   "id": "review_guard分类栏判据三处修+selftest补场景20/20b/20c(2026-12-24 GF-52配套)",
+   "fix": "①栏标题行纳入判定（原 continue 跳过⇒推仓留痕写在标题里等于没写）；②整栏无真推仓留痕即报红（原只有命中 NON_PUSH_ACTIONS 才红⇒'立坑/写规则'这类本身非推仓动作的内容全逃逸）；③栏名本身不算留痕（'已推到X仓'是标签不是证据，剥离后仍需动作+对象才算真留痕）；④非推仓动作词排除文件名上下文（坑库文件名'脱敏与还原.md'里的'还原'不是动作）；⑤NO_PUSH_DECL 收紧（删'无需新增'这类模糊词）；⑥selftest 补场景20（两栏均无留痕必红）/20b（留痕在标题行不误杀）/20c（文件名含动作词不误杀），主合规样例与bad17样例按新口径补真推仓留痕，回测 SELFTEST PASS",
+   "file": "{{船名}}/skills/ship-platform-guide/scripts/review_guard.py",
+   "key": "classify_genuineness_errors"
   }
  ]
 }

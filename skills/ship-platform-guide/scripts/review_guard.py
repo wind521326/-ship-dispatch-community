@@ -149,7 +149,12 @@ REAL_PUSH_WORDS = ["push", "推送", "推到", "推至", "已推", "提交到仓
                    "推共享", "推私有", "推共有", "双写到仓", "推到 shared", "推到 vault"]
 NON_PUSH_ACTIONS = ["回退", "撤销", "还原", "checkout", "核验", "核对", "改回",
                     "工作区", "HEAD", "在位", "清零", "定时任务", "回版本"]
-NO_PUSH_DECL = ["无推仓", "无推送", "无新增推仓", "本次无推仓", "本轮无推仓", "未推仓", "无需新增"]
+# ★2026-12-24 GF-52 修：删掉「无需新增」——它太模糊，反例9那栏写「无新推内容——
+#   本次为回退到已推的版本A，版本A口径此前已在共有仓，无需新增」就能蒙过：
+#   那句"此前已在共有仓"是真推仓的**过去式**，本轮其实没推。
+#   保留的是**明确声明"本栏没有推仓动作"**的词。
+NO_PUSH_DECL = ["无推仓", "无推送", "无新增推仓", "本次无推仓", "本轮无推仓", "未推仓",
+                "本次无推", "本轮无推", "无新增推送"]
 
 # ★自定义段名检测（2026-12-21 用户"复盘不符合，重做"追问后定）：
 # 上一轮复盘写成"## 四段式复盘"大标题 + 自造段名"已落地的写回落点""闸门与推送"，
@@ -235,15 +240,47 @@ def classify_measures(seg3):
             break
         if any(w in s for w in CLASSIFY_SHARED):
             cur = shared
+            # ★2026-12-24 GF-52 修：栏标题行本身也要计入判定——推仓留痕常写在
+            #   标题里（「已推到私有仓措施（提交 abc123 已 push）」），原先整行 continue
+            #   跳过 ⇒ 真留痕被吞、明明推了仓却报「名实不符」。
+            if len(s) > len("已推到共有仓"):
+                cur.append(s)
             continue
         if any(w in s for w in CLASSIFY_PRIVATE):
             cur = private
+            if len(s) > len("已推到私有仓"):
+                cur.append(s)
             continue
         if cur is None or not s:
             continue
         # 编号条目：①②③ / 1./2. / 一、二、 / - 开头，或标题后第一行描述
         cur.append(s)
     return shared, private
+
+
+_FILE_EXT = (".md", ".py", ".sh", ".json", ".js", ".txt", ".log", ".yaml", ".yml", ".zip")
+
+
+def _is_filename_ctx(text, word):
+    """判断 word 是否出现在文件名上下文里（如 `脱敏与还原.md`、`pitfalls/应急演习.md`）。
+
+    判据：word 之后紧跟路径分隔符或已知扩展名 ⇒ 属文件名而非动作。
+    """
+    start = 0
+    while True:
+        i = text.find(word, start)
+        if i < 0:
+            return False
+        after = text[i + len(word):]
+        if after.startswith(_FILE_EXT) or after.startswith("/"):
+            return True
+        # 词紧跟在路径中（如 pitfalls/还原.md）
+        before = text[max(0, i - 12):i]
+        if "/" in before and not before.rstrip().endswith(("。", "，", "、")):
+            tail = before.rsplit("/", 1)[-1]
+            if tail:
+                return True
+        start = i + 1
 
 
 def classify_genuineness_errors(seg3):
@@ -257,14 +294,29 @@ def classify_genuineness_errors(seg3):
             continue
         body = "\n".join(lines)
         plain = strip_quotes_and_bold(body)
-        # 如实声明本栏无推仓（如"本次无推仓动作，仅本地回退"）→ 合法，放过
+        # ★2026-12-24 GF-52 修：栏名里的「已推到X仓」是**栏名本身**、不是推仓留痕。
+        #   标题行纳入判定后，栏名会把固定文案「推到」算成证据 ⇒ 整栏无真推仓也判绿。
+        #   正确口径：留痕必须是**动作+对象**（如「提交 abc123 已 push 至 origin/master」），
+        #   单独一个「已推到共有仓」只是分类标签。
+        # 只剥离**完整短语**形式的栏名（"已推到共有仓/已推到私有仓"），
+        # 裸词"推到/推至"若出现在别的语境（如「推至 origin/master」）仍是真留痕。
+        for _label in ("本次整改措施·已推到共有仓", "已推到共有仓措施", "已推到私有仓措施",
+                       "已推到共有仓", "已推到私有仓"):
+            plain = plain.replace(_label, "〔栏名〕")
+        # ★2026-12-24 GF-52 修：非推仓动作词要**排除文件名上下文**——
+        #   坑库文件名「脱敏与还原.md」里的"还原"是文件名、不是动作，
+        #   原实现按子串匹配 ⇒ 私有仓栏只要提到这个坑库文件就被判"拿回退动作充数"。
+        #   规则：词后面紧跟扩展名/路径分隔符 ⇒ 属文件名，不算动作命中。
+        bad = [w for w in NON_PUSH_ACTIONS if w in plain and not _is_filename_ctx(plain, w)]
+        # ★2026-12-24 GF-52 修：声明豁免的优先级——
+        #   原实现「声明无推仓」直接放过，于是反例9那栏写着「无需新增」+「本次为回退到
+        #   已推的版本A」也能蒙过（那句"版本A此前已在共有仓"是真推仓的**过去式**，
+        #   本轮其实没推）。正确口径：**先看有没有拿非推仓动作充数**，有则必红；
+        #   没有非推仓动作词时，「如实声明本栏无推仓」才合法放过。
+        # 明确声明"本栏无推仓动作" → 合法放过（此时栏里出现回退/核验等词是应该的，
+        #   因为这栏讲的正是本地动作）；非明确声明才走下面的 bad 判定。
         if any(w in plain for w in NO_PUSH_DECL):
             continue
-        # 有真推仓留痕 → 合法
-        if any(w in plain for w in REAL_PUSH_WORDS):
-            continue
-        # 剩下的：列了措施、无真推仓留痕、又没声明无推仓 → 看是不是拿非推仓动作充数
-        bad = [w for w in NON_PUSH_ACTIONS if w in plain]
         if bad:
             errs.append(
                 f"[分类栏名实不符] 「已推到{col_name}措施」栏列的是本地回退/核验/改配置"
@@ -273,6 +325,24 @@ def classify_genuineness_errors(seg3):
                 f"确实没推仓就写「本次无推仓动作（本轮为回退/核验，无新增推仓）」，"
                 f"禁止拿回退动作充数（2026-12-21 用户定）"
             )
+            continue
+        # 有真推仓留痕 → 合法
+        if any(w in plain for w in REAL_PUSH_WORDS):
+            continue
+        # 剩下的：列了措施、无真推仓留痕、又没声明无推仓 → 报红。
+        # ★2026-12-24 GF-52 修：原实现只有命中 NON_PUSH_ACTIONS（回退/核验/…）才红，
+        #   而「立坑/写规则/补必列项」这类**本身就不是推仓动作**的内容完全逃逸——
+        #   实测两栏一条 push 词都没有也判「无错」，等于该判据形同虚设。
+        #   正确口径：**栏名是「已推到X仓措施」，就必须是推仓动作**；不是推仓动作
+        #   就该归到「本地自检、不推仓」或如实声明「本次无推仓动作」。
+        errs.append(
+            f"[分类栏名实不符] 「已推到{col_name}措施」栏没有一条真推仓留痕"
+            f"（真推仓留痕须含 push/推送/推到/推至/提交到仓/推共享/推私有…）"
+            f"——标签名不副实、为过闸凑格式。"
+            f"确实没推仓就写「本次无推仓动作（本轮为回退/核验，无新增推仓）」；"
+            f"本地自检留痕须标「本地自检、不推仓」，禁混列冒充已推"
+            f"（2026-12-21 用户定；2026-12-24 GF-52 修判据覆盖面）"
+        )
     return errs
 
 
@@ -821,10 +891,10 @@ def selftest():
 1. 本次耗时：{TSPAN}；环节：写回00:03:00｜打包00:02:00；登录无。
 2. 复盘发现：软约束走样，属返工成本。
 3. 已落地整改与提速：
-本次整改措施·已推到共有仓：
+本次整改措施·已推到共有仓（提交 `b389d7e` 已 push 至 `origin/master`）：
 1. 把回核改成脚本闸门，红灯发不出去。
 2. 第3段格式规范推共有仓，双写实名侧。
-已推到私有仓措施：
+已推到私有仓措施（提交 `3ce740a` 已 push 至 `origin/master`）：
 1. 本船时限台账补记本次用时，实名侧留存。
 - 已写进硬规矩，可核实：00-规则总纲.md §7.5 第4条 → 两仓；闸门实测（本地自检、不推仓）全过。
 4. 未落地项及理由：无。
@@ -993,7 +1063,13 @@ def selftest():
         print(f"✅ 违规样例(分类栏名实不符·回退充数) → 红灯（拦住 {len(e9)} 处）")
         for e in e9[:6]: print("   ", e)
     # 合规样例9b：如实声明"本次无推仓动作"，不该被名实不符误判
+    # ★2026-12-24 GF-52 修：合规样例两栏都要**明确声明**无推仓——
+    #   原样例只在私有仓栏声明，��有仓栏写「无需新增」这种含混表述；
+    #   而「已推到X仓措施」这个栏名本身就承诺了"推过"，栏下写含混话＝名实不符，
+    #   判红是对的。合规示范应当把两栏都写成明确声明。
     good9b = bad9.replace(
+        "无新推内容——本次为回退到已推的版本A，版本A口径此前已在共有仓，无需新增。",
+        "本次无推仓动作（本轮为回退/核验，无新增推仓）；版本A口径此前已在共有仓，本轮无需重复推送。").replace(
         "①文件回版本A：git checkout 撤销 vault 三文件+shared 四文件；核验关键词清零。\n②定时任务回版本A：改回每7天保鲜；去掉措辞还原。\n③核验：两仓工作区干净、HEAD=origin 一致、交付物在位、台账闸过。",
         "本次无推仓动作（本轮为回退/核验，无新增推仓）；真整改已双写推共有仓，见上组。")
     e9b = check(good9b)
@@ -1271,9 +1347,9 @@ def selftest():
         "② 混列实名与脱敏文件未标仓，属复盘格式走样，分不清推到哪里。\n"
         "③ 闸门实测与推仓动作混列冒充已推仓，属漏标走样。\n"
         "3. 已落地整改与提速：\n"
-        "本次整改措施·已推到共有仓：\n"
+        "本次整改措施·已推到共有仓（提交 `b389d7e` 已 push 至 `origin/master`）：\n"
         "一、把落点标仓写进 community 脱敏公共仓。\n"
-        "已推到私有仓措施：\n"
+        "已推到私有仓措施（提交 `3ce740a` 已 push 至 `origin/master`）：\n"
         "一、总纲立一条。\n"
         "   已写进硬规矩，可核实：总纲〔锚点:RG-TEST〕、rules-source.json 的 timing 键、dispatch_guard.py；闸门实测全过。\n"
         "4. 未落地项及理由：某项待定。\n"
@@ -1348,6 +1424,60 @@ def selftest():
         ok = False
     else:
         print("✅ 反例19（留痕随空commit推仓）→ 红灯拦下（留痕声明不实）")
+
+    # ★2026-12-24 GF-52 新增三场景（本轮闸门自身缺陷的三处修）：
+    #   反例20：两栏都没真推仓留痕（原实现只命中 NON_PUSH_ACTIONS 才红 ⇒ 逃逸）
+    #   正例20b：推仓留痕写在**栏标题行**里（原先标题行被 continue 跳过 ⇒ 留痕被吞）
+    #   正例20c：坑库文件名「脱敏与还原.md」里的"还原"不算非推仓动作（文件名≠动作）
+    base20 = """【复盘行动 · 测试】
+1. 本次耗时：{TSPAN}；环节：无。
+2. 复盘发现：某机制坑复现，属执行走样。
+3. 已落地整改与提速：
+{PRIV}
+4. 未落地项及理由：无。
+
+三单全景待办（当前航次224，会议结束14:38、预计离泊16:45）：
+- 航次会议：已办，会议结束时间14:38。
+- 航次计划：停在红线前，预计离泊时间16:45。
+- 开航前自查：未办（尚未填报，无不适用项数）。"""
+    priv_nopush = """本次整改措施·已推到共有仓：
+一、新坑 `GF-51` 写入 `pitfalls/规则与复盘坑.md`，正解四款。
+已推到私有仓措施：
+一、总纲写入第 60 条，四条硬规矩。
+二、必列项补三条。"""
+    e20 = check(base20.replace("{PRIV}", priv_nopush).format(TSPAN=TSPAN))
+    if not any("名实不符" in e for e in e20):
+        print("❌ selftest 失败：两栏无真推仓留痕却没被拦住（GF-52 修判据覆盖面）")
+        ok = False
+    else:
+        print("✅ 反例20（两栏均无真推仓留痕）→ 红灯拦下（名实不符）")
+
+    priv_title_push = """本次整改措施·已推到共有仓（提交 `b389d7e` 已 push 至 `origin/master`）：
+一、新坑 `VP-17` 写入 `pitfalls/航次计划.md`。
+已推到私有仓措施（提交 `3ce740a` 已 push 至 `origin/master`）：
+一、总纲写入第 60 条。
+二、必列项补三条。"""
+    e20b = check(base20.replace("{PRIV}", priv_title_push).format(TSPAN=TSPAN))
+    if any("名实不符" in e for e in e20b):
+        print("❌ selftest 失败：推仓留痕写在栏标题行被判红（GF-52 修标题行被吞）")
+        for e in e20b:
+            if "名实不符" in e: print("   ", e[:160])
+        ok = False
+    else:
+        print("✅ 正例20b（推仓留痕写在栏标题行）→ 绿灯（未被误判）")
+
+    priv_filename = """本次整改措施·已推到共有仓（提交 `b389d7e` 已 push 至 `origin/master`）：
+一、新坑 `TM-05` 写入 `pitfalls/脱敏与还原.md`，正解五款。
+已推到私有仓措施（提交 `3ce740a` 已 push 至 `origin/master`）：
+一、新坑写入 `pitfalls/脱敏与还原.md`。"""
+    e20c = check(base20.replace("{PRIV}", priv_filename).format(TSPAN=TSPAN))
+    if any("名实不符" in e for e in e20c):
+        print("❌ selftest 失败：文件名「脱敏与还原.md」被判成非推仓动作（GF-52 修文件名上下文）")
+        for e in e20c:
+            if "名实不符" in e: print("   ", e[:160])
+        ok = False
+    else:
+        print("✅ 正例20c（坑库文件名含「还原」不算动作）→ 绿灯（未被误判）")
 
     return 0 if ok else 1
 

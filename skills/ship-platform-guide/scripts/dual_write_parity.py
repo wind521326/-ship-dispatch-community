@@ -11,8 +11,12 @@
      为什么必须过脱敏：两仓正常的"差异"是船名与人名替换、技能前缀改名，直接比字节会把
      一批正常文件全报红，天天红就没人看了。
      过脱敏后仍不同＝真漂移。
-  ③ 公开仓内部同版：community/pitfalls ↔ skills/ship-platform-guide/references/pitfalls
-     （2026-12-23 实测：一份 31 条、一份 25 条，差 6 条而闸门不报——P0-1）。
+  ③ 公开仓内部同版（两组配对）：
+     (a) community/pitfalls ↔ skills/ship-platform-guide/references/pitfalls
+         （2026-12-23 实测：一份 31 条、一份 25 条，差 6 条而闸门不报——P0-1）
+     (b) community/*.md ↔ skills/ship-platform-guide/references/community/*.md
+         （2026-12-24 新增 GF-52/GF-53：原只查 (a)，导致「只手改公开仓顶层、
+         漏改私有真相源」这类错版长期滞留且真名进仓）
   ④ 脚本目录对账：私有 scripts/ 下每个脚本，公开仓必须有且（脱敏后）同版。
 
 退出码：0 通过 / 1 红 / 2 用法错
