@@ -1300,6 +1300,12 @@
       "fix": "总纲『本地共有仓副本路径禁写死·一律自动探测』条补正：ship-dispatch-shared 是已删除 Gitee 旧仓名(404不存在)，对外汇报/复盘/台账/规则一律用现行权威名 ship-dispatch-community；本机即便存在沿用旧名的本地副本目录也须表述为『本地副本目录、remote 指向 ship-dispatch-community』、目录名≠仓名；更正 2026-12-23 复盘第4段『本机共有仓目录为 ship-dispatch-shared／探测名单未含 ship-dispatch-shared』错口径；两仓 fixes.json 补录",
       "file": "{{船名}}/00-规则总纲.md",
       "key": "目录名不等于仓名"
+    },
+    {
+      "id": "办单·轮机部2027年1月月度计划三坑落库(YP-04/GP-34/GF-54，2026-12-24)",
+      "fix": "月度计划明细批量注入三处控件契约(xm-select逐人async点击+保存后value变JSON数组按uuid片段判断+保存后查询刷新核对)落YP-04；captcha_gate assert-url相对/绝对URL口径差落GP-34；exec_gate check-click白名单未覆盖月度计划按钮落GF-54；三处坑库镜像索引137→140条、pitfall_index_guard 50项全绿",
+      "file": "community/pitfalls/月度维护.md",
+      "key": "YP-04 月度计划明细批量注入的三处控件契约"
     }
   ]
 }
