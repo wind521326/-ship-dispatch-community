@@ -1129,9 +1129,27 @@
     },
     {
       "id": "定时任务口径更新·只对本助手有效(2026-12-24船长定)",
-      "fix": "总纲§6.6新增定时任务口径更新条款+启动记忆一.73：本助手每周日05:00与豆包每天23:00巡检任务只对本助手有效，不推及全体伙伴，全体仍走当场推+开工补推两层机制",
+      "fix": "总纲§6.6新增定时任务口径更新条款+启动记忆一.73：本助手环境仅1个每周日05:00巡检定时任务(ID 18697605)只对本助手有效，豆包每天23:00仅为交付话术非本环境定时任务；不推及全体伙伴，全体仍走当场推+开工补推两层机制；10:52据船长指正与automation_list实测更正「两个定时任务」错口径",
       "file": "00-规则总纲.md",
-      "key": "这两个定时任务只对本助手有效"
+      "key": "只对本助手有效"
+    },
+    {
+      "id": "闸门新沙箱clone后取数口径对齐(2026-12-24)",
+      "fix": "pre-push与review_wrapup_gate取窗口内最新.log由mtime改为按文件名YYYYMMDD-HHMMSS时间戳排序，消除clone后mtime全同导致写.no-redline与检查不同基名的死锁；pre-push selftest四场景全过",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/git-hooks/pre-push",
+      "key": "按文件名时间戳取最新"
+    },
+    {
+      "id": "写坑前置闸排除复盘分类标题(2026-12-24)",
+      "fix": "pitfall_add_gate.parse_all跳过docs/复盘/且new_entries过滤『### 已推到私有仓/共有仓』分类标题，消除复盘草稿分类标题被误判坑库重复写1.00的假红",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/pitfall_add_gate.py",
+      "key": "复盘草稿的「### 已推到私有仓/共有仓」是整改分类标题"
+    },
+    {
+      "id": "一致性闸共享仓路径多候选(2026-12-24)",
+      "fix": "consistency_guard.py将GF32_FILE硬编码单路径改为GF32_CANDS多候选并补ship-dispatch-shared的README候选，消除换沙箱读不到坑库正解致反例2假绿、卡住publish_assets的缺陷；selftest四场景全过",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/consistency_guard.py",
+      "key": "GF32_CANDS"
     }
   ]
 }
