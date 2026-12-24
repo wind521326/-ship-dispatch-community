@@ -1296,9 +1296,9 @@
       "key": "classify_genuineness_errors"
     },
     {
-      "id": "纠口径·ship-dispatch-shared 是已删旧仓名、禁当现行仓名或本机副本目录名引用(2026-12-24{{船长}}纠正)",
+      "id": "纠口径·ship-dispatch-shared 是已删旧仓名、禁当现行仓名或本机副本目录名引用(2026-12-24船长纠正)",
       "fix": "总纲『本地共有仓副本路径禁写死·一律自动探测』条补正：ship-dispatch-shared 是已删除 Gitee 旧仓名(404不存在)，对外汇报/复盘/台账/规则一律用现行权威名 ship-dispatch-community；本机即便存在沿用旧名的本地副本目录也须表述为『本地副本目录、remote 指向 ship-dispatch-community』、目录名≠仓名；更正 2026-12-23 复盘第4段『本机共有仓目录为 ship-dispatch-shared／探测名单未含 ship-dispatch-shared』错口径；两仓 fixes.json 补录",
-      "file": "00-规则总纲.md",
+      "file": "{{船名}}/00-规则总纲.md",
       "key": "目录名不等于仓名"
     }
   ]
