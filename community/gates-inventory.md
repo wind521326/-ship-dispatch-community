@@ -4,11 +4,15 @@
 
 | 闸门 | 层级 | 拦截哪类办单错误 / 备查用途 |
 |---|---|---|
+| `actual_time_guard.py` | 必经 | 台账实算超红线却靠草稿回避『超时』字样绕过三件套（豆包230 P0-①） |
 | `checklist_gap_gate.py` | 必经 | 复盘点了漏点却没补进对应单据必列项清单（只写下次注意） |
+| `consistency_guard.py` | 必经 | 复盘草稿引用坑库条数/未落地项与真相源已落地事实自相矛盾（豆包230 P0-③） |
 | `dify_checklist_gate.sh` | 必经 | 开工门只探活不调用工作流出办单前清单＋坑库命中 |
 | `dify_ready_gate.sh` | 必经 | 开工不报 Dify 核对工具三态（NEED_BUILD/NO_DOCKER 静默漏报） |
 | `dify_report_gate.py` | 必经 | 复盘漏报 Dify 三态或与开工门留痕不一致 |
 | `dispatch_guard.py` | 必经 | 办单收尾漏答必答核对项（口述规则进硬规矩等） |
+| `draft_dir_guard.py` | 备查 | 复盘草稿双目录并存致成对校验只扫一处、漏记难查（豆包230 P2-⑦） |
+| `exec_gate.py` | 必经 | 开工门清单的机器执行段：JS语法/三引号换行、按钮白名单(禁同名A空壳与误点btn_submit)、跨frame结果fail空（229B五坑中段拦截） |
 | `fix_guard.py` | 必经 | 汇报声称已落地 N 项整改但 fixes.json 无对应 key 真在真相源 |
 | `gates_inventory_guard.py` | 备查 | 本盘点闸：守住第50条，未登记拦截对象/备查件混入必经路径即红 |
 | `ledger_guard.sh` | 必经 | 时间台账两仓追加黏行、放错位置、字段残缺 |
@@ -31,7 +35,7 @@
 | `rule_guard.sh` | 必经 | 改规则后旧口径残留、同一规则多处并存 |
 | `shared_guard.py` | 必经 | 公共仓路径写死单名、换端改名即断链或推错旧仓 |
 | `time_budget_guard.py` | 必经 | 办单超红线仍主观判断快不快、无返工当高效 |
-| `wrapup_required_gate.sh` | 必经 | 只报状态、压根没写复盘就停手 |
+| `wrapup_required_gate.sh` | 必经 | 只报状态、压根没写复盘就停手；台账漏记整单/缺整份草稿（按航次·单据名逐单成对） |
 | `auto_push.sh` | 备查（本沙箱无此件） | 开工补推未推改动（全绿才推） |
 | `collab_check.sh` | 备查（本沙箱无此件） | 第二账号接入核验 |
 | `contract_probe.js` | 备查（本沙箱无此件） | 表单控件契约前置探针 |
@@ -54,4 +58,4 @@
 | `session_timing.py` | 备查（本沙箱无此件） | 会话真实耗时与登录次数取证 |
 | `sync_rules.sh` | 备查（本沙箱无此件） | 改规则一键联动与全套自检 |
 
-合计 28 道闸：必经 27、备查 1；校验 通过。
+合计 32 道闸：必经 30、备查 2；校验 通过。

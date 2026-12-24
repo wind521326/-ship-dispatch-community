@@ -431,6 +431,20 @@ EOF
     warn "未找到 dify_checklist_gate.sh —— 第⑤步按单据类型出清单接线缺失，按 GF-27 补建到本船 skills"
   fi
 
+  # ⑤之三 ★清单不再是给人看的一页文本：同步生成机器可执行门禁 manifest（2026-12-24
+  #   船长「规则、坑、闸门都有，豆包还是屡次犯规，229B 就是豆包做的」后立，总纲第 57 条）。
+  #   229B 开工门全绿、清单命中 19 条仍踩 5 坑 ⇒ 根因是「两头严、中间空」：
+  #   28 道闸全在开工前与提交/发言后，写 JS／点按钮／核结果这一中段零拦截。
+  #   本步把清单转成 manifest.json（必列项＋按钮白名单＋禁点按钮），
+  #   执行中段一律先过 exec_gate.py check-js / check-click / check-result。
+  local EG CL_MD EG_ST="未生成"
+  EG=$(find "$SHIP" "$VAULT" "$COMMUNITY" -name exec_gate.py -type f 2>/dev/null | head -1)
+  CL_MD=$(ls -1t "$LOGROOT"/*.checklist.md 2>/dev/null | head -1)
+  if [ -n "$EG" ] && [ -n "$CL_MD" ]; then
+    python3 "$EG" init "$CL_MD" >/dev/null 2>&1 && EG_ST="已生成"
+    echo "read:shared:exec_gate:MANIFEST" >> "$LOGF" 2>/dev/null
+  fi
+
   # ⑥ 留痕
   if [ -f "$LOGF" ]; then
     cp "$LOGF" "${LOGF%.actions}.log" 2>/dev/null
@@ -447,9 +461,10 @@ EOF
   fi
 
   if [ "$RC" -eq 0 ]; then
-    echo "=== 开工门通过：可以动单（任务「$TASK」｜Dify核对工具：$DIFY_ST｜办单前清单：$CL_ST）==="
+    echo "=== 开工门通过：可以动单（任务「$TASK」｜Dify核对工具：$DIFY_ST｜办单前清单：$CL_ST｜执行门禁：$EG_ST）==="
     echo "    ★ 放行纪律：Dify 状态为「$DIFY_ST」——READY 直接用；NEED_BUILD 已由脚本自动建/挂回自愈；NO_DOCKER 按一.68 报知不卡办单，但须向船长报一句 Dify 状态（第⑤之二已转本地兜底出清单，豆包出品）"
     echo "    ★ 办单前清单：已按单据类型出专属检查清单＋坑库命中（$CL_ST），动手前照清单核对"
+    echo "    ★ 执行中段门禁（$EG_ST）：写 JS 前过 exec_gate.py check-js、点按钮前过 check-click、核结果前过 check-result；未过不许注入/点击/提交"
   else
     echo "=== 开工门未通过：禁止动单（任务「$TASK」｜Dify核对工具：$DIFY_ST｜办单前清单：$CL_ST）==="
   fi
@@ -635,6 +650,15 @@ PY
     ok "场景15 dify_checklist_gate.sh --selftest 通过（六类映射/零凭证/降级放行/timeout）"
   else
     ng "场景15 dify_checklist_gate.sh 缺失或 --selftest 失败"; rm -rf "$T"; return 1
+  fi
+
+  # 场景16：执行中段门禁接线（总纲第57条，删了即红——清单只给人看、中段零拦截是 229B 五坑根因）
+  local EG_SRC; EG_SRC=$(find "$VAULT" "$COMMUNITY" -name exec_gate.py -type f 2>/dev/null | head -1)
+  if [ -n "$EG_SRC" ] && grep -q 'exec_gate.py init' "$0" && grep -q '执行门禁：\$EG_ST' "$0" \
+     && python3 "$EG_SRC" --selftest >/dev/null 2>&1; then
+    ok "场景16 执行中段门禁已接线（清单→manifest＋JS/按钮/结果三查）且自检全过"
+  else
+    ng "场景16 执行中段门禁缺失或未接线（229B 同族中段错必复发）"; rm -rf "$T"; return 1
   fi
 
   rm -rf "$T"
