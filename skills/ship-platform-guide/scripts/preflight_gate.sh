@@ -464,7 +464,9 @@ EOF
     echo "=== 开工门通过：可以动单（任务「$TASK」｜Dify核对工具：$DIFY_ST｜办单前清单：$CL_ST｜执行门禁：$EG_ST）==="
     echo "    ★ 放行纪律：Dify 状态为「$DIFY_ST」——READY 直接用；NEED_BUILD 已由脚本自动建/挂回自愈；NO_DOCKER 按一.68 报知不卡办单，但须向船长报一句 Dify 状态（第⑤之二已转本地兜底出清单，豆包出品）"
     echo "    ★ 办单前清单：已按单据类型出专属检查清单＋坑库命中（$CL_ST），动手前照清单核对"
-    echo "    ★ 执行中段门禁（$EG_ST）：写 JS 前过 exec_gate.py check-js、点按钮前过 check-click、核结果前过 check-result；未过不许注入/点击/提交"
+    echo "    ★ 执行中段门禁（$EG_ST）：写 JS 前过 exec_gate.py check-js、点按钮前过 check-click <manifest> <按钮id> [表单上下文] [按钮文案]、核结果前过 check-result；计划编辑页发起键传 plan_edit/「发起」，参与人确认页审批键传 participant_confirm/「审批」（GF-42）；未过不许注入/点击/提交"
+    echo "    ★ 登录强闸（GF-47）：验证码地址先 captcha_gate.py probe <ulogin.html> 实读、刷新后 assert-url 核路径、截图 verify 核非空图（禁凭印象拼 /webpages/ 前缀，三刷空图即地址错）"
+    echo "    ★ 标签在册闸（GF-44）：禁连开登录页顶掉旧标签，切号后回读 list_tabs() 落 tabs.json 过 exec_gate.py check-tabs；办单自查须声明 TYPE= 或 --type（GF-45，禁默认 all 逼答别单项）"
   else
     echo "=== 开工门未通过：禁止动单（任务「$TASK」｜Dify核对工具：$DIFY_ST｜办单前清单：$CL_ST）==="
   fi

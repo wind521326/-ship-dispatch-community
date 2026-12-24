@@ -12,7 +12,8 @@
 | `dify_report_gate.py` | 必经 | 复盘漏报 Dify 三态或与开工门留痕不一致 |
 | `dispatch_guard.py` | 必经 | 办单收尾漏答必答核对项（口述规则进硬规矩等） |
 | `draft_dir_guard.py` | 备查 | 复盘草稿双目录并存致成对校验只扫一处、漏记难查（豆包230 P2-⑦） |
-| `exec_gate.py` | 必经 | 开工门清单的机器执行段：JS语法/三引号换行、按钮白名单(禁同名A空壳与误点btn_submit)、跨frame结果fail空（229B五坑中段拦截） |
+| `exec_gate.py` | 必经 | 开工门清单的机器执行段：JS语法/三引号换行、按钮白名单(按表单上下文判btn_submit，禁同名A空壳)、跨frame结果fail空、三账号标签在册check-tabs（229B五坑+230GF-42/44中段拦截） |
+| `captcha_gate.py` | 必经 | 登录验证码地址唯一真相：probe实读ulogin.html img#Verify_codeImag的src、assert-url核路径前缀、verify核非空图（治GP-32重犯三刷空图） |
 | `fix_guard.py` | 必经 | 汇报声称已落地 N 项整改但 fixes.json 无对应 key 真在真相源 |
 | `gates_inventory_guard.py` | 备查 | 本盘点闸：守住第50条，未登记拦截对象/备查件混入必经路径即红 |
 | `ledger_guard.sh` | 必经 | 时间台账两仓追加黏行、放错位置、字段残缺 |
@@ -58,4 +59,4 @@
 | `session_timing.py` | 备查（本沙箱无此件） | 会话真实耗时与登录次数取证 |
 | `sync_rules.sh` | 备查（本沙箱无此件） | 改规则一键联动与全套自检 |
 
-合计 32 道闸：必经 30、备查 2；校验 通过。
+合计 33 道闸：必经 31、备查 2；校验 通过。

@@ -17,7 +17,9 @@ import tempfile
 import shutil
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.abspath(os.path.join(HERE, "../../../.."))
+# ★GF-43 同族修（2026-12-24）：脚本在 <船名仓>/skills/<技能>/scripts/，往上 3 层才是仓根；
+#   原来 4 层算到 /workspace，导致权威目录 docs/复盘 误判缺失、sync_rules.sh 假红。
+ROOT = os.path.abspath(os.path.join(HERE, "../../.."))
 CANON = "docs/复盘"
 OLD = os.path.join("{{船名}}", "docs", "复盘")
 
