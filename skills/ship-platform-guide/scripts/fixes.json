@@ -1428,6 +1428,18 @@
       "fix": "rules-source.json 的 points_priority 新增 sandbox_desktop_route（桌面版版本、models.json 7706 接法、mcp 连接器、noVNC sharecode Cookie 与 WebSocket 验证方式、登录与 Loomy 会话有效期说明），坑库 GF-66/GF-67、索引 152→154",
       "file": "{{船名}}/skills/ship-platform-guide/scripts/rules-source.json",
       "key": "sandbox_desktop_route"
+    },
+    {
+      "id": "RG-LOOMY-DESKTOP-CLEAN-ENV 桌面版干净env启动避免ACC custom-token内存存储抢占",
+      "fix": "查明云端终端 ACC_PRODUCT_CONFIG_V3（custom-token，endpoint 指 auth.proxy）被桌面版继承后使 CustomTokenAuthenticationStorage（store 为空实现）抢占存储、登录不落盘且子进程报 Authentication required；改用 env -i 的 wb_clean_start.sh 启动后，登录凭证 workbuddy-desktop.info 真实落盘，桌面选 Loomy · Spark X2.6 实发消息 Completed 回复 OK，7706 桥返回 200，Loomy 每日赠送 4795→4788 实扣、永久积分未动",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/wb_clean_start.sh",
+      "key": "env -i"
+    },
+    {
+      "id": "GF-69 inotify句柄扩容与sysctl持久化修复桌面CLI恢复登录ENOSPC",
+      "fix": "查明 inotify watches 占用 61307/61309 触顶致 CLI watch /root/.workbuddy 报 ENOSPC、认证恢复失败；已将 max_user_watches 提至 524288、max_user_instances 至 1024，写入 /etc/sysctl.d/99-loomy-workbench.conf、ensure_stack.sh 首行与 rules-source.json 的 inotify_requirement，坑库 GF-68/GF-69、索引 154→156，共有仓 README 二之七第 7 条与总纲补 RG-LOOMY-DESKTOP-CLEAN-ENV",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/rules-source.json",
+      "key": "inotify_requirement"
     }
   ]
 }
