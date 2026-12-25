@@ -61,7 +61,7 @@ def _judge(draft_path):
     # 只看"漏"字出现，且带坑编号或"漏项/漏点"字样
     # ★GF-57：先剔除整改闸报告固定用语「命中0漏／0漏／无漏项」，
     #   否则「fix_guard verify 2/2 命中0漏」被误判为点了漏点，强制要求补必列项＝假红。
-    clean = re.sub(r"命中\s*0\s*漏|0\s*漏|无漏项", "", txt)
+    clean = re.sub(r"命中\s*0\s*漏|0\s*漏|无漏项|漏点行|漏点提取|漏点所属", "", txt)
     leak = re.findall(r"[^\n]{0,30}漏[^\n]{0,40}", clean)
     if not leak:
         return 0, ["✅ 复盘未点漏点，不触发清单补项校验"]
@@ -161,6 +161,15 @@ def _selftest():
     os.environ["CHECKLIST_DIR"] = _mk("c7")
     rc, _ = _judge(dr7)
     cases.append(("反例7 固定用语『命中0漏』不误判漏点（GF-57）", rc == 0))
+    # 反例8（GF-59）：fix_guard report 原文中的「漏点行／漏点提取」属闸门术语，不误判点了漏点
+    dr8 = os.path.join(t, "r8.md")
+    open(dr8, "w", encoding="utf-8").write(
+        "【复盘行动】\n1. 本次耗时：x\n2. 复盘发现：ok\n"
+        "3. 已落地整改与提速：checklist_gap_gate.py 在提取漏点行前剔除固定用语；"
+        "fix_guard report 含『漏点提取』术语\n4. 未落地项及理由：无\n")
+    os.environ["CHECKLIST_DIR"] = _mk("c8")
+    rc, _ = _judge(dr8)
+    cases.append(("反例8 闸门术语『漏点行/漏点提取』不误判漏点（GF-59）", rc == 0))
     ok = True
     for name, good in cases:
         print("%s %s" % ("✅" if good else "❌", name))
