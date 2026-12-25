@@ -2,7 +2,8 @@
 # Loomy 额度兜底切换闸门（2026-12-25 {{船长}}定，硬规矩）
 # 触发：WorkBuddy 每日免费额度用尽 / 额度不足提示 / 船长指定「用 Loomy 跑 XX」
 # 用法：loomy_failover.sh check | up | run "<任务文本>" | quota
-# 积分使用顺序总则：先到期的积分先用（①当日到期：WorkBuddy每日免费额度、Loomy每日赠送剩余；②每月到期：WorkBuddy每月到期积分；③不过期：Loomy永久积分）；不设禁用某某积分的固定禁令。
+# 积分使用顺序总则：先到期的积分先用；同一天到期的积分和额度，先 Loomy 后 WorkBuddy（RG-SAMEDAY-LOOMY-FIRST，2026-12-25 {{船长}}定）
+# 完整顺位：①当日到期（先 Loomy 每日赠送剩余 → 后 WorkBuddy 每日免费额度）；②每月到期：WorkBuddy每月到期积分；③不过期：Loomy永久积分；不设禁用某某积分的固定禁令。
 # 边界：只在本沙箱助手侧切换，不改网页版模型选择器；凭证不入仓、不打印 session。
 set -u
 GATE="${LOOMY_PROXY_URL:-http://127.0.0.1:7705}"
