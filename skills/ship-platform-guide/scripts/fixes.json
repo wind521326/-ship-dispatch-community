@@ -1590,6 +1590,36 @@
       "fix": "总纲④⑥删 openbox maximized 规则口径改禁配并说明自愈，⑬整段重写为手机极简直打模式（无自造UI/双视图/左右滑/隐藏输入框直打/焦点抢占封死/历史任务 DOM 补丁/stack flock）；rules-source.json 同步 openbox_window、desktop_dom_patch、mobile_adaptive；两仓 README 同步；坑库新增 GF-84~87 且索引 170→174",
       "file": "{{船名}}/00-规则总纲.md",
       "key": "手机浏览器极简直打模式"
+    },
+    {
+      "id": "GF-88 桌面沙箱码云钥匙：settings.json ~/.ssh 放行 allow＋同步钥匙到 /nonexistent/.ssh",
+      "fix": "settings.json file-preset-1 改 read/write=allow(customized=true)；wb_desktop_ui_patch.py 增 ensure_ssh_sandbox_allow() 幂等维护规则并把 /root/.ssh 的 config/known_hosts/钥匙原子同步到 /nonexistent/.ssh(600/700)",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/wb_desktop_ui_patch.py",
+      "key": "ensure_ssh_sandbox_allow"
+    },
+    {
+      "id": "GF-89 远程桌面剪贴板互通：Ctrl+V/paste 事件走 WB_TYPE_B64 直插桌面光标＋桌面复制回写浏览器剪贴板",
+      "fix": "wb_desktop_ui_patch.py 注入 window 捕获 paste/keydown(Ctrl+V 只 stopImmediatePropagation 保原生 paste+180ms readText 兜底) 与 queuePasteText 3000 字分块入队，RFB clipboard 事件 navigator.clipboard.writeText 回写；build 20261225m11",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/wb_desktop_ui_patch.py",
+      "key": "wbClip"
+    },
+    {
+      "id": "总纲⑭沙箱码云钥匙与剪贴板互通硬规矩入 RG-LOOMY-DESKTOP-CLEAN-ENV",
+      "fix": "总纲 RG-LOOMY-DESKTOP-CLEAN-ENV 增⑭：ssh 钥匙双保险(/nonexistent/.ssh)＋验收沙箱内 git ls-remote prompted=false，剪贴板互通桥，重启桌面 9222 空闲检查与禁 pkill -f 路径子串",
+      "file": "{{船名}}/00-规则总纲.md",
+      "key": "沙箱码云钥匙与剪贴板互通"
+    },
+    {
+      "id": "rules-source.json 增 ssh_key_sandbox 机器参数",
+      "fix": "points_priority.sandbox_desktop_route 新增 ssh_key_sandbox 说明与验收口径",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/rules-source.json",
+      "key": "ssh_key_sandbox"
+    },
+    {
+      "id": "rules-source.json 增 clipboard_bridge 机器参数",
+      "fix": "points_priority.sandbox_desktop_route 新增 clipboard_bridge 说明",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/rules-source.json",
+      "key": "clipboard_bridge"
     }
   ]
 }

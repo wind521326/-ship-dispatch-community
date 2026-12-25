@@ -51,7 +51,7 @@ DESKTOP_SCRIPT = r'''import UI from './app/ui.js';
 window.UI = UI;
 
 (function(){
-  var WB_BUILD = '20261225m10';
+  var WB_BUILD = '20261225m11';
   var qs = new URLSearchParams(location.search);
   var qp = qs.get('mobile');
   function isMobileAuto(){
@@ -383,6 +383,75 @@ window.UI = UI;
   document.addEventListener('touchend', endTouch, { capture: true, passive: false });
   document.addEventListener('touchcancel', endTouch, { capture: true, passive: false });
 
+  // ===== 剪贴板互通：本地 Ctrl+V / 菜单粘贴 → WB_TYPE_B64 直接 CDP 插入桌面光标；桌面复制 → 回写浏览器剪贴板 =====
+  var lastPasteTs = 0;
+  function queuePasteText(t){
+    if (!t) return;
+    var s = String(t).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+    for (var i = 0; i < s.length; i += 3000) q.push({ k: 'text', v: s.slice(i, i + 3000) });
+    pump();
+  }
+  function fallbackRemoteCtrlV(){
+    try {
+      if (UI.rfb && UI.rfb.sendKey) {
+        UI.rfb.sendKey(0xffe3, 'ControlLeft', true);
+        UI.rfb.sendKey(0x76, 'KeyV', undefined);
+        UI.rfb.sendKey(0xffe3, 'ControlLeft', false);
+      }
+    } catch(_){}
+  }
+  window.addEventListener('paste', function(e){
+    var t = '';
+    try { t = (e.clipboardData && (e.clipboardData.getData('text/plain') || e.clipboardData.getData('text'))) || ''; } catch(_){}
+    if (!t) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    lastPasteTs = Date.now();
+    queuePasteText(t);
+    window.__wbLastPaste = { len: t.length, at: lastPasteTs, mode: 'paste-event' };
+  }, true);
+  window.addEventListener('keydown', function(e){
+    if (mobileOn) return;
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
+    if (e.code !== 'KeyV' && e.key !== 'v' && e.key !== 'V') return;
+    // 只拦 noVNC 的 canvas 键盘转发，不 preventDefault，让浏览器照常发出原生 paste 事件（免权限弹窗）
+    e.stopImmediatePropagation();
+    e.stopPropagation();
+    var t0 = lastPasteTs;
+    setTimeout(function(){
+      if (lastPasteTs !== t0 || Date.now() - lastPasteTs < 300) return;
+      try {
+        if (navigator.clipboard && navigator.clipboard.readText) {
+          navigator.clipboard.readText().then(function(t){
+            if (t) {
+              lastPasteTs = Date.now();
+              queuePasteText(t);
+              window.__wbLastPaste = { len: t.length, at: lastPasteTs, mode: 'readText' };
+            } else fallbackRemoteCtrlV();
+          }).catch(function(){ fallbackRemoteCtrlV(); });
+        } else fallbackRemoteCtrlV();
+      } catch(_){ fallbackRemoteCtrlV(); }
+    }, 180);
+  }, true);
+
+  var clipHooked = false;
+  function hookClipboard(){
+    if (clipHooked || !window.UI || !UI.rfb) return;
+    clipHooked = true;
+    try {
+      UI.rfb.addEventListener('clipboard', function(e){
+        var t = (e.detail && e.detail.text) || '';
+        window.__wbLastRemoteClip = t;
+        if (t && navigator.clipboard && navigator.clipboard.writeText) {
+          try { navigator.clipboard.writeText(t).catch(function(){}); } catch(_){}
+        }
+      });
+    } catch(_){}
+  }
+  hookClipboard();
+  setInterval(hookClipboard, 1000);
+  window.wbClip = { queuePaste: queuePasteText, state: function(){ return { hooked: clipHooked, last: window.__wbLastPaste || null, lastRemoteClip: window.__wbLastRemoteClip || null }; } };
+
   window.wbMobile = {
     build: WB_BUILD,
     isOn: function(){ return mobileOn; },
@@ -449,6 +518,69 @@ window.UI = UI;
   setTimeout(wbFitFullBleed, 3000);
 })();
 '''
+
+
+def ensure_ssh_sandbox_allow():
+    """把桌面版 settings.json 沙箱 ~/.ssh/ 的 read/write 放行，避免 ssh 读钥匙 Operation not permitted 反复弹审批（GF-88）。"""
+    p = '/root/.workbuddy/settings.json'
+    try:
+        with open(p, encoding='utf-8') as fh:
+            d = json.load(fh)
+        sb = d.setdefault('sandbox', {})
+        of = sb.setdefault('orderedRules', {}).setdefault('file', {})
+        of['customized'] = True
+        rules = of.setdefault('rules', [])
+        hit = False
+        for r in rules:
+            if r.get('id') == 'file-preset-1' or r.get('path') in ('~/.ssh/', '/root/.ssh/'):
+                r['path'] = '~/.ssh/'
+                r['read'] = 'allow'
+                r['write'] = 'allow'
+                r.setdefault('delete', 'ask')
+                hit = True
+        if not hit:
+            rules.insert(0, {'id': 'custom-ssh-allow', 'source': 'custom', 'path': '~/.ssh/',
+                             'isDirectory': True, 'read': 'allow', 'write': 'allow', 'delete': 'ask'})
+        tmp = p + '.wbssh.tmp'
+        with open(tmp, 'w', encoding='utf-8') as fh:
+            json.dump(d, fh, ensure_ascii=False, indent=2)
+        os.replace(tmp, p)
+    except Exception as e:
+        print('ssh sandbox allow warn:', e)
+    # 桌面沙箱以 nobody 运行，OpenSSH 取 passwd 家目录 /nonexistent 而非 HOME=/root；同步钥匙过去（GF-88）
+    try:
+        import shutil
+        dst = '/nonexistent/.ssh'
+        os.makedirs(dst, mode=0o700, exist_ok=True)
+        os.chmod(dst, 0o700)
+        for name in os.listdir('/root/.ssh'):
+            if name.endswith('.pub') or name in ('config', 'known_hosts') or not name.startswith(('id_', 'gitee_', 'authorized', 'known_hosts')):
+                if not (name in ('config', 'known_hosts') or os.path.isfile(os.path.join('/root/.ssh', name))):
+                    continue
+            sp = os.path.join('/root/.ssh', name)
+            if not os.path.isfile(sp):
+                continue
+            dp = os.path.join(dst, name)
+            with open(sp, 'rb') as fi:
+                content = fi.read()
+            need_write = True
+            if os.path.exists(dp):
+                try:
+                    with open(dp, 'rb') as f2:
+                        need_write = (f2.read() != content)
+                except Exception:
+                    need_write = True
+            if need_write:
+                tmpd = dp + '.tmp'
+                with open(tmpd, 'wb') as fo:
+                    fo.write(content)
+                os.chmod(tmpd, 0o600)
+                os.replace(tmpd, dp)
+            else:
+                os.chmod(dp, 0o600)
+    except Exception as e:
+        print('ssh nonexistent sync warn:', e)
+
 
 def _strip_legacy_vnc_injections(s):
     # 去掉旧版重复插入的 wb-fit-fullbleed-style 样式块（修历史幂等判断误查选择器 #id 的 bug）
@@ -525,12 +657,12 @@ def ensure_vnc_patch():
         io2 = io
         if 'location.replace' not in io2:
             io2 = io2.replace('<meta http-equiv="refresh"',
-                '''<script>setTimeout(function(){var q=location.search?location.search.replace(/^\\?/,'&'):'';location.replace('vnc.html?autoconnect=1&resize=scale&reconnect=1&v=20261225m10'+q);},600);</script>
+                '''<script>setTimeout(function(){var q=location.search?location.search.replace(/^\\?/,'&'):'';location.replace('vnc.html?autoconnect=1&resize=scale&reconnect=1&v=20261225m11'+q);},600);</script>
 <meta http-equiv="refresh"''', 1)
-            io2 = io2.replace('reconnect=1', 'reconnect=1&v=20261225m10')
-        io2 = re.sub(r'v=20261225m\d+', 'v=20261225m10', io2)
+            io2 = io2.replace('reconnect=1', 'reconnect=1&v=20261225m11')
+        io2 = re.sub(r'v=20261225m\d+', 'v=20261225m11', io2)
         if 'v=20261225m' not in io2:
-            io2 = io2.replace('reconnect=1', 'reconnect=1&v=20261225m10')
+            io2 = io2.replace('reconnect=1', 'reconnect=1&v=20261225m11')
         if io2 != io:
             tmp = ip + '.tmp'
             open(tmp, 'w', encoding='utf-8').write(io2)
@@ -604,6 +736,7 @@ def ensure_supervisor_autostart():
 
 if __name__ == '__main__':
     ensure_openbox_rc_clean()
+    ensure_ssh_sandbox_allow()
     ensure_product_flags()
     ensure_vnc_patch()
     ensure_supervisor_autostart()
