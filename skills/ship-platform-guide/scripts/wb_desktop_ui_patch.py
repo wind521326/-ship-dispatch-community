@@ -133,7 +133,72 @@ def ensure_vnc_patch():
 <meta http-equiv="refresh"''', 1)
             open(ip, 'w', encoding='utf-8').write(io)
 
+
+SUP_CONF_PATH = '/usr/local/share/supervisor/wb-desktop.conf'
+SUP_PROG_NAME = 'wb-desktop-novnc'
+SUP_CONF = """[program:wb-desktop-novnc]
+command=/bin/bash /opt/loomy-workbench/ensure_stack.sh 6080
+autostart=true
+autorestart=true
+startsecs=3
+startretries=999
+stopsignal=TERM
+stopwaitsecs=5
+stopasgroup=true
+killasgroup=true
+stdout_logfile=/tmp/wb-novnc-supervisor.log
+stderr_logfile=/tmp/wb-novnc-supervisor-err.log
+"""
+
+def ensure_supervisor_autostart():
+    """在平台 supervisord(PID 1) 下注册桌面+noVNC 自启（写持久 drop-in 并由 reloadConfig 增量加载）。"""
+    import subprocess
+    try:
+        pid1 = open('/proc/1/cmdline', 'rb').read().decode('utf-8', 'ignore')
+        if 'supervisord' not in pid1 or not os.path.isdir('/opt/loomy-workbench'):
+            return
+        os.makedirs(os.path.dirname(SUP_CONF_PATH), exist_ok=True)
+        old_conf = open(SUP_CONF_PATH, encoding='utf-8').read() if os.path.exists(SUP_CONF_PATH) else ''
+        if old_conf != SUP_CONF:
+            tmp = SUP_CONF_PATH + '.tmp'
+            with open(tmp, 'w', encoding='utf-8') as fh:
+                fh.write(SUP_CONF)
+            os.replace(tmp, SUP_CONF_PATH)
+    except Exception:
+        return
+    try:
+        sock_path = None
+        for line in open('/proc/net/unix', encoding='utf-8'):
+            if 'cs-supervisor.sock' in line:
+                sock_path = line.strip().split()[-1]
+                break
+        if not sock_path:
+            return
+        import socket, xmlrpc.client, http.client
+        class _UConn(http.client.HTTPConnection):
+            def __init__(self, sp):
+                super().__init__('localhost'); self.sp = sp
+            def connect(self):
+                s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM); s.connect(self.sp); self.sock = s
+        class _UTrans(xmlrpc.client.Transport):
+            def __init__(self, sp):
+                super().__init__(); self.sp = sp
+            def make_connection(self, host):
+                return _UConn(self.sp)
+        sup = xmlrpc.client.ServerProxy('http://localhost/RPC2', transport=_UTrans(sock_path)).supervisor
+        infos = [i for i in sup.getAllProcessInfo() if i.get('group') == SUP_PROG_NAME]
+        if not infos:
+            sup.reloadConfig()  # only diffs ini files, never restarts unchanged platform programs
+            infos = [i for i in sup.getAllProcessInfo() if i.get('group') == SUP_PROG_NAME]
+        for info in infos:
+            if info.get('state') not in (20, 10):  # not RUNNING and not STARTING
+                sup.startProcess(info['name'])
+    except Exception as e:
+        print('supervisor autostart warn:', e)
+
+
 if __name__ == '__main__':
     ensure_product_flags()
     ensure_vnc_patch()
+    ensure_supervisor_autostart()
     print('WB_DESKTOP_UI_PATCH_OK')
