@@ -1592,8 +1592,8 @@
       "key": "手机浏览器极简直打模式"
     },
     {
-      "id": "GF-88 桌面沙箱码云钥匙：settings.json ~/.ssh 放行 allow＋同步钥匙到 /nonexistent/.ssh",
-      "fix": "settings.json file-preset-1 改 read/write=allow(customized=true)；wb_desktop_ui_patch.py 增 ensure_ssh_sandbox_allow() 幂等维护规则并把 /root/.ssh 的 config/known_hosts/钥匙原子同步到 /nonexistent/.ssh(600/700)",
+      "id": "GF-88 桌面沙箱码云钥匙：settings.json ~/.ssh 放行 allow＋拷贝钥匙到 /nonexistent/.ssh",
+      "fix": "settings.json file-preset-1 改 read/write=allow(customized=true)；wb_desktop_ui_patch.py 增 ensure_ssh_sandbox_allow() 幂等维护规则并把 /root/.ssh 的 config/known_hosts/钥匙原子写入 /nonexistent/.ssh(600/700)",
       "file": "{{船名}}/skills/ship-platform-guide/scripts/wb_desktop_ui_patch.py",
       "key": "ensure_ssh_sandbox_allow"
     },
