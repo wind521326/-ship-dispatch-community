@@ -1368,6 +1368,12 @@
       "fix": "船长 2026-12-25 定「同一天到期的积分和额度，先 Loomy 后 WorkBuddy」：总纲第7节第7、8条与共有仓README二之七节第1、5条定同日到期内部顺序先 Loomy 每日赠送剩余、后 WorkBuddy 每日免费额度；六处启动记忆与 loomy_failover.sh 注释一并对齐",
       "file": "{{船名}}/00-规则总纲.md",
       "key": "RG-SAMEDAY-LOOMY-FIRST"
+    },
+    {
+      "id": "GP-35 船讯网 ajax responseJSON为空改走success回调",
+      "fix": "查船讯网最近静止窗口时，ajax 的 responseJSON 为空致逐点轨迹返回 {}，改走 success 回调取返回对象再用 analyseAisTrack 解析（261 点全部解析成功）；shipxy.md 示例与公开侧脱敏镜像一并对齐，坑库 GP-35、索引 146→147",
+      "file": "{{船名}}/skills/ship-emergency-drill/references/shipxy.md",
+      "key": "success:function(o)"
     }
   ]
 }

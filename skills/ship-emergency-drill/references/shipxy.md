@@ -42,9 +42,14 @@ GET /Ship/GetTrackAll?shipid={{MMSI}}
 - 返回 `{status:0,msg:'成功',data:'<base64 打包串>'}`，`data` 不是 JSON（直接 `JSON.parse(o.data)` 会报错）。
 - 用页面自带的解析函数（已加载在首页全局）：
   ```js
-  var o = $.ajax({url:url, type:'GET', dataType:'json', async:false}).responseJSON;
-  var res = analyseAisTrack(o.data);   // 内部先 decode64，再按 a3d.ByteArray 解包
-  var pts = res.data;                  // 点数组，11-23 一天约 117 点
+  // 同步 ajax 的 responseJSON 在本环境为空（GP-35），必须从 success 回调取返回对象
+  var pts = [];
+  $.ajax({url:url, type:'GET', dataType:'json', async:false, success:function(o){
+    if(o && o.status===0){
+      var res = analyseAisTrack(o.data); // 内部先 decode64，再按 a3d.ByteArray 解包
+      pts = res.data || [];              // 点数组，11-23 一天约 117 点
+    }
+  }});
   ```
 - 字段换算：
 
