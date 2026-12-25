@@ -1452,6 +1452,18 @@
       "fix": "核实 sites/scripts/lib.js 的 appName 按 runtimeId md5 派生、persistent=true、expire={{MMSI}}（约5年），同一沙箱重发不变但非绝对永久；实测带 ?sharecode= 返回 200、不带 Cookie 直开 403；口径已写入总纲 RG-LOOMY-DESKTOP-CLEAN-ENV、rules-source.json share_link_lifetime、community/README.md 二之七第7条与坑库 GF-71",
       "file": "{{船名}}/skills/ship-platform-guide/scripts/rules-source.json",
       "key": "share_link_lifetime"
+    },
+    {
+      "id": "GF-72 发布失败禁git restore生成物且README双写源同步",
+      "fix": "修复 community/README.md 与私有 references/community/README.md 双写漂移；确认 manifest 与工作区 sha256 对齐后重跑 publish_assets 14过0败，红线文件81个逐字一致；坑库 GF-72",
+      "file": "{{船名}}/skills/ship-platform-guide/references/community/README.md",
+      "key": "中文界面与链接时效补充"
+    },
+    {
+      "id": "GF-73 工具配置任务纳入第56条一律先跑preflight开工门",
+      "fix": "本轮补跑 preflight_gate.sh 通过并实读 GP/相关坑库、Dify READY 清单落盘；复盘如实记录先动后补跑顺序走样，不再以非办单自我定性豁免；坑库 GF-73、索引更新至 160 条",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/fixes.json",
+      "key": "GF-73 工具配置任务纳入第56条一律先跑preflight开工门"
     }
   ]
 }
