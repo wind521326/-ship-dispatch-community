@@ -1485,9 +1485,33 @@
     },
     {
       "id": "GF-77 桌面拼音默认激活与网页中英幂等按钮剪贴板桥落地",
-      "fix": "查明用户打不出中文根因：测试收尾-c留在英文键盘态、手写TriggerKeys平铺格式致热键被解析为空列表；改用官方GUI写出[Hotkey/TriggerKeys]子分组格式、ShareInputState=All与ActiveByDefault=True；RFB实测F9/F10/Control+F10在ActivateKeys下不触发，改为vnc.html右上角中文/英文两幂等按钮经UI.rfb.clipboardPasteFrom发WB_IME_ZH/WB_IME_EN剪贴板口令，由常驻ime_bridge.py识别清空并切输入法（已接入stack.sh自愈）；公网端到端实测EN按钮出纯英文nihao、ZH按钮弹1.你好候选，现场清空停在中文态；补装文泉驿微米黑消除候选生僻字方框",
+      "fix": "查明用户打不出中文根因：测试收尾-c留在英文键盘态、手写TriggerKeys平铺格式致热键被解析为空列表；改用官方GUI写出[Hotkey/TriggerKeys]子分组格式、ShareInputState=All与ActiveByDefault=True；RFB实测F9/F10/Control+F10在ActivateKeys下不触发，改为vnc.html右上角中文/英文两幂等按钮经UI.rfb.clipboardPasteFrom发WB_IME_ZH/WB_IME_EN剪贴板口令，由常驻ime_bridge.py识别清空并切输入法（已接入stack.sh自愈）；公网端到端实测EN按钮出纯英文nihao、ZH按钮弹1.你好候选，现场已清空并保持中文态；补装文泉驿微米黑消除候选生僻字方框",
       "file": "{{船名}}/skills/ship-platform-guide/scripts/wb_ime_bridge.py",
       "key": "WB_IME_ZH"
+    },
+    {
+      "id": "GF-79 环境预设product.<env>.json后合并覆盖开启桌面端云端旧任务显示",
+      "fix": "查明网页版旧任务未显示非数据丢失（SQLite 235条云端会话已同步、listScope('cloud') 返回10条），而是远端 resolvedOverlay 的 DesktopCloudTaskEntry=false 盖过 ACC_PRODUCT_CONFIG_PATH 注入值使 useConversationSearch 不拉 cloud 桶；改在 publishResolvedConfiguration 合并后才展开覆盖的环境预设 cli/product.<env>.json 的 productFeatures 写 DesktopCloudTaskEntry:true，重启后侧边栏「最近」出现网页版任务并实测历史消息附件完整加载；同步清除误点的 recent-hide-other-sections 标记并收敛为单 stack.sh 守护",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/wb_desktop_ui_patch.py",
+      "key": "ensure_product_flags"
+    },
+    {
+      "id": "GF-78 noVNC 前端非等比铺满加实际矩形巡检与鼠标比例校正消两侧黑边",
+      "fix": "Xvfb 不支持 xrandr addmode（BadMatch），noVNC 等比缩放在非 2:1 视口必留黑边；wbFitFullBleed 改 CSS 非等比铺满并覆盖 absX/absY 按 canvas getBoundingClientRect 比例换算，500ms 定时器按实际渲染矩形差>1px 或 _scale!==1 重铺（解决 RFB 握手后内联宽高被重置 1280x640 而缓存标记不变导致不重铺的坑）；公网 1920x820/1366x900/2560x1080 三视口实测铺满零黑边，埋点验证远端落点误差≤1px",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/wb_desktop_ui_patch.py",
+      "key": "cv._wbAbsHooked"
+    },
+    {
+      "id": "GF-78b index.html 跳转透传 sharecode 防 403 致铺满 module 整段不执行",
+      "fix": "查明无 Cookie 直开 vnc.html 返回 403 使 script type=module 静态 import 失败、window.UI 与 wbFitFullBleed 均未定义；index.html 增加脚本读取 location.search 把 sharecode 透传拼进 vnc.html 跳转 URL（保留 meta refresh 兜底），wb_desktop_ui_patch.py 一并幂等注入",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/wb_desktop_ui_patch.py",
+      "key": "location.replace('vnc.html?autoconnect=1"
+    },
+    {
+      "id": "GF-78c 桌面补丁与启动链路原子同步入私有与共有规则仓并写回总纲与坑库",
+      "fix": "wb_desktop_ui_patch.py 接入 wb_clean_start.sh 每次启动 WorkBuddy 前自动执行（保证重启或更新后开关与铺满不回退）；wb_desktop_stack.sh（修幂等守护与主窗口宽度判断）与 wb_clean_start.sh 更新入私有 scripts/ 并随 gen_desens 同步共有仓；总纲 RG-LOOMY-DESKTOP-CLEAN-ENV 增⑩⑪、rules-source.json 增 cloud_tasks_in_recent 与 novnc_full_bleed、坑库增 GF-78/GF-79 并更新索引至166条",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/wb_clean_start.sh",
+      "key": "wb_desktop_ui_patch.py"
     }
   ]
 }

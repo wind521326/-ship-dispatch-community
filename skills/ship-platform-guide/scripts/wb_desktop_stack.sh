@@ -14,22 +14,30 @@ if [ ! -S /tmp/runtime-root/bus ]; then
   dbus-daemon --session --address=unix:path=/tmp/runtime-root/bus --fork
 fi
 
+STARTED_PIDS=""
 if ! xdpyinfo -display :0 >/dev/null 2>&1; then
   Xvfb :0 -screen 0 "$WM_RES" -ac -nolisten tcp >/tmp/xvfb.log 2>&1 &
   XVFB_PID=$!
+  STARTED_PIDS="$STARTED_PIDS $XVFB_PID"
   for i in $(seq 1 30); do xdpyinfo -display :0 >/dev/null 2>&1 && break; sleep 0.5; done
 fi
-openbox >/tmp/openbox.log 2>&1 &
-OB_PID=$!
-sleep 1
-x11vnc -display :0 -rfbport 5900 -localhost -forever -shared -nopw >/tmp/x11vnc.log 2>&1 &
-VNC_PID=$!
-sleep 1
+if ! pgrep -x openbox >/dev/null 2>&1; then
+  openbox >/tmp/openbox.log 2>&1 &
+  OB_PID=$!
+  STARTED_PIDS="$STARTED_PIDS $OB_PID"
+  sleep 1
+fi
+if ! pgrep -x x11vnc >/dev/null 2>&1; then
+  x11vnc -display :0 -rfbport 5900 -localhost -forever -shared -nopw >/tmp/x11vnc.log 2>&1 &
+  VNC_PID=$!
+  STARTED_PIDS="$STARTED_PIDS $VNC_PID"
+  sleep 1
+fi
 if ! pgrep -x fcitx5 >/dev/null 2>&1; then
   nohup fcitx5 -d >>/tmp/fcitx5.log 2>&1 || true
 fi
 
-cleanup() { kill $VNC_PID $OB_PID ${XVFB_PID:-} 2>/dev/null; }
+cleanup() { [ -n "$STARTED_PIDS" ] && kill $STARTED_PIDS 2>/dev/null; }
 trap cleanup EXIT
 
 while true; do
@@ -39,14 +47,21 @@ while true; do
   if ! pgrep -f "[i]me_bridge.py" >/dev/null 2>&1; then
     nohup python3 /opt/loomy-workbench/ime_bridge.py >>/tmp/ime_bridge.log 2>&1 &
   fi
-  if pgrep -x workbuddy >/dev/null 2>&1; then
-    WID=$(xdotool search --name '^WorkBuddy$' 2>/dev/null | tail -1)
-    if [ -n "$WID" ]; then
-      read WX WY WW WH < <(xdotool getwindowgeometry --shell "$WID" 2>/dev/null | awk -F= '/^X=/{x=$2}/^Y=/{y=$2}/^WIDTH=/{w=$2}/^HEIGHT=/{h=$2}END{print x, y, w, h}')
-      if [ "${WW:-0}" != "1280" ] || [ "${WH:-0}" != "640" ] || [ "${WX:-0}" != "0" ] || [ "${WY:-0}" != "0" ]; then
+  if ! pgrep -x workbuddy >/dev/null 2>&1; then
+    ( cd /root && nohup bash /opt/loomy-workbench/start_wb.sh >>/tmp/wb_stdout.log 2>&1 & )
+  fi
+  # 选对主窗口（名称精确为 WorkBuddy 且宽度>=800），避免命中 10x10 辅助窗口
+  WID=$(wmctrl -l 2>/dev/null | awk '$4=="WorkBuddy"{print $1; exit}')
+  if [ -n "$WID" ]; then
+    SWH=$(xdpyinfo -display :0 2>/dev/null | awk '/dimensions:/{print $2; exit}')
+    SW=${SWH%x*}; SH=${SWH#*x}
+    read WX WY WW WH < <(xdotool getwindowgeometry --shell "$WID" 2>/dev/null | awk -F= '/^X=/{x=$2}/^Y=/{y=$2}/^WIDTH=/{w=$2}/^HEIGHT=/{h=$2}END{print x, y, w, h}')
+    if [ -n "${SW:-}" ] && [ "${SW:-0}" -gt 0 ] 2>/dev/null; then
+      if [ "${WW:-0}" != "$SW" ] || [ "${WH:-0}" != "$SH" ] || [ "${WX:-0}" != "0" ] || [ "${WY:-0}" != "0" ]; then
         wmctrl -i -r "$WID" -b add,maximized_vert,maximized_horz >/dev/null 2>&1 || true
+        wmctrl -i -r "$WID" -e 0,0,0,"$SW","$SH" >/dev/null 2>&1 || true
       fi
     fi
   fi
-  sleep 5
+  sleep 3
 done

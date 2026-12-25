@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 sysctl -w fs.inotify.max_user_watches=524288 fs.inotify.max_user_instances=1024 fs.inotify.max_queued_events=65536 >/dev/null 2>&1 || true
+python3 /opt/loomy-workbench/wb_desktop_ui_patch.py >/dev/null 2>&1 || true
 pkill -x workbuddy 2>/dev/null || true
 pkill -f 'cli/bin/codebuddy' 2>/dev/null || true
 pkill -f 'codebuddy-lite-wb.mjs' 2>/dev/null || true
@@ -17,4 +18,5 @@ exec env -i \
   DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/runtime-root/bus \
   GTK_IM_MODULE=fcitx QT_IM_MODULE=fcitx XMODIFIERS=@im=fcitx INPUT_METHOD=fcitx SDL_IM_MODULE=fcitx \
   NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost \
-  /opt/WorkBuddy/workbuddy --no-sandbox --disable-gpu --disable-dev-shm-usage --lang=zh-CN
+  ACC_PRODUCT_CONFIG_PATH=/opt/loomy-workbench/product-override.json \
+  /opt/WorkBuddy/workbuddy --no-sandbox --disable-gpu --disable-dev-shm-usage --lang=zh-CN --remote-debugging-port=9222 --remote-allow-origins=*
