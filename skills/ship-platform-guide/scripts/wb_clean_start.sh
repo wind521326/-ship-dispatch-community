@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+sysctl -w fs.inotify.max_user_watches=524288 fs.inotify.max_user_instances=1024 fs.inotify.max_queued_events=65536 >/dev/null 2>&1 || true
+pkill -x workbuddy 2>/dev/null || true
+pkill -f 'cli/bin/codebuddy' 2>/dev/null || true
+pkill -f 'codebuddy-lite-wb.mjs' 2>/dev/null || true
+sleep 2
+mkdir -p /tmp/runtime-root /run/dbus
+chmod 700 /tmp/runtime-root
+dbus-daemon --system --fork 2>/dev/null || true
+export XDG_RUNTIME_DIR=/tmp/runtime-root
+# Clean environment: strip cloud-agent CODEBUDDY_*/ACC_*/IDE_* vars so desktop CLI restores desktop auth
+exec env -i \
+  HOME=/root USER=root LOGNAME=root SHELL=/bin/bash \
+  PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+  DISPLAY=:0 XDG_RUNTIME_DIR=/tmp/runtime-root XDG_DATA_HOME=/root/.local/share \
+  LANG=zh_CN.UTF-8 LC_ALL=C.UTF-8 DBUS_SYSTEM_BUS_ADDRESS=unix:path=/var/run/dbus/system_bus_socket \
+  NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost \
+  /opt/WorkBuddy/workbuddy --no-sandbox --disable-gpu --disable-dev-shm-usage --lang=zh-CN
