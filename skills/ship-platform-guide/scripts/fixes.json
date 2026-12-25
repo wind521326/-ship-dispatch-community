@@ -1482,6 +1482,12 @@
       "fix": "将运行中的stack.sh清理改为写stack.sh.new再原子replace，避免bash按旧字节偏移读坏新文件；纪律写入总纲RG-LOOMY-DESKTOP-CLEAN-ENV第⑧款、rules-source.json stack_atomic_edit与坑库GF-76",
       "file": "{{船名}}/skills/ship-platform-guide/scripts/rules-source.json",
       "key": "stack_atomic_edit"
+    },
+    {
+      "id": "GF-77 桌面拼音默认激活与网页中英幂等按钮剪贴板桥落地",
+      "fix": "查明用户打不出中文根因：测试收尾-c留在英文键盘态、手写TriggerKeys平铺格式致热键被解析为空列表；改用官方GUI写出[Hotkey/TriggerKeys]子分组格式、ShareInputState=All与ActiveByDefault=True；RFB实测F9/F10/Control+F10在ActivateKeys下不触发，改为vnc.html右上角中文/英文两幂等按钮经UI.rfb.clipboardPasteFrom发WB_IME_ZH/WB_IME_EN剪贴板口令，由常驻ime_bridge.py识别清空并切输入法（已接入stack.sh自愈）；公网端到端实测EN按钮出纯英文nihao、ZH按钮弹1.你好候选，现场清空停在中文态；补装文泉驿微米黑消除候选生僻字方框",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/wb_ime_bridge.py",
+      "key": "WB_IME_ZH"
     }
   ]
 }
