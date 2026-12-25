@@ -5,6 +5,7 @@
 # Loomy 内部顺序：先扣 Loomy 每日赠送剩余（当日到期），再用 Loomy 永久积分（不过期）。
 # 补位顺位（仅 Loomy 不可用时）：3YZ今日额度（403未通如实跳过）→ WorkBuddy每日免费额度 → WorkBuddy每月到期积分 → 3YZ长期额度。
 # 边界：只在本沙箱助手侧优先调用，不改网页版主对话平台路由；凭证不入仓、不打印 session；不设禁用某某积分的固定禁令。
+# 探针边界（GF-64）：alive() 只探 /v1/models 200——7705 在本机可能由 loomy_mcp.py 监听而非 loomy_proxy.py，READY 仅代表端口可达，不代表上游对话不 429；上游 429 属瞬时限流不扣分，换备选模型或 MCP loomy_chat 再试。
 set -u
 GATE="${LOOMY_PROXY_URL:-http://127.0.0.1:7705}"
 SKILL_SCRIPTS="${LOOMY_SKILL_SCRIPTS:-/root/.codebuddy/skills/skill_2128768175420977152/scripts}"

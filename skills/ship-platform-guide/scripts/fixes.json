@@ -1398,6 +1398,18 @@
       "fix": "rules-source.json 新增 points_priority（primary=Loomy、Loomy内部先每日赠送后永久、便宜指定模型、助手侧通道、Loomy 不可用判定与补位顺序、网页版主对话平台路由边界），gen_rules.py 参数卡同步生成该节",
       "file": "{{船名}}/skills/ship-platform-guide/scripts/rules-source.json",
       "key": "points_priority"
+    },
+    {
+      "id": "GF-64 Loomy网关READY只代表端口可达且上游429如实报",
+      "fix": "loomy_failover.sh 补探针边界注释：7705 本机由 loomy_mcp.py 监听，alive() 只探 /v1/models 200，上游 429（iflytek-spark-loomy-2）不扣分，脚本已带 FALLBACK_MODEL 自动重试一次，MCP 与脚本均 429 时如实报上游临时繁忙不刷接口；坑库 GF-64",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/loomy_failover.sh",
+      "key": "loomy_mcp.py"
+    },
+    {
+      "id": "GF-65 私有坑库改动后先gen_desens刷新公开镜像再过前置比对",
+      "fix": "sync_rules.sh 坑库比对段前补前置顺序提醒注释：私有坑库改动须先 gen_desens 刷新公开两处 pitfalls 镜像再跑比对，公开在途改动先本地提交再跑 publish_assets.sh；坑库 GF-65、索引 150→152",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/sync_rules.sh",
+      "key": "gen_desens 刷新公开坑库镜像"
     }
   ]
 }
