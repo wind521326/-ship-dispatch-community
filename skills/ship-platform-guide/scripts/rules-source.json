@@ -139,7 +139,9 @@
       "login": "用户在远程桌面 Chrome（需 --no-sandbox 包装）扫码或手机号登录 WorkBuddy；Loomy 登录态读 ~/.workbuddy/loomy/auth.json（约14天有效期）",
       "clean_launch_script": "scripts/wb_clean_start.sh（必须 env -i 剥离终端继承的 ACC_PRODUCT_CONFIG_V3、ACC_PRODUCT_CONFIG_V2、ACC_USER_ID、CODEBUDDY_* 等云端助手变量再启动桌面版；云端变量里 custom-token 会让 CustomTokenAuthenticationStorage 抢占优先级且其 store() 为空操作导致登录只存内存不落盘、endpoint 指 auth.proxy 干扰子进程）",
       "inotify_requirement": "fs.inotify.max_user_watches=524288, max_user_instances=1024（默认 61309 在本沙箱常被云端助手占满至 61307，导致 CLI 监视登录态文件报 ENOSPC 恢复失败）",
-      "login_persist_file": "/root/.local/share/CodeBuddyExtension/Data/Public/auth/workbuddy-desktop.info"
+      "login_persist_file": "/root/.local/share/CodeBuddyExtension/Data/Public/auth/workbuddy-desktop.info",
+      "ui_language": "界面简体中文必须在「设置→通用→语言」选简体中文，使 ~/.workbuddy/storage/user-*-personal/global/preferences.json 的 language=zh-CN 与 app/app-config.json 的 locale=zh-CN 同时落盘（只改 --lang 或 app-config 会被启动偏好同步改回 en-US）；wb_clean_start.sh 另带 WORKBUDDY_MENU_LOCALE=zh-CN",
+      "share_link_lifetime": "publish.js 的 appName 由 runtimeId md5 派生，persistent=true、expire={{MMSI}}（约5年）；同一沙箱重发/休眠恢复链接不变，沙箱销毁重建（新runtimeId）或 unpublish 会失效，非绝对永久；首访必须完整带 ?sharecode= 种 __wb_rsc Cookie，缺码403"
     }
   }
 }

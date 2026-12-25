@@ -1440,6 +1440,18 @@
       "fix": "查明 inotify watches 占用 61307/61309 触顶致 CLI watch /root/.workbuddy 报 ENOSPC、认证恢复失败；已将 max_user_watches 提至 524288、max_user_instances 至 1024，写入 /etc/sysctl.d/99-loomy-workbench.conf、ensure_stack.sh 首行与 rules-source.json 的 inotify_requirement，坑库 GF-68/GF-69、索引 154→156，共有仓 README 二之七第 7 条与总纲补 RG-LOOMY-DESKTOP-CLEAN-ENV",
       "file": "{{船名}}/skills/ship-platform-guide/scripts/rules-source.json",
       "key": "inotify_requirement"
+    },
+    {
+      "id": "GF-70 桌面版简体中文设置落preferences.json防重启改回英文",
+      "fix": "查明 --lang=zh-CN 与手改 app-config.json 会被 global/preferences.json 的 language=en-US 同步改回；已在设置→通用→语言正式选简体中文，并给 wb_clean_start.sh 加 WORKBUDDY_MENU_LOCALE=zh-CN；实测整进程重启后界面仍为中文（WorkBuddy, 我帮你）、{{船长}}登录态保留，坑库 GF-70、索引 156→158",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/wb_clean_start.sh",
+      "key": "WORKBUDDY_MENU_LOCALE=zh-CN"
+    },
+    {
+      "id": "GF-71 桌面远程链接有效期约5年与sharecode必带口径固化",
+      "fix": "核实 sites/scripts/lib.js 的 appName 按 runtimeId md5 派生、persistent=true、expire={{MMSI}}（约5年），同一沙箱重发不变但非绝对永久；实测带 ?sharecode= 返回 200、不带 Cookie 直开 403；口径已写入总纲 RG-LOOMY-DESKTOP-CLEAN-ENV、rules-source.json share_link_lifetime、community/README.md 二之七第7条与坑库 GF-71",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/rules-source.json",
+      "key": "share_link_lifetime"
     }
   ]
 }
