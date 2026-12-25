@@ -1518,6 +1518,42 @@
       "fix": "发现公网 6080 websockify 挂在交互终端 zsh 下且无自启钩子，终端断开或容器重启会丢公网入口；写入平台 PID 1 supervisord 持久 drop-in /usr/local/share/supervisor/wb-desktop.conf（wb-desktop-novnc 托管 ensure_stack.sh 6080），用 XML-RPC reloadConfig 增量挂载并接管为 PPID=1 运行；ensure_supervisor_autostart 并入 wb_desktop_ui_patch.py 幂等维护，休眠冻结恢复或容器重启均无需助手在线即可自起，桌面登录凭证已落盘免重登",
       "file": "{{船名}}/skills/ship-platform-guide/scripts/wb_desktop_ui_patch.py",
       "key": "ensure_supervisor_autostart"
+    },
+    {
+      "id": "RG-LOOMY-DESKTOP-CLEAN-ENV-13 手机浏览器自适应办公模式口径入总纲",
+      "fix": "总纲 RG-LOOMY-DESKTOP-CLEAN-ENV 增⑬（手机原大字号自适应、触控手势、手机拼音CDP填入、守护自愈），rules-source.json 的 sandbox_desktop_route 增 mobile_adaptive 参数",
+      "file": "{{船名}}/00-规则总纲.md",
+      "key": "手机浏览器自适应办公模式"
+    },
+    {
+      "id": "sandbox_desktop_route 增 mobile_adaptive 机器参数",
+      "fix": "rules-source.json points_priority.sandbox_desktop_route 新增 mobile_adaptive，固化手机判定、缩放平移、触控手势、样式纪律、CDP中文输入与x11vnc守护正解",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/rules-source.json",
+      "key": "mobile_adaptive"
+    },
+    {
+      "id": "wb_desktop_ui_patch 支持手机自适应模式wb-mobile-on",
+      "fix": "wb_desktop_ui_patch.py 新增手机模式（原大比例、单指平移/双指缩放/长按右键、五区分区预设、打字面板与电脑版临时切换），幂等清理旧重复样式并去容器大圆角；电脑端铺满逻辑不变",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/wb_desktop_ui_patch.py",
+      "key": "wb-mobile-on"
+    },
+    {
+      "id": "wb_ime_bridge 升级 CDP insertText 与原生按键注入",
+      "fix": "ime_bridge.py 支持 WB_TYPE_B64/WB_SEND_B64/WB_KEY 口令，经 CDP(9222) 真实点击编辑器后 Input.insertText 插中文多行文本与 Input.dispatchKeyEvent 按键，绕开 RFB Latin-1 与 Fcitx5 吞键；副本落 wb_ime_bridge.py",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/wb_ime_bridge.py",
+      "key": "insert_via_cdp"
+    },
+    {
+      "id": "wb_desktop_stack 加 x11vnc 握手横幅巡检与强杀自愈",
+      "fix": "stack.sh 常驻循环加入 x11vnc_handshake_watchdog（每9秒探测 RFB 横幅、连败2次先 TERM 后 SIGKILL 重启 x11vnc），桥进程检测改整行精确 pgrep -f；副本落 wb_desktop_stack.sh",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/wb_desktop_stack.sh",
+      "key": "x11vnc_handshake_watchdog"
+    },
+    {
+      "id": "坑库 GF-81~83 入规则与复盘坑篇并更新索引至170条",
+      "fix": "私有与共有坑库 规则与复盘坑.md 新增 GF-81（手机自适应与触控/样式）、GF-82（中文输入乱码与Fcitx5吞键→CDP正解）、GF-83（x11vnc futex死锁与SIGKILL守护），索引 167→170 条（GF 80→83）",
+      "file": "{{船名}}/skills/ship-platform-guide/references/pitfalls/规则与复盘坑.md",
+      "key": "GF-83"
     }
   ]
 }

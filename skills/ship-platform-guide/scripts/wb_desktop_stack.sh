@@ -44,7 +44,7 @@ while true; do
   if ! curl -s -m 2 http://127.0.0.1:7706/health >/dev/null 2>&1; then
     python3 /opt/loomy-workbench/retry_bridge.py >>/tmp/retry_bridge.log 2>&1 &
   fi
-  if ! pgrep -f "[i]me_bridge.py" >/dev/null 2>&1; then
+  if ! pgrep -f '^python3 /opt/loomy-workbench/ime_bridge.py$' >/dev/null 2>&1; then
     nohup python3 /opt/loomy-workbench/ime_bridge.py >>/tmp/ime_bridge.log 2>&1 &
   fi
   if ! pgrep -x workbuddy >/dev/null 2>&1; then
@@ -60,6 +60,26 @@ while true; do
       if [ "${WW:-0}" != "$SW" ] || [ "${WH:-0}" != "$SH" ] || [ "${WX:-0}" != "0" ] || [ "${WY:-0}" != "0" ]; then
         wmctrl -i -r "$WID" -b add,maximized_vert,maximized_horz >/dev/null 2>&1 || true
         wmctrl -i -r "$WID" -e 0,0,0,"$SW","$SH" >/dev/null 2>&1 || true
+      fi
+    fi
+  fi
+  # x11vnc_handshake_watchdog：x11vnc 进程活着也可能被半开客户端卡死不发横幅，每 9 秒探测一次，连续 2 次失败自动重启
+  HC_NOW=$(date +%s)
+  if [ $((HC_NOW - ${LAST_XVNC_HC:-0})) -ge 9 ]; then
+    LAST_XVNC_HC=$HC_NOW
+    if ! pgrep -x x11vnc >/dev/null 2>&1; then x11vnc -display :0 -rfbport 5900 -localhost -forever -shared -nopw >>/tmp/x11vnc.log 2>&1 & sleep 1; fi
+    if timeout 3 python3 -c "import socket;s=socket.create_connection(('127.0.0.1',5900),1.5);s.settimeout(1.5);d=s.recv(12);s.close();assert d.startswith(b'RFB ')" >/dev/null 2>&1; then
+      XVNC_FAILS=0
+    else
+      XVNC_FAILS=$(( ${XVNC_FAILS:-0} + 1 ))
+      if [ "$XVNC_FAILS" -ge 2 ]; then
+        echo "$(date '+%F %T') x11vnc handshake failed twice, restarting" >>/tmp/x11vnc-watchdog.log
+        pkill -x x11vnc 2>/dev/null || true
+        sleep 1
+        pkill -9 -x x11vnc 2>/dev/null || true
+        sleep 0.5
+        x11vnc -display :0 -rfbport 5900 -localhost -forever -shared -nopw >>/tmp/x11vnc.log 2>&1 &
+        XVNC_FAILS=0
       fi
     fi
   fi
