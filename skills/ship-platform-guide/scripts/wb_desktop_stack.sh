@@ -36,6 +36,9 @@ while true; do
   if ! curl -s -m 2 http://127.0.0.1:7706/health >/dev/null 2>&1; then
     python3 /opt/loomy-workbench/retry_bridge.py >>/tmp/retry_bridge.log 2>&1 &
   fi
+  if ! pgrep -f "[i]me_bridge.py" >/dev/null 2>&1; then
+    nohup python3 /opt/loomy-workbench/ime_bridge.py >>/tmp/ime_bridge.log 2>&1 &
+  fi
   if pgrep -x workbuddy >/dev/null 2>&1; then
     WID=$(xdotool search --name '^WorkBuddy$' 2>/dev/null | tail -1)
     if [ -n "$WID" ]; then
