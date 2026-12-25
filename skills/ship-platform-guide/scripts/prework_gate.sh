@@ -62,6 +62,21 @@ repo_list(){
   echo "$COMMUNITY"
 }
 
+check_upstream(){
+  # ★upstream 校验（2026-12-25 GF-55）：本地分支缺 upstream 时，裸 `git pull --ff-only`
+  #   只提示 set tracking、静默不拉，本地 origin/master 又是陈旧引用、rev-list 恒算 0，
+  #   "先拉后推"闸门在共有仓侧因此静默失守（本次实测共有仓停在 2ec142d 而远端 7a05349）。
+  #   缺 upstream 即红灯，给出精确修复命令，不静默放行。$1=路径 $2=显示名
+  local D="$1" NAME="$2" UP
+  UP=$(git -C "$D" rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null || echo "")
+  if [ -z "$UP" ]; then
+    ng "$NAME 当前分支未配置 upstream（裸 git pull 会静默不拉，先拉后推形同虚设）—— 先执行：git -C '$D' branch --set-upstream-to=origin/master master"
+    return 4
+  fi
+  ok "$NAME upstream 在册（$UP）"
+  return 0
+}
+
 pull_one(){
   # 真拉一个仓。$1=路径 $2=显示名
   local D="$1" NAME="$2"
@@ -72,6 +87,7 @@ pull_one(){
     git@*|ssh://*) : ;;
     *) ng "$NAME origin 非 SSH 形式（$URL）—— 拉取会卡凭证或 URL 被拒，先改回 SSH"; return 3 ;;
   esac
+  check_upstream "$D" "$NAME" || return 4
   BEFORE=$(git -C "$D" rev-parse --short HEAD 2>/dev/null || echo "?")
   if git -C "$D" pull --ff-only origin master >/tmp/prework_pull.log 2>&1; then
     AFTER=$(git -C "$D" rev-parse --short HEAD 2>/dev/null || echo "?")
@@ -205,6 +221,15 @@ selftest(){
   if git -C "$T3" pull --ff-only origin master >/dev/null 2>&1; then
     ng "场景5 无远端竟 pull 成功（闸门失效）"; rm -rf "$T" "$T2" "$T3"; return 1
   else ok "场景5 无远端真拉失败→拒绝放行（闸门有效）"; fi
+  # 场景6/7（2026-12-25 GF-55）：check_upstream 判据红绿双向（直接测判据本身，不受 SSH 约束干扰）
+  git -C "$T" branch --unset-upstream 2>/dev/null
+  check_upstream "$T" "T" >/dev/null 2>&1
+  local rc6=$?
+  if [ "$rc6" -ne 0 ]; then ok "场景6 缺 upstream→check_upstream 红灯（拦住静默不拉，GF-55）"; else ng "场景6 缺 upstream 竟放行（闸门失效）"; rm -rf "$T" "$T2" "$T3"; return 1; fi
+  git -C "$T" branch --set-upstream-to=origin/master master >/dev/null 2>&1
+  check_upstream "$T" "T" >/dev/null 2>&1
+  local rc7=$?
+  if [ "$rc7" -eq 0 ]; then ok "场景7 补 upstream 后→check_upstream 放行（红绿双向回测通过）"; else ng "场景7 补 upstream 后仍红灯"; rm -rf "$T" "$T2" "$T3"; return 1; fi
   rm -rf "$T" "$T2" "$T3"
   echo "SELFTEST PASS"
   return 0

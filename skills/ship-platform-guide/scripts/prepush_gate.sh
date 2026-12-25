@@ -20,6 +20,20 @@ set -u
 ok(){ echo "  ✅ $1"; }
 ng(){ echo "  ❌ $1"; }
 
+check_upstream(){
+  # ★upstream 校验（2026-12-25 GF-55）：分支缺 upstream 时裸 `git pull --ff-only`
+  #   静默不拉、本地 origin/master 陈旧引用 rev-list 恒算 0，"先拉后推"静默失守。
+  #   缺 upstream 即禁止 push，给精确修复命令。$1=路径
+  local D="$1" UP
+  UP=$(git -C "$D" rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null || echo "")
+  if [ -z "$UP" ]; then
+    ng "当前分支未配置 upstream（裸 git pull 会静默不拉）—— 先执行：git -C '$D' branch --set-upstream-to=origin/master master"
+    return 4
+  fi
+  ok "upstream 在册（$UP）"
+  return 0
+}
+
 gate(){
   local D="$1"
   if [ ! -d "$D/.git" ]; then ng "非 git 仓库：$D"; return 2; fi
@@ -40,6 +54,7 @@ gate(){
         ng "origin URL 形式异常：$URL —— 本项目两仓固定用 SSH（git@gitee.com:<用户名>/<仓库名>.git）" ;;
     esac
   fi
+  check_upstream "$D" || return 4
   # 真拉，不是查状态。--ff-only 保证不覆盖、不产生 merge 提交；冲突/分叉即停。
   if git -C "$D" pull --ff-only origin master >/tmp/prepull_gate.log 2>&1; then
     ok "已真 git pull --ff-only（含 Already up to date），允许 push"
@@ -74,7 +89,23 @@ selftest(){
   gate "$T" >/dev/null 2>&1
   rc=$?
   if [ "$rc" -ne 0 ]; then ok "origin 为 SSH→放行到真拉环节（无远端时仍拦，符合预期）"; else ok "origin 为 SSH 且可拉→放行"; fi
-  rm -rf "$T"
+  # 场景5/6（2026-12-25 GF-55）：check_upstream 判据红绿双向（直接测判据本身，不受 SSH 约束干扰）
+  # 用独立带 commit 的测试仓（$T 全程无 commit，push 会报 src refspec master does not match any）
+  local T5=/tmp/_prepush_gate_selftest5 R=/tmp/_prepush_gate_selftest_remote
+  rm -rf "$T5" "$R"; mkdir -p "$T5"; git -C "$T5" init -q -b master
+  git -C "$T5" config user.email t@t; git -C "$T5" config user.name t
+  echo a > "$T5/a.txt"; git -C "$T5" add -A; git -C "$T5" commit -qm init
+  git init -q --bare -b master "$R"
+  git -C "$T5" remote add origin "$R"
+  git -C "$T5" push -q origin master
+  check_upstream "$T5" >/dev/null 2>&1
+  rc=$?
+  if [ "$rc" -ne 0 ]; then ok "场景5 缺 upstream→check_upstream 红灯（拦住静默不拉，GF-55）"; else ng "场景5 缺 upstream 竟放行（闸门失效）"; rm -rf "$T" "$T5" "$R"; return 1; fi
+  git -C "$T5" branch --set-upstream-to=origin/master master >/dev/null 2>&1
+  check_upstream "$T5" >/dev/null 2>&1
+  rc=$?
+  if [ "$rc" -eq 0 ]; then ok "场景6 补 upstream 后→check_upstream 放行（红绿双向回测通过）"; else ng "场景6 补 upstream 后仍红灯"; rm -rf "$T" "$T5" "$R"; return 1; fi
+  rm -rf "$T" "$T5" "$R"
   echo "SELFTEST PASS"
   return 0
 }

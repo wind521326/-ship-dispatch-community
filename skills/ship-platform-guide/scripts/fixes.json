@@ -1306,6 +1306,12 @@
       "fix": "月度计划明细批量注入三处控件契约(xm-select逐人async点击+保存后value变JSON数组按uuid片段判断+保存后查询刷新核对)落YP-04；captcha_gate assert-url相对/绝对URL口径差落GP-34；exec_gate check-click白名单未覆盖月度计划按钮落GF-54；三处坑库镜像索引137→140条、pitfall_index_guard 50项全绿",
       "file": "community/pitfalls/月度维护.md",
       "key": "YP-04 月度计划明细批量注入的三处控件契约"
+    },
+    {
+      "id": "GF-55 本地分支缺upstream致裸pull静默不拉+两道闸门加upstream硬校验(2026-12-25两仓排查实犯)",
+      "fix": "共有仓本地副本clone时未建branch.master.upstream，裸git pull --ff-only只提示set tracking并静默退出0、本地停在2ec142d而远端7a05349，且陈旧origin/master引用rev-list恒算0使先拉后推形同虚设；当场补upstream(git branch --set-upstream-to=origin/master master)；prework_gate.sh的pull_one与prepush_gate.sh的gate均加check_upstream硬校验(缺即红灯+精确修复命令)，两闸selftest各补缺/补upstream红绿双向场景(prework6/7、prepush5/6全绿)；GF-55落坑库三处镜像+索引140→141条、pitfall_index_guard 50项全绿",
+      "key": "check_upstream",
+      "file": "skills/ship-platform-guide/scripts/prework_gate.sh"
     }
   ]
 }
