@@ -1338,6 +1338,12 @@
       "fix": "新增 loomy_failover.sh（check/up/run/quota 四分支，后台异步幂等锁、凭证不入仓），实测 check=READY/up=READY/quota=5000/4803/run 正确报上游429；总纲第7节第7条写清触发与强制执行点及平台侧边界；启动记忆四处并集同步；共有仓 README 二之七节脱敏；切换模型不改办单红线",
       "file": "昌汇688/skills/changhui688-platform-guide/scripts/loomy_failover.sh",
       "key": "loomy_failover.sh"
+    },
+    {
+      "id": "GF-57 清单补项闸误伤整改报告固定用语『命中0漏』修复+selftest反例7",
+      "fix": "checklist_gap_gate.py 在提取漏点行前剔除『命中0漏/0漏/无漏项』固定用语，selftest 增反例7红绿回测；坑库补 GF-57、索引 142→143",
+      "file": "昌汇688/skills/changhui688-platform-guide/scripts/checklist_gap_gate.py",
+      "key": "无漏项"
     }
   ]
 }
