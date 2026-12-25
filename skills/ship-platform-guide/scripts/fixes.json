@@ -1374,6 +1374,12 @@
       "fix": "查船讯网最近静止窗口时，ajax 的 responseJSON 为空致逐点轨迹返回 {}，改走 success 回调取返回对象再用 analyseAisTrack 解析（261 点全部解析成功）；shipxy.md 示例与公开侧脱敏镜像一并对齐，坑库 GP-35、索引 146→147",
       "file": "{{船名}}/skills/ship-emergency-drill/references/shipxy.md",
       "key": "success:function(o)"
+    },
+    {
+      "id": "RG-3YZ-ASSISTANT-SIDE 3YZ按Loomy同构接入助手侧+纳入先到期顺位",
+      "fix": "网页版WorkBuddy不读沙箱模型配置，3YZ开通后按Loomy方式双写18个3YZ模型到~/.workbuddy与~/.codebuddy（保留6条Loomy），新增3yz_failover.sh check/quota/mirror/run；run直调端点返回403使用场景有误时如实转述、不伪造头不改配置办法；顺位补为当日到期Loomy→3YZ今日额度→WorkBuddy，不过期3YZ长期/Loomy永久；总纲第7节7b/8条、共有仓二之七第5/6条、六处启动记忆、坑库GF-61/GF-62（149条）一并对齐",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/3yz_failover.sh",
+      "key": "3yz_failover.sh"
     }
   ]
 }
