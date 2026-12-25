@@ -1332,6 +1332,12 @@
       "fix": "review_guard.py 搪塞词循环加 NO_PUSH_DECL 豁免（行内含『无推仓/无新增推仓』等法定声明句即跳过，不再被 NO_FIX_EXCUSE 的『无新增』误杀）；selftest 正例9b 增断言不得含『第3段写无』；坑库补 GF-56、索引 141→142",
       "file": "昌汇688/skills/changhui688-platform-guide/scripts/review_guard.py",
       "key": "NO_PUSH_DECL"
+    },
+    {
+      "id": "RG-LOOMY-FAILOVER Loomy额度兜底自动切换：总纲第7节第7条+启动记忆四处+共有仓二之七+loomy_failover.sh闸门",
+      "fix": "新增 loomy_failover.sh（check/up/run/quota 四分支，后台异步幂等锁、凭证不入仓），实测 check=READY/up=READY/quota=5000/4803/run 正确报上游429；总纲第7节第7条写清触发与强制执行点及平台侧边界；启动记忆四处并集同步；共有仓 README 二之七节脱敏；切换模型不改办单红线",
+      "file": "昌汇688/skills/changhui688-platform-guide/scripts/loomy_failover.sh",
+      "key": "loomy_failover.sh"
     }
   ]
 }
