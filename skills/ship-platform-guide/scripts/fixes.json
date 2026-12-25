@@ -1359,9 +1359,15 @@
     },
     {
       "id": "RG-POINTS-MONTHLY-TIER 积分顺位补 WorkBuddy 每月到期积分档（先到期先用四档齐全）",
-      "fix": "船长纠正缺项后，总纲第7节第8条与共有仓二之七节第5条补「①当日到期：WorkBuddy每日免费额度+Loomy每日赠送剩余；②每月到期：WorkBuddy每月到期积分；③不过期：Loomy永久积分」，四处启动记忆、loomy_failover.sh注释、坑库GF-60与索引145→146并集对齐",
+      "fix": "船长纠正缺项后，总纲第7节第8条与共有仓二之七节第5条补「①当日到期：WorkBuddy每日免费额度+Loomy每日赠送剩余；②每月到期：WorkBuddy每月到期积分；③不过期：Loomy永久积分」，四处启动记忆、loomy_failover.sh注释、坑库GF-60与索引145→146并集对齐（同日到期内部顺序后由船长另定「先 Loomy 后 WorkBuddy」，见 RG-SAMEDAY-LOOMY-FIRST）",
       "file": "{{船名}}/00-规则总纲.md",
       "key": "RG-POINTS-MONTHLY-TIER"
+    },
+    {
+      "id": "RG-SAMEDAY-LOOMY-FIRST 同一天到期的积分和额度先 Loomy 后 WorkBuddy（2026-12-25 船长定）",
+      "fix": "船长 2026-12-25 定「同一天到期的积分和额度，先 Loomy 后 WorkBuddy」：总纲第7节第7、8条与共有仓README二之七节第1、5条定同日到期内部顺序先 Loomy 每日赠送剩余、后 WorkBuddy 每日免费额度；六处启动记忆与 loomy_failover.sh 注释同步",
+      "file": "{{船名}}/00-规则总纲.md",
+      "key": "RG-SAMEDAY-LOOMY-FIRST"
     }
   ]
 }
