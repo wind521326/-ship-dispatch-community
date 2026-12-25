@@ -14,5 +14,7 @@ exec env -i \
   PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
   DISPLAY=:0 XDG_RUNTIME_DIR=/tmp/runtime-root XDG_DATA_HOME=/root/.local/share \
   LANG=zh_CN.UTF-8 LC_ALL=C.UTF-8 WORKBUDDY_MENU_LOCALE=zh-CN DBUS_SYSTEM_BUS_ADDRESS=unix:path=/var/run/dbus/system_bus_socket \
+  DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/runtime-root/bus \
+  GTK_IM_MODULE=fcitx QT_IM_MODULE=fcitx XMODIFIERS=@im=fcitx INPUT_METHOD=fcitx SDL_IM_MODULE=fcitx \
   NO_PROXY=127.0.0.1,localhost no_proxy=127.0.0.1,localhost \
   /opt/WorkBuddy/workbuddy --no-sandbox --disable-gpu --disable-dev-shm-usage --lang=zh-CN
