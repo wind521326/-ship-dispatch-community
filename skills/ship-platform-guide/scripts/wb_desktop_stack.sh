@@ -14,6 +14,10 @@ if [ ! -S /tmp/runtime-root/bus ]; then
   dbus-daemon --session --address=unix:path=/tmp/runtime-root/bus --fork
 fi
 
+# 单实例锁：同一时刻只允许一个 stack 守护循环
+exec 9>/tmp/loomy-stack.lock
+flock -n 9 || exit 0
+
 STARTED_PIDS=""
 if ! xdpyinfo -display :0 >/dev/null 2>&1; then
   Xvfb :0 -screen 0 "$WM_RES" -ac -nolisten tcp >/tmp/xvfb.log 2>&1 &
@@ -44,8 +48,11 @@ while true; do
   if ! curl -s -m 2 http://127.0.0.1:7706/health >/dev/null 2>&1; then
     python3 /opt/loomy-workbench/retry_bridge.py >>/tmp/retry_bridge.log 2>&1 &
   fi
-  if ! pgrep -f '^python3 /opt/loomy-workbench/ime_bridge.py$' >/dev/null 2>&1; then
+  if ! pgrep -f '/opt/loomy-workbench/ime_bridge.py' >/dev/null 2>&1; then
     nohup python3 /opt/loomy-workbench/ime_bridge.py >>/tmp/ime_bridge.log 2>&1 &
+  fi
+  if ! pgrep -f '/opt/loomy-workbench/wb_desktop_dom_patch.py' >/dev/null 2>&1; then
+    nohup python3 /opt/loomy-workbench/wb_desktop_dom_patch.py >>/tmp/wb_desktop_dom_patch.log 2>&1 &
   fi
   if ! pgrep -x workbuddy >/dev/null 2>&1; then
     ( cd /root && nohup bash /opt/loomy-workbench/start_wb.sh >>/tmp/wb_stdout.log 2>&1 & )

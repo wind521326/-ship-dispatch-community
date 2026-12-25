@@ -84,9 +84,11 @@ def insert_via_cdp(text, then_enter=False):
             pass
         r = call('Runtime.evaluate', {
             'expression': """(() => {
-              const els = Array.from(document.querySelectorAll('[contenteditable="true"], textarea')).filter(e => {
-                const r = e.getBoundingClientRect(); return r.width > 100 && r.height > 20 && e.offsetParent !== null;
-              });
+              const ae = document.activeElement;
+              const isEd = (e) => !!e && (e.isContentEditable || e.tagName === 'TEXTAREA');
+              const vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 100 && r.height > 20 && e.offsetParent !== null; };
+              if (isEd(ae) && vis(ae)) return {skipClick: true};
+              const els = Array.from(document.querySelectorAll('[contenteditable="true"], textarea')).filter(vis);
               if (!els.length) return null;
               const e = els[0]; const b = e.getBoundingClientRect();
               return {x: b.left + Math.min(b.width*0.25, 180), y: b.top + Math.min(b.height*0.3, 40)};
@@ -94,7 +96,7 @@ def insert_via_cdp(text, then_enter=False):
             'returnByValue': True
         })
         pt = (r.get('result', {}).get('result', {}).get('value'))
-        if pt:
+        if pt and not pt.get('skipClick'):
             for t in ('mouseMoved', 'mousePressed', 'mouseReleased'):
                 params = {'type': t, 'x': pt['x'], 'y': pt['y']}
                 if t != 'mouseMoved':
@@ -146,10 +148,29 @@ while True:
                         cdp_key(call, kname)
                     finally:
                         ws.close()
+        elif txt.startswith('WB_BS:'):
+            try:
+                n = max(1, min(50, int(txt.split(':', 1)[1].strip())))
+            except Exception:
+                n = 1
+            clear_clip()
+            sess = cdp_session()
+            if sess:
+                ws, call = sess
+                try:
+                    try:
+                        call('Page.bringToFront')
+                    except Exception:
+                        pass
+                    for _ in range(n):
+                        cdp_key(call, 'BACKSPACE')
+                        time.sleep(0.02)
+                finally:
+                    ws.close()
     except Exception as e:
         try:
             with open('/tmp/ime_bridge.log', 'a') as fh:
                 fh.write('%s err %r\n' % (time.strftime('%F %T'), e))
         except Exception:
             pass
-    time.sleep(0.2)
+    time.sleep(0.12)

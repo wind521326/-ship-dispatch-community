@@ -652,12 +652,4 @@
   <manageDesktops>yes</manageDesktops>
   <!-- show the manage desktops section in the client-list-(combined-)menu -->
 </menu>
-
-  <applications>
-    <application class="WorkBuddy" name="workbuddy">
-      <decor>no</decor>
-      <maximized>true</maximized>
-      <position><x>0</x><y>0</y></position>
-    </application>
-  </applications>
 </openbox_config>

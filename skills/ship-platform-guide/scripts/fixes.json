@@ -1521,9 +1521,9 @@
     },
     {
       "id": "RG-LOOMY-DESKTOP-CLEAN-ENV-13 手机浏览器自适应办公模式口径入总纲",
-      "fix": "总纲 RG-LOOMY-DESKTOP-CLEAN-ENV 增⑬（手机原大字号自适应、触控手势、手机拼音CDP填入、守护自愈），rules-source.json 的 sandbox_desktop_route 增 mobile_adaptive 参数",
+      "fix": "总纲 RG-LOOMY-DESKTOP-CLEAN-ENV 增⑬（手机原大字号自适应、触控手势、手机拼音CDP填入、守护自愈），rules-source.json 的 sandbox_desktop_route 增 mobile_adaptive 参数（2026-12-25 下午按船长「太复杂」改口为极简直打模式，已由 GF-84 整改覆盖）",
       "file": "{{船名}}/00-规则总纲.md",
-      "key": "手机浏览器自适应办公模式"
+      "key": "手机浏览器极简直打模式"
     },
     {
       "id": "sandbox_desktop_route 增 mobile_adaptive 机器参数",
@@ -1554,6 +1554,42 @@
       "fix": "私有与共有坑库 规则与复盘坑.md 新增 GF-81（手机自适应与触控/样式）、GF-82（中文输入乱码与Fcitx5吞键→CDP正解）、GF-83（x11vnc futex死锁与SIGKILL守护），索引 167→170 条（GF 80→83）",
       "file": "{{船名}}/skills/ship-platform-guide/references/pitfalls/规则与复盘坑.md",
       "key": "GF-83"
+    },
+    {
+      "id": "GF-84 手机端改极简直打模式：拆除自造顶栏/底栏/打字面板，回归桌面原画＋隐藏输入框直打",
+      "fix": "wb_desktop_ui_patch.py 重写：CUSTOM_HTML=''、仅黑底并隐藏 noVNC 控制栏/状态栏；showSidebarView/showChatView 双视图＋左右滑吸附；隐藏 #wb-direct-input 承接手机输入法，中文 compositionend/英文 input 差值、Enter→WB_KEY:ENTER、退格→WB_BS:1 每 230ms 一条口令经 ime_bridge.py 走 CDP 落字；点输入框(rx 385..1155,ry 470..552)拉起键盘，点侧栏后 1.1s 自动转对话视图；总纲⑬/rules-source mobile_adaptive/README 同步",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/wb_desktop_ui_patch.py",
+      "key": "wb-direct-input"
+    },
+    {
+      "id": "GF-85 历史任务点不进：常驻 DOM 补丁隐藏分组浮层/底部多余入口、自动展开并隐藏查看更多",
+      "fix": "新增 scripts/wb_desktop_dom_patch.py（1.2s 轮询 CDP 注入 #wb-simple-sidebar-style：隐藏 .conversation-space-section-overlay-anchor、.conversation-section-groups、.conversation-list-tabs 非首项、发现应用入口、.conversation-show-more-button，自动 click 展开全部条目，超容器给 body.wb-dense 紧凑行高）；stack.sh 守护拉起；总纲⑬/rules-source desktop_dom_patch/README/GF-85 同步",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/wb_desktop_dom_patch.py",
+      "key": "conversation-space-section-overlay-anchor"
+    },
+    {
+      "id": "GF-86 openbox maximized 规则致 WorkBuddy 重启窗口 IsUnMapped：模板删规则＋启动幂等自愈",
+      "fix": "wb_desktop_ui_patch.py 新增 ensure_openbox_rc_clean()（启动移除 rc.xml 的 WorkBuddy applications 规则、openbox --reconfigure、对 WorkBuddy 窗口 xdotool windowmap）；references/desktop-templates/openbox-rc.xml 删除 applications 规则；总纲⑥/rules-source openbox_window/GF-86 同步；最大化由 stack.sh wmctrl 兜底",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/wb_desktop_ui_patch.py",
+      "key": "ensure_openbox_rc_clean"
+    },
+    {
+      "id": "GF-87 noVNC 抢焦点致手机键盘秒收＋键盘未弹出误上移留黑边：focus 置空＋按 visualViewport 判键盘",
+      "fix": "wb_desktop_ui_patch.py：mobileOn 时把 rfb.focus/rfb.blur 置空（_wbFocusNoop 幂等）并 focusOnClick=false；fitInputAboveKeyboard 在 vh() >= innerHeight-80 时回正居中，仅键盘真压小 visualViewport 才上移；实测 activeElement 稳定 wb-direct-input 2s+",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/wb_desktop_ui_patch.py",
+      "key": "wbFocusNoop"
+    },
+    {
+      "id": "stack 守护单实例锁＋进程匹配改路径模式，避免重复守护/重复拉起桥与补丁",
+      "fix": "wb_desktop_stack.sh 顶部加 flock -n /tmp/loomy-stack.lock 单实例锁，ime_bridge/wb_desktop_dom_patch 检查改 pgrep -f '/opt/loomy-workbench/<file>'；并经 supervisor 重启 wb-desktop-novnc 使新脚本生效",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/wb_desktop_stack.sh",
+      "key": "loomy-stack.lock"
+    },
+    {
+      "id": "RG-LOOMY-DESKTOP-CLEAN-ENV 总纲⑥⑬口径更新：手机极简直打模式＋历史任务修复",
+      "fix": "总纲④⑥删 openbox maximized 规则口径改禁配并说明自愈，⑬整段重写为手机极简直打模式（无自造UI/双视图/左右滑/隐藏输入框直打/焦点抢占封死/历史任务 DOM 补丁/stack flock）；rules-source.json 同步 openbox_window、desktop_dom_patch、mobile_adaptive；两仓 README 同步；坑库新增 GF-84~87 且索引 170→174",
+      "file": "{{船名}}/00-规则总纲.md",
+      "key": "手机浏览器极简直打模式"
     }
   ]
 }
