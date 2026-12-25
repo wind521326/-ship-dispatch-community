@@ -1312,6 +1312,12 @@
       "fix": "共有仓本地副本clone时未建branch.master.upstream，裸git pull --ff-only只提示set tracking并静默退出0、本地停在2ec142d而远端7a05349，且陈旧origin/master引用rev-list恒算0使先拉后推形同虚设；当场补upstream(git branch --set-upstream-to=origin/master master)；prework_gate.sh的pull_one与prepush_gate.sh的gate均加check_upstream硬校验(缺即红灯+精确修复命令)，两闸selftest各补缺/补upstream红绿双向场景(prework6/7、prepush5/6全绿)；GF-55落坑库三处镜像+索引140→141条、pitfall_index_guard 50项全绿",
       "key": "check_upstream",
       "file": "skills/ship-platform-guide/scripts/prework_gate.sh"
+    },
+    {
+      "id": "RG-GIT-SAVING 省分口径第6条·git同步省分动作(2026-12-25用户定)",
+      "fix": "总纲第7节新增第6条git同步省分动作(减少往返轮次而非删双仓)：一次成稿再推/排查按需/闸门一次跑通即止/非改动轮零git/推前不重复全扫；先拉后推/开工门/坑库双写/复盘四闸不可省；同步四处启动记忆CODEBUDDY省分速查行、两仓SKILL.md文首省分口径完整版、两仓热上下文交接卡",
+      "key": "RG-GIT-SAVING",
+      "file": "00-规则总纲.md"
     }
   ]
 }
