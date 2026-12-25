@@ -1443,7 +1443,7 @@
     },
     {
       "id": "GF-70 桌面版简体中文设置落preferences.json防重启改回英文",
-      "fix": "查明 --lang=zh-CN 与手改 app-config.json 会被 global/preferences.json 的 language=en-US 同步改回；已在设置→通用→语言正式选简体中文，并给 wb_clean_start.sh 加 WORKBUDDY_MENU_LOCALE=zh-CN；实测整进程重启后界面仍为中文（WorkBuddy, 我帮你）、{{船长}}登录态保留，坑库 GF-70、索引 156→158",
+      "fix": "查明 --lang=zh-CN 与手改 app-config.json 会被 global/preferences.json 的 language=en-US 自动改回；已在设置→通用→语言正式选简体中文，并给 wb_clean_start.sh 加 WORKBUDDY_MENU_LOCALE=zh-CN；实测整进程重启后界面仍为中文（WorkBuddy, 我帮你）、{{船长}}登录态保留，坑库 GF-70、索引 156→158",
       "file": "{{船名}}/skills/ship-platform-guide/scripts/wb_clean_start.sh",
       "key": "WORKBUDDY_MENU_LOCALE=zh-CN"
     },
@@ -1454,7 +1454,7 @@
       "key": "share_link_lifetime"
     },
     {
-      "id": "GF-72 发布失败禁git restore生成物且README双写源同步",
+      "id": "GF-72 发布失败禁git restore生成物且README双写源对齐",
       "fix": "修复 community/README.md 与私有 references/community/README.md 双写漂移；确认 manifest 与工作区 sha256 对齐后重跑 publish_assets 14过0败，红线文件81个逐字一致；坑库 GF-72",
       "file": "{{船名}}/skills/ship-platform-guide/references/community/README.md",
       "key": "中文界面与链接时效补充"
@@ -1464,6 +1464,24 @@
       "fix": "本轮补跑 preflight_gate.sh 通过并实读 GP/相关坑库、Dify READY 清单落盘；复盘如实记录先动后补跑顺序走样，不再以非办单自我定性豁免；坑库 GF-73、索引更新至 160 条",
       "file": "{{船名}}/skills/ship-platform-guide/scripts/fixes.json",
       "key": "GF-73 工具配置任务纳入第56条一律先跑preflight开工门"
+    },
+    {
+      "id": "GF-74 桌面Fcitx5拼音安装与env-i输入法DBus环境固化",
+      "fix": "官方搜狗Linux deb CDN自循环301失效，改装Fcitx5拼音（含GTK3/GTK4/Qt5前端），配置keyboard-us+pinyin，固定session bus /tmp/runtime-root/bus，并把DBUS_SESSION_BUS_ADDRESS与GTK_IM_MODULE=fcitx等5项IM变量加进wb_clean_start.sh的env -i白名单、stack.sh与wb-chrome.sh；桌面聊天框实测nihao弹出「你好」候选词，清空测试输入未发送",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/wb_clean_start.sh",
+      "key": "GTK_IM_MODULE=fcitx"
+    },
+    {
+      "id": "GF-75 远程桌面改1280x640近1比1全屏去标题栏与黑边",
+      "fix": "查明1440x900在用户偏矮宽视口被noVNC等比缩至约0.69倍留左右黑边；Xvfb改1280x640x24（≥WorkBuddy minHeight 600下限），openbox配WorkBuddy decor=no+maximized=true，stack.sh循环wmctrl兜底；重启后窗口实测X=0 Y=0 WIDTH=1280 HEIGHT=640、中文界面与{{船长}}登录态保留、公网链接带sharecode返回200",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/wb_desktop_stack.sh",
+      "key": "WM_RES=1280x640x24"
+    },
+    {
+      "id": "GF-76 常驻bash脚本临时文件加mv原子替换纪律",
+      "fix": "将运行中的stack.sh清理改为写stack.sh.new再原子replace，避免bash按旧字节偏移读坏新文件；纪律写入总纲RG-LOOMY-DESKTOP-CLEAN-ENV第⑧款、rules-source.json stack_atomic_edit与坑库GF-76",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/rules-source.json",
+      "key": "stack_atomic_edit"
     }
   ]
 }

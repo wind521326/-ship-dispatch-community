@@ -141,7 +141,12 @@
       "inotify_requirement": "fs.inotify.max_user_watches=524288, max_user_instances=1024（默认 61309 在本沙箱常被云端助手占满至 61307，导致 CLI 监视登录态文件报 ENOSPC 恢复失败）",
       "login_persist_file": "/root/.local/share/CodeBuddyExtension/Data/Public/auth/workbuddy-desktop.info",
       "ui_language": "界面简体中文必须在「设置→通用→语言」选简体中文，使 ~/.workbuddy/storage/user-*-personal/global/preferences.json 的 language=zh-CN 与 app/app-config.json 的 locale=zh-CN 同时落盘（只改 --lang 或 app-config 会被启动偏好同步改回 en-US）；wb_clean_start.sh 另带 WORKBUDDY_MENU_LOCALE=zh-CN",
-      "share_link_lifetime": "publish.js 的 appName 由 runtimeId md5 派生，persistent=true、expire={{MMSI}}（约5年）；同一沙箱重发/休眠恢复链接不变，沙箱销毁重建（新runtimeId）或 unpublish 会失效，非绝对永久；首访必须完整带 ?sharecode= 种 __wb_rsc Cookie，缺码403"
+      "share_link_lifetime": "publish.js 的 appName 由 runtimeId md5 派生，persistent=true、expire={{MMSI}}（约5年）；同一沙箱重发/休眠恢复链接不变，沙箱销毁重建（新runtimeId）或 unpublish 会失效，非绝对永久；首访必须完整带 ?sharecode= 种 __wb_rsc Cookie，缺码403",
+      "xvfb_resolution": "1280x640x24（贴合 Win7 浏览器偏矮宽视口避免 noVNC 等比缩小留黑边；不得小于 WorkBuddy minWidth 800 / minHeight 600；Xvfb 不支持运行时扩最大分辨率，改分辨率须重启 Xvfb 栈）",
+      "openbox_window": "~/.config/openbox/rc.xml 对 class=WorkBuddy 配 decor=no 与 maximized=true 去系统标题栏全屏铺满，stack.sh 循环用 wmctrl 兜底",
+      "ime": "Fcitx5 拼音（fcitx5-chinese-addons + fcitx5-frontend-gtk3/gtk4/qt5），~/.config/fcitx5/profile 含 keyboard-us+pinyin、DefaultIM=pinyin；搜狗官方 Linux deb CDN 自循环301失效不装",
+      "ime_env_requirement": "固定 session bus：dbus-daemon --session --address=unix:path=/tmp/runtime-root/bus --fork；wb_clean_start.sh(env -i 白名单)/stack.sh/wb-chrome.sh 必须带 DBUS_SESSION_BUS_ADDRESS=unix:path=/tmp/runtime-root/bus 与 GTK_IM_MODULE=fcitx QT_IM_MODULE=fcitx XMODIFIERS=@im=fcitx INPUT_METHOD=fcitx SDL_IM_MODULE=fcitx；快捷键 Ctrl+Space 或 Shift 切中英文",
+      "stack_atomic_edit": "改运行中的 stack.sh 等常驻 bash 脚本一律写临时文件再 mv 原子替换，禁原地 > 覆盖"
     }
   }
 }
