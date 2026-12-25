@@ -1389,13 +1389,13 @@
     },
     {
       "id": "RG-LOOMY-MODEL-DEFAULT Loomy脚本默认模型改deepseek-v4.1-flash-1214并自动备选重试",
-      "fix": "loomy_failover.sh 默认 MODEL 由 auto（易上游429）改为 deepseek-v4.1-flash-1214、新增 FALLBACK_MODEL=GLM-5.3-Flash 单次上游错误自动换备选重试一次，run 实测成功扣 Loomy 积分；3yz_failover.sh 注释改为 Loomy 优先、3YZ 作补位",
+      "fix": "loomy_failover.sh 默认 MODEL 由 auto（易上游429）改为 deepseek-v4.1-flash-1214、新增 FALLBACK_MODEL=GLM-5.3-Flash 单次上游错误自动换备选重试一次；bash -n 通过、run 实测已触发备选重试并如实返回上游 429（未扣分、不谎报扣减）；3yz_failover.sh 注释改为 Loomy 优先、3YZ 作补位",
       "file": "{{船名}}/skills/ship-platform-guide/scripts/loomy_failover.sh",
       "key": "FALLBACK_MODEL"
     },
     {
       "id": "RG-POINTS-PRIORITY-PARAM 积分顺位机器参数points_priority落rules-source.json",
-      "fix": "rules-source.json 新增 points_priority（primary=Loomy、Loomy内部先每日赠送后永久、便宜指定模型、助手侧通道、Loomy 不可用判定与补位顺序、网页版主对话平台路由边界），gen_rules.py 参数卡同步生成该节",
+      "fix": "rules-source.json 新增 points_priority（primary=Loomy、Loomy内部先每日赠送后永久、便宜指定模型、助手侧通道、Loomy 不可用判定与补位顺序、网页版主对话平台路由边界），gen_rules.py 参数卡一并生成该节",
       "file": "{{船名}}/skills/ship-platform-guide/scripts/rules-source.json",
       "key": "points_priority"
     },
@@ -1410,6 +1410,24 @@
       "fix": "sync_rules.sh 坑库比对段前补前置顺序提醒注释：私有坑库改动须先 gen_desens 刷新公开两处 pitfalls 镜像再跑比对，公开在途改动先本地提交再跑 publish_assets.sh；坑库 GF-65、索引 150→152",
       "file": "{{船名}}/skills/ship-platform-guide/scripts/sync_rules.sh",
       "key": "gen_desens 刷新公开坑库镜像"
+    },
+    {
+      "id": "RG-LOOMY-DESKTOP-SANDBOX 沙箱官方Linux桌面版+远程网页让用户直用Loomy积分",
+      "fix": "安装官方 WorkBuddy 5.11.8 Linux .deb 并校验 sha256，搭建 Xvfb/openbox/x11vnc/noVNC 与 publish.js 公网远程桌面（公网 WebSocket 101 + RFB 003.008 实测通过），配置官方 Loomy 桥 MCP 连接器并把 Loomy 模型 url 指向 7706 抗429重试桥，已写进总纲第7节第7条与共有仓 README 二之七第7条",
+      "file": "{{船名}}/00-规则总纲.md",
+      "key": "RG-LOOMY-DESKTOP-SANDBOX"
+    },
+    {
+      "id": "LOOMY-RETRY-BRIDGE-7706 429自动换模型退避重试与流式工具透传桥落地",
+      "fix": "新增 retry_bridge.py（监听 7706，默认池 spark-x2.6/GLM-5.3-Flash/deepseek-v4.1-flash-1214/qwen3.8-flash/Hy4-Flash，RETRY_BUDGET_SECONDS=85 秒内先重试再轮换模型，SSE 流式与 tools 透传），models.json 6 个 Loomy 模型已指向 7706，实扣 Loomy 每日赠送积分成功且兼容 reasoning_effort/temperature",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/retry_bridge.py",
+      "key": "RETRY_BUDGET_SECONDS"
+    },
+    {
+      "id": "RG-LOOMY-SANDBOX-PARAM 沙箱桌面通道机器参数sandbox_desktop_route落rules-source.json",
+      "fix": "rules-source.json 的 points_priority 新增 sandbox_desktop_route（桌面版版本、models.json 7706 接法、mcp 连接器、noVNC sharecode Cookie 与 WebSocket 验证方式、登录与 Loomy 会话有效期说明），坑库 GF-66/GF-67、索引 152→154",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/rules-source.json",
+      "key": "sandbox_desktop_route"
     }
   ]
 }

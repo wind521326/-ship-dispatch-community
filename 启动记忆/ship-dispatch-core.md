@@ -106,3 +106,4 @@ enabled: true
 ## 自检脚本
 
 `/workspace/{{船名}}规则包/skills/ship-platform-guide/scripts/handoff_check.sh`。
+- **沙箱桌面版远程通道（RG-LOOMY-DESKTOP-SANDBOX）**：Win7 或网页版用户可远程用沙箱里的官方 Linux 桌面版 WorkBuddy，模型选 Loomy 系列、经 7706 抗429重试桥（`retry_bridge.py`）扣 Loomy 积分。

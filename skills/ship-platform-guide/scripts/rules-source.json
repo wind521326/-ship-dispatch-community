@@ -128,6 +128,15 @@
     "anchors": [
       "RG-LOOMY-FIRST-EVERYWHERE",
       "RG-LOOMY-FAILOVER"
-    ]
+    ],
+    "sandbox_desktop_route": {
+      "anchor": "RG-LOOMY-DESKTOP-SANDBOX",
+      "why": "网页版 WorkBuddy 主对话由平台服务端路由扣费改不了；用户为 Win7（官方不支持装 Windows 客户端），可在沙箱安装官方 Linux .deb 桌面版，通过 noVNC+publish.js 网页远程给用户在 Win7 浏览器使用，主模型选 Loomy 自定义模型扣 Loomy 积分",
+      "workbuddy_version": "5.11.8 linux-x64-deb",
+      "models_config": "~/.workbuddy/models.json 的 Loomy · 模型 url 指向 http://127.0.0.1:7706/v1（429自动换模型退避重试桥），apiKey=loomy，supportsToolCall=true",
+      "mcp_connector": "~/.workbuddy/mcp.json 的 loomy-bridge（官方 qiaoqiao-loomy-model-bridge setup.py --yes 注册），桥端口7705被占自动转tools-only不影响主模型",
+      "web_desktop": "/opt/loomy-workbench/ensure_stack.sh 经 publish.js 发布 noVNC（sharecode首次访问种 __wb_rsc Cookie 后续放行，WebSocket /websockify 101 + RFB 003.008 已实测）",
+      "login": "用户在远程桌面 Chrome（需 --no-sandbox 包装）扫码或手机号登录 WorkBuddy；Loomy 登录态读 ~/.workbuddy/loomy/auth.json（约14天有效期）"
+    }
   }
 }

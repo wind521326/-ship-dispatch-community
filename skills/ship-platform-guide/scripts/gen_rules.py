@@ -62,7 +62,8 @@ def gen_card():
                   f"- Loomy 内部顺序：{' → '.join(pp.get('loomy_internal_order', []))}",
                   f"- 首选模型：{', '.join(pp.get('preferred_models', []))}",
                   f"- Loomy 不可用时补位：{' → '.join(pp.get('fallback_order_when_loomy_unusable', []))}",
-                  f"- 平台边界：{pp.get('platform_boundary')}", ""]
+                  f"- 平台边界：{pp.get('platform_boundary')}",
+                  f"- 沙箱桌面版通道：{pp.get('sandbox_desktop_route', {}).get('why', '')}", ""]
     lines += ["", "## 上传节奏", "", f"- 每 **{days} 日**上传一次；入库：{', '.join(pol.get('to_library', []))}；仅本地：{', '.join(pol.get('local_only', []))}", ""]
     os.makedirs(os.path.dirname(CARD), exist_ok=True)
     with open(CARD, "w", encoding="utf-8") as f:
