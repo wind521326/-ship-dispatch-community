@@ -1347,7 +1347,7 @@
     },
     {
       "id": "RG-POINTS-EXPIRY-FIRST 积分使用顺序总则『先到期的积分先用』+废止『禁用WorkBuddy积分』条",
-      "fix": "总纲第7节第8条立先到期先用（按到期时间升序、Loomy 侧先每日赠送后永久积分），明确免费额度=WorkBuddy每日免费额度，并废止禁用WorkBuddy积分条；共有仓README二之七节第5条、四处启动记忆、loomy_failover.sh 注释同步",
+      "fix": "总纲第7节第8条立先到期先用（按到期时间升序、Loomy 侧先每日赠送后永久积分），明确免费额度=WorkBuddy每日免费额度，并废止禁用WorkBuddy积分条；共有仓README二之七节第5条、四处启动记忆、loomy_failover.sh 注释同步（跨来源排序后由 RG-LOOMY-FIRST-EVERYWHERE 接管：Loomy 能用就先用，先到期先用仅用于 Loomy 不可用时的补位段与 Loomy 内部）",
       "file": "{{船名}}/00-规则总纲.md",
       "key": "RG-POINTS-EXPIRY-FIRST"
     },
@@ -1365,7 +1365,7 @@
     },
     {
       "id": "RG-SAMEDAY-LOOMY-FIRST 同一天到期的积分和额度先 Loomy 后 WorkBuddy（2026-12-25 船长定）",
-      "fix": "船长 2026-12-25 定「同一天到期的积分和额度，先 Loomy 后 WorkBuddy」：总纲第7节第7、8条与共有仓README二之七节第1、5条定同日到期内部顺序先 Loomy 每日赠送剩余、后 WorkBuddy 每日免费额度；六处启动记忆与 loomy_failover.sh 注释一并对齐",
+      "fix": "船长 2026-12-25 定「同一天到期的积分和额度，先 Loomy 后 WorkBuddy」：总纲第7节第7、8条与共有仓README二之七节第1、5条定同日到期内部顺序先 Loomy 每日赠送剩余、后 WorkBuddy 每日免费额度；六处启动记忆与 loomy_failover.sh 注释一并对齐（跨来源总排序后由船长改定「能使用 Loomy 积分的地方一律优先使用」接替，见 RG-LOOMY-FIRST-EVERYWHERE）",
       "file": "{{船名}}/00-规则总纲.md",
       "key": "RG-SAMEDAY-LOOMY-FIRST"
     },
@@ -1380,6 +1380,24 @@
       "fix": "网页版WorkBuddy不读沙箱模型配置，3YZ开通后按Loomy方式双写18个3YZ模型到~/.workbuddy与~/.codebuddy（保留6条Loomy），新增3yz_failover.sh check/quota/mirror/run；run直调端点返回403使用场景有误时如实转述、不伪造头不改配置办法；顺位补为当日到期Loomy→3YZ今日额度→WorkBuddy，不过期3YZ长期/Loomy永久；总纲第7节7b/8条、共有仓二之七第5/6条、六处启动记忆、坑库GF-61/GF-62（149条）一并对齐",
       "file": "{{船名}}/skills/ship-platform-guide/scripts/3yz_failover.sh",
       "key": "3yz_failover.sh"
+    },
+    {
+      "id": "RG-LOOMY-FIRST-EVERYWHERE 能使用Loomy积分的地方一律优先使用Loomy",
+      "fix": "船长 2026-12-25 令「重新设置一下规则，能使用loomy积分的地方一律优先使用」：总纲第7节第7条立 Loomy 优先总则、第8条改为 Loomy 不可用时补位顺位（3YZ今日额度→WorkBuddy每日免费额度→WorkBuddy每月到期积分→3YZ长期额度），Loomy 内部先每日赠送后永久积分；rules-source.json 增 points_priority 机器参数；六处启动记忆与共有仓 README 二之七第1/2/3/5/6条一并改齐；坑库 GF-63、索引 149→150",
+      "file": "{{船名}}/00-规则总纲.md",
+      "key": "RG-LOOMY-FIRST-EVERYWHERE"
+    },
+    {
+      "id": "RG-LOOMY-MODEL-DEFAULT Loomy脚本默认模型改deepseek-v4.1-flash-1214并自动备选重试",
+      "fix": "loomy_failover.sh 默认 MODEL 由 auto（易上游429）改为 deepseek-v4.1-flash-1214、新增 FALLBACK_MODEL=GLM-5.3-Flash 单次上游错误自动换备选重试一次，run 实测成功扣 Loomy 积分；3yz_failover.sh 注释改为 Loomy 优先、3YZ 作补位",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/loomy_failover.sh",
+      "key": "FALLBACK_MODEL"
+    },
+    {
+      "id": "RG-POINTS-PRIORITY-PARAM 积分顺位机器参数points_priority落rules-source.json",
+      "fix": "rules-source.json 新增 points_priority（primary=Loomy、Loomy内部先每日赠送后永久、便宜指定模型、助手侧通道、Loomy 不可用判定与补位顺序、网页版主对话平台路由边界），gen_rules.py 参数卡同步生成该节",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/rules-source.json",
+      "key": "points_priority"
     }
   ]
 }

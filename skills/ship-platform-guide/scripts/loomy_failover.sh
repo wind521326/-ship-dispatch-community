@@ -1,15 +1,16 @@
 #!/usr/bin/env bash
-# Loomy 额度兜底切换闸门（2026-12-25 {{船长}}定，硬规矩）
-# 触发：WorkBuddy 每日免费额度用尽 / 额度不足提示 / 船长指定「用 Loomy 跑 XX」
+# Loomy 优先调用闸门（2026-12-25 {{船长}}定，硬规矩）
+# 总则：能使用 Loomy 积分的地方一律优先使用 Loomy（RG-LOOMY-FIRST-EVERYWHERE）——助手侧模型活先交 Loomy，不等免费额度耗尽。
 # 用法：loomy_failover.sh check | up | run "<任务文本>" | quota
-# 积分使用顺序总则：先到期的积分先用；同一天到期的积分和额度，先 Loomy 后 WorkBuddy（RG-SAMEDAY-LOOMY-FIRST，2026-12-25 {{船长}}定）
-# 完整顺位：①当日到期（先 Loomy 每日赠送剩余 → 3YZ 今日额度 → 后 WorkBuddy 每日免费额度）；②每月到期：WorkBuddy每月到期积分；③不过期：3YZ长期额度／Loomy永久积分；不设禁用某某积分的固定禁令。
-# 边界：只在本沙箱助手侧切换，不改网页版模型选择器；凭证不入仓、不打印 session。
+# Loomy 内部顺序：先扣 Loomy 每日赠送剩余（当日到期），再用 Loomy 永久积分（不过期）。
+# 补位顺位（仅 Loomy 不可用时）：3YZ今日额度（403未通如实跳过）→ WorkBuddy每日免费额度 → WorkBuddy每月到期积分 → 3YZ长期额度。
+# 边界：只在本沙箱助手侧优先调用，不改网页版主对话平台路由；凭证不入仓、不打印 session；不设禁用某某积分的固定禁令。
 set -u
 GATE="${LOOMY_PROXY_URL:-http://127.0.0.1:7705}"
 SKILL_SCRIPTS="${LOOMY_SKILL_SCRIPTS:-/root/.codebuddy/skills/skill_2128768175420977152/scripts}"
 AUTH="${LOOMY_AUTH_FILE:-/root/.workbuddy/loomy/auth.json}"
-MODEL="${LOOMY_MODEL:-auto}"
+MODEL="${LOOMY_MODEL:-deepseek-v4.1-flash-1214}"
+FALLBACK_MODEL="${LOOMY_FALLBACK_MODEL:-GLM-5.3-Flash}"
 
 alive() { curl -s -m 5 -o /dev/null -w '%{http_code}' "$GATE/v1/models" 2>/dev/null | grep -q '^200$'; }
 auth_ok() {
@@ -46,9 +47,18 @@ PY
     TEXT="${2:-}"
     [ -n "$TEXT" ] || { echo "ERR: 缺少任务文本" >&2; exit 2; }
     if ! alive; then "$0" up >/dev/null || { echo "NO_GATEWAY"; exit 3; }; fi
-    PAYLOAD=$(python3 -c 'import json,sys;print(json.dumps({"model":sys.argv[1],"messages":[{"role":"user","content":sys.argv[2]}],"stream":False},ensure_ascii=False))' "$MODEL" "$TEXT")
-    curl -s -m 180 -X POST "$GATE/v1/chat/completions" -H "Content-Type: application/json" -d "$PAYLOAD" \
-      | python3 -c '
+    try_model() {
+      local M="$1" PAYLOAD
+      PAYLOAD=$(python3 -c 'import json,sys;print(json.dumps({"model":sys.argv[1],"messages":[{"role":"user","content":sys.argv[2]}],"stream":False},ensure_ascii=False))' "$M" "$TEXT")
+      curl -s -m 180 -X POST "$GATE/v1/chat/completions" -H "Content-Type: application/json" -d "$PAYLOAD"
+    }
+    RESP=$(try_model "$MODEL")
+    # 单次上游限流/模型忙自动换备选最省模型重试一次，不刷同一模型
+    if printf '%s' "$RESP" | grep -q '"error"' && [ "$MODEL" != "$FALLBACK_MODEL" ]; then
+      RESP2=$(try_model "$FALLBACK_MODEL")
+      if ! printf '%s' "$RESP2" | grep -q '"error"'; then RESP="$RESP2"; fi
+    fi
+    printf '%s' "$RESP" | python3 -c '
 import sys,json
 try:
     d=json.load(sys.stdin)

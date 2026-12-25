@@ -1,10 +1,8 @@
 #!/usr/bin/env bash
 # 3YZ 额度兜底切换闸门（按 loomy_failover.sh 同构，2026-12-25 {{船长}}定，硬规矩）
 # 用法：3yz_failover.sh check | quota | mirror | run "<任务文本>"
-# 积分使用顺位（与 Loomy 一致：先到期的积分先用、同日先 Loomy 后 WorkBuddy，RG-SAMEDAY-LOOMY-FIRST）：
-#   ①当日到期：Loomy 每日赠送剩余 → 3YZ 今日额度（每天 1000，北京时间 24 点清零）→ WorkBuddy 每日免费额度
-#   ②每月到期：WorkBuddy 每月到期积分
-#   ③不过期：3YZ 长期额度（不过期，最后扣）／Loomy 永久积分
+# 积分使用顺位（Loomy 优先总则 RG-LOOMY-FIRST-EVERYWHERE，2026-12-25 {{船长}}定）：能使用 Loomy 积分的地方一律先用 Loomy；
+#   3YZ 仅作 Loomy 不可用时的补位：3YZ 今日额度（每天 1000，北京时间 24 点清零，403 未通如实跳过）→ WorkBuddy 每日免费额度 → WorkBuddy 每月到期积分 → 3YZ 长期额度（不过期）。
 # 边界：只在本沙箱助手侧管理与调用，不改网页版模型选择器；凭证只存本机 ~/.workbuddy/models.json，不入仓、不打印。
 # 事实口径：3YZ 端点有使用场景校验，非 WorkBuddy 客户端直调会返回 403「使用场景有误请联系官方支持团队！」；
 #           run 分支如实转述该原因，不伪造客户端头、不改用别的配置办法（守 3yz-free 技能边界）。

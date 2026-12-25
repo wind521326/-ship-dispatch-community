@@ -55,6 +55,14 @@ def gen_card():
             lines.append(f"    - 时机：{v['timing']}")
         if v.get("report_before_ask"):
             lines.append(f"    - 询问前先报：{', '.join(v['report_before_ask'])}")
+    pp = d.get("points_priority", {})
+    if pp:
+        lines += ["", "## 积分使用优先顺位（机器参数 points_priority）", "",
+                  f"- 主原则：{pp.get('rule')}",
+                  f"- Loomy 内部顺序：{' → '.join(pp.get('loomy_internal_order', []))}",
+                  f"- 首选模型：{', '.join(pp.get('preferred_models', []))}",
+                  f"- Loomy 不可用时补位：{' → '.join(pp.get('fallback_order_when_loomy_unusable', []))}",
+                  f"- 平台边界：{pp.get('platform_boundary')}", ""]
     lines += ["", "## 上传节奏", "", f"- 每 **{days} 日**上传一次；入库：{', '.join(pol.get('to_library', []))}；仅本地：{', '.join(pol.get('local_only', []))}", ""]
     os.makedirs(os.path.dirname(CARD), exist_ok=True)
     with open(CARD, "w", encoding="utf-8") as f:

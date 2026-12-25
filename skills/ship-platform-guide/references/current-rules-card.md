@@ -19,8 +19,18 @@
 
 - 船长确认：mode=auto_delegate，需询问=False，日期=同岸基审核日期(zdy_rq_003)，顺序=按航次号升序(如223→223B→224→224B)
 - 参与人确认：mode=auto_delegate，需询问=False，日期=None，顺序=按航次号升序
+    - 时机：仅巡查时点，办单过程中不点
 - 船长审批：mode=ask_then_delegate，需询问=True，日期=同预计离泊时间的日期，顺序=—
     - 询问前先报：航次号, 该航次预离时间
+
+## 积分使用优先顺位（机器参数 points_priority）
+
+- 主原则：能使用 Loomy 积分的地方一律优先使用 Loomy（RG-LOOMY-FIRST-EVERYWHERE）
+- Loomy 内部顺序：Loomy每日赠送剩余（当日到期先扣） → Loomy永久积分（不过期，每日赠送尽后用）
+- 首选模型：deepseek-v4.1-flash-1214, GLM-5.3-Flash
+- Loomy 不可用时补位：3YZ今日额度（当日到期；助手侧直调受403场景校验限制，未通时如实跳过） → WorkBuddy每日免费额度（当日到期） → WorkBuddy每月到期积分（每月到期） → 3YZ长期额度（不过期）
+- 平台边界：网页版 WorkBuddy 主对话模型由平台服务端路由扣费，沙箱不能改模型下拉路由；主对话负责编排与工具操作，能拆出的文本/分析/代码/研判活优先交 Loomy 执行，不谎称平台主对话已走 Loomy
+
 
 ## 上传节奏
 
