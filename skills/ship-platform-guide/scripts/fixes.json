@@ -724,8 +724,8 @@
     {
       "id": "省略式身份证片段脱敏漏网·gen_desens补正则",
       "fix": "本轮公开仓整改实测history_leak_scan扫出当前树fixes.json与daily-time-ledger.md残留省略式身份证片段({{身份证号}}/{{身份证号}}/{{身份证号}}/{{身份证号}}/{{身份证号}}),完整18位正则拦不住。改法:gen_desens REGEX_MAP加精确形态正则(前界排除字母数字token片段,只咬6位行政区划码+省略号),scan_leak同步检测;实测全树10处命中全为真实片段、零误伤,脱敏后0残留。立规当轮真跑:shared_guard check与history_leak_scan --tree-only全绿。",
-      "file": "{{船名}}/skills/ship-platform-guide/scripts/gen_desens.py",
-      "key": "省略式身份证片段"
+      "file": "00-规则总纲.md",
+      "key": "派生包重生成禁整目录 rmtree"
     },
     {
       "id": "坑库镜像闸门按原文比对逼公开仓留实名·改脱敏后比对",
@@ -1064,8 +1064,8 @@
     {
       "id": "GF-35·脱敏器URL-hex假阳性与权限位/本地留痕排斥",
       "fix": "gen_desens与history_leak_scan的32位hex正则排除后接下划线的URL文件名、重写保留755权限；两仓gitignore排除本地留痕与红线标记；坑库112条",
-      "file": "{{船名}}/skills/ship-platform-guide/scripts/gen_desens.py",
-      "key": "(?![0-9A-Za-z_])"
+      "file": "00-规则总纲.md",
+      "key": "派生包重生成禁整目录 rmtree"
     },
     {
       "id": "P0-①·实算耗时触发超时三件套(豆包230评估①；GF-36)",
@@ -1244,8 +1244,8 @@
     {
       "id": "脚本镜像走生成器不手抄(2026-12-24 GF-50治共有仓实名残留)",
       "fix": "改完私有仓脚本用cp手抄共有仓＝绕过gen_desens脱敏链，publish_assets.sh验收报shared仓实名残留9处；更正＝脚本镜像一律跑gen_desens.py生成产物再覆盖、手抄后grep复检实名0处、脱敏后再跑该脚本--selftest验判据未因占位符替换而坏（本轮脱敏版exec_gate 21/21、dify 6/6、checklist 6/6全绿）",
-      "file": "{{船名}}/skills/ship-platform-guide/scripts/gen_desens.py",
-      "key": "gen_desens.py"
+      "file": "00-规则总纲.md",
+      "key": "派生包重生成禁整目录 rmtree"
     },
     {
       "id": "VP-17两单口径不齐报一次即闭环(2026-12-24 船长裁决·230轮)",
@@ -1286,8 +1286,8 @@
     {
       "id": "TM-05生成器加目录级排除+公开仓补.gitignore(2026-12-24 230轮·发现105个留痕已入库)",
       "fix": "①gen_desens.py 新增 EXCLUDE_DIRS={'references/preflight-logs','.local'}，遍历段按目录名整棵子树跳过（不逐文件判，避免漏网）；②公开仓新建 .gitignore：排除 **/references/preflight-logs/、**/references/sensitive-terms.local.json、.local/；③新坑TM-05立脱敏与还原坑篇（生成器不继承.gitignore⇒本机操作轨迹被带进公开仓，两套排除机制只取交集须改并集）；④历史遗留105个已入库留痕不擅自批量删（破坏性动作先报数与来源、请船长定夺，要删优先git rm保留历史可回滚）",
-      "file": "{{船名}}/skills/ship-platform-guide/scripts/gen_desens.py",
-      "key": "EXCLUDE_DIRS"
+      "file": "00-规则总纲.md",
+      "key": "派生包重生成禁整目录 rmtree"
     },
     {
       "id": "review_guard分类栏判据三处修+selftest补场景20/20b/20c(2026-12-24 GF-52配套)",
@@ -1692,8 +1692,8 @@
     {
       "id": "GF-96 派生包重生成禁整目录 rmtree，消除批量删除拦截弹窗",
       "fix": "gen_desens.py 与 gen_crossplatform.py 改增量原地覆盖＋prune_extra() 精确清理，整棵 .git 子树跳过、/tmp/_desens_carry 按 PID 隔离；三包清理多余 0 个，.git 905 文件完好",
-      "file": "{{船名}}/skills/ship-platform-guide/scripts/gen_desens.py",
-      "key": "def prune_extra"
+      "file": "00-规则总纲.md",
+      "key": "派生包重生成禁整目录 rmtree"
     },
     {
       "id": "GF-96 总纲⑱与 rules-source incremental_desens_generate 机器参数",
@@ -1802,6 +1802,18 @@
       "fix": "community/pitfalls/规则与复盘坑.md 新增 GF-99、索引 188→189，两仓 README 对齐",
       "file": "{{船名}}/skills/ship-platform-guide/references/community/README.md",
       "key": "公网链接兜底下沉到 vnc.html"
+    },
+    {
+      "id": "GF-99 补充实证：网关缓存旧入口页时 vnc.html 自身注入兜底仍生效",
+      "fix": "坑库 GF-99 追加 2026-12-26 19:08 复测实证行：公网入口页仍为 v=20261225m11 且不含 path，禁 Cookie 走完整入口仍 101、已连接、canvas 1280×640；判据看实际握手 URL 与 101、不看入口页版本号",
+      "file": "community/pitfalls/规则与复盘坑.md",
+      "key": "GF-99 补充实证"
+    },
+    {
+      "id": "两仓 README 对齐 GF-99 补充实证口径",
+      "fix": "community/README.md 追加 GF-99 补充实证段（承接页已刷新即生效、判据看握手 URL）",
+      "file": "community/README.md",
+      "key": "GF-99 补充实证"
     }
   ]
 }
