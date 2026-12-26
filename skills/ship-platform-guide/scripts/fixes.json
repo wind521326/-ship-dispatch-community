@@ -1741,7 +1741,7 @@
       "id": "坑库索引 GP 35→37、GF-98、总数 184→187",
       "fix": "两仓坑库索引 README 条数与总数对齐（含 GF-98），pitfall_index_guard 50 项全绿",
       "file": "{{船名}}/skills/ship-platform-guide/references/pitfalls/README.md",
-      "key": "共 187 条"
+      "key": "共 188 条"
     },
     {
       "id": "GF-98 公网链接打不开分层秒判与入口页携带 sharecode 兜底",
@@ -1754,6 +1754,30 @@
       "fix": "community/pitfalls/规则与复盘坑.md 新增 GF-98、索引 186→187，两仓 README 对齐",
       "file": "{{船名}}/skills/ship-platform-guide/references/community/README.md",
       "key": "公网链接打不开口径"
+    },
+    {
+      "id": "YJ-06 历史同名模板含本船不存在装备口径与日期地点开头",
+      "fix": "应急演习.md 新增 YJ-06，改写前按技能 §九审核检查表逐条剔除旧口径",
+      "file": "{{船名}}/skills/ship-platform-guide/references/pitfalls/应急演习.md",
+      "key": "YJ-06"
+    },
+    {
+      "id": "GP-02 补实证：现场脚本 find 返回类型混用＋中文变量名缺空格",
+      "fix": "通用-平台机制坑.md GP-02 补 2026-12-26 补充实证行",
+      "file": "{{船名}}/skills/ship-platform-guide/references/pitfalls/通用-平台机制坑.md",
+      "key": "补充实证（2026-12-26 船舶训练4条补全轮重犯）"
+    },
+    {
+      "id": "GP-36 补实证：旧 token 假活按判活口径快速处置",
+      "fix": "通用-平台机制坑.md GP-36 补 2026-12-26 补充实证行",
+      "file": "{{船名}}/skills/ship-platform-guide/references/pitfalls/通用-平台机制坑.md",
+      "key": "补充实证（2026-12-26 船舶训练4条待提交补全轮按正解快速处置）"
+    },
+    {
+      "id": "坑库索引 YJ 5→6、总数 186→188",
+      "fix": "两仓坑库索引 README 条数与总数对齐，pitfall_index_guard 50 项全绿",
+      "file": "{{船名}}/skills/ship-platform-guide/references/pitfalls/README.md",
+      "key": "共 188 条"
     }
   ]
 }
