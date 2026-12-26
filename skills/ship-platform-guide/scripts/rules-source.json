@@ -158,7 +158,8 @@
       "clipboard_bridge": "GF-89：wb_desktop_ui_patch.py 常驻剪贴板桥(window.wbClip，build 20261225m11+)，Ctrl+V 捕获阶段只 stopImmediatePropagation 保原生 paste + 180ms readText 兜底，paste 文本 3000 字分块入队 WB_TYPE_B64 经 CDP insertText 插光标，RFB clipboard 事件回写 navigator.clipboard，不新增可见 UI",
       "session_dbus_im": "GF-90：stack.sh 用 dbus-send --session GetNameOwner(org.freedesktop.DBus) 真探活，僵死 /tmp/runtime-root/bus 即删 socket 重启 dbus-daemon --session 并重启 fcitx5，常驻循环 fcitx5-remote --check 自愈；总线恢复后经 start_wb.sh env -i 重启桌面重连 GTK IM；验收 fcitx5-remote=2/-n=pinyin/输入框 nihao 弹「你好」候选",
       "login_callback_page": "GF-91：workbuddy.cn/login「登录成功 请返回 WorkBuddy 继续使用」=后端授权完成、桌面 daemon 已轮询 /v2/plugin/auth/token?state=... 取 token 登录成功，仅 Chrome 窗口遮挡；wmctrl -i -c 关浏览器 + wmctrl -i -a 激活桌面，禁重复扫码/重启，以桌面 DOM 左下角账号与 local_storage 凭证时间判定",
-      "runaway_reasoning_stop": "GF-92：桌面端「新建任务假死」先查 daemon.log pool:state-change-forward(planning↔working 横跳)、sdk/conversations completeAssistantStream=false 与流式字节/ reasoning.text 增量；终止用 CDP aria-label=\"停止\"(无文字图标禁按 innerText)真实鼠标点击，验收发送按钮恢复+流式日志 5s 无新增；唤醒卡/私钥/安装脚本类请求用非 auto 模型并写清本机现状"
+      "runaway_reasoning_stop": "GF-92：桌面端「新建任务假死」先查 daemon.log pool:state-change-forward(planning↔working 横跳)、sdk/conversations completeAssistantStream=false 与流式字节/ reasoning.text 增量；终止用 CDP aria-label=\"停止\"(无文字图标禁按 innerText)真实鼠标点击，验收发送按钮恢复+流式日志 5s 无新增；唤醒卡/私钥/安装脚本类请求用非 auto 模型并写清本机现状",
+      "account_scope_recent_tasks": "GF-93：网页版最近任务与桌面端「最近」不同步=换号后按 user_id 隔离、非同步故障；三步秒判：①桌面 DOM 左下角身份与 URL accountSnapshot uid ②window.wb.invoke('wb:conversations:listScope','cloud',{page:1,size:50}) ③workbuddy.db sessions 表按 user_id,transport 统计 deleted_at=-1 分布；旧账号仍有云端任务而当前账号仅1~2条则须船长本人用网页版同一账号在桌面端退出登录并重新扫码（登录成功页按 GF-91），禁改开关/清缓存/代登录；本机 Loomy 桥(loomy_mcp.py+7706)凭证独立于 WorkBuddy 账号，切号不影响 Loomy 积分；uid 相同仍缺任务才按 GF-79 查 DesktopCloudTaskEntry 开关"
     }
   }
 }
