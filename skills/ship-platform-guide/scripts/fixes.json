@@ -1656,7 +1656,7 @@
     {
       "id": "坑库 GF-92 与两仓 README 对齐长思考假死口径",
       "fix": "community/pitfalls/规则与复盘坑.md 新增 GF-92、索引 178→179，两仓 README 对齐",
-      "file": "community/README.md",
+      "file": "{{船名}}/skills/ship-platform-guide/references/community/README.md",
       "key": "长思考假死与停止按钮定位"
     },
     {
@@ -1674,7 +1674,7 @@
     {
       "id": "坑库 GF-93 与两仓 README 对齐账号隔离口径",
       "fix": "community/pitfalls/规则与复盘坑.md 新增 GF-93 并当轮更正、索引 179→183，两仓 README 对齐",
-      "file": "community/README.md",
+      "file": "{{船名}}/skills/ship-platform-guide/references/community/README.md",
       "key": "网页版近期任务与桌面端"
     },
     {
@@ -1692,8 +1692,8 @@
     {
       "id": "GF-96 派生包重生成禁整目录 rmtree，消除批量删除拦截弹窗",
       "fix": "gen_desens.py 与 gen_crossplatform.py 改增量原地覆盖＋prune_extra() 精确清理，整棵 .git 子树跳过、/tmp/_desens_carry 按 PID 隔离；三包清理多余 0 个，.git 905 文件完好",
-      "file": "00-规则总纲.md",
-      "key": "派生包重生成禁整目录 rmtree"
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/gen_desens.py",
+      "key": "def prune_extra"
     },
     {
       "id": "GF-96 总纲⑱与 rules-source incremental_desens_generate 机器参数",
@@ -1716,43 +1716,43 @@
     {
       "id": "坑库 GF-97 与两仓 README 对齐官方账号合并口径",
       "fix": "community/pitfalls/规则与复盘坑.md 新增 GF-97、索引 183→184，两仓 README 对齐",
-      "file": "community/README.md",
+      "file": "{{船名}}/skills/ship-platform-guide/references/community/README.md",
       "key": "官方账号合并口径"
     },
     {
       "id": "GP-36 旧 token 假活：goto mainpage.html 标题与公告 frame 正常但 userId/userName 空",
-      "fix": "community/pitfalls/通用-平台机制坑.md 新增 GP-36，判活只看 userId/userName 非空＋主导航加载，失效即验证码重登",
-      "file": "community/pitfalls/通用-平台机制坑.md",
+      "fix": "通用-平台机制坑.md 新增 GP-36，判活只看 userId/userName 非空＋主导航加载，失效即验证码重登",
+      "file": "{{船名}}/skills/ship-platform-guide/references/pitfalls/通用-平台机制坑.md",
       "key": "userId/userName"
     },
     {
       "id": "GP-37 exec_gate 只覆盖航次计划三上下文，演习过程表单合法提交被误拦",
-      "fix": "community/pitfalls/通用-平台机制坑.md 新增 GP-37，btn_submit 全局禁点仅适用参与人确认页，演习过程按执行要活核实后提交",
-      "file": "community/pitfalls/通用-平台机制坑.md",
+      "fix": "通用-平台机制坑.md 新增 GP-37，btn_submit 全局禁点仅适用参与人确认页，演习过程按执行要活核实后提交",
+      "file": "{{船名}}/skills/ship-platform-guide/references/pitfalls/通用-平台机制坑.md",
       "key": "exec_gate 只覆盖航次计划"
     },
     {
       "id": "GP-34 补实证：assert-url 参数序颠倒＋绝对/相对口径差重犯",
-      "fix": "community/pitfalls/通用-平台机制坑.md GP-34 补 2026-12-26 补充实证行，调用前先看 captcha_gate.py 签名",
-      "file": "community/pitfalls/通用-平台机制坑.md",
+      "fix": "通用-平台机制坑.md GP-34 补 2026-12-26 补充实证行，调用前先看 captcha_gate.py 签名",
+      "file": "{{船名}}/skills/ship-platform-guide/references/pitfalls/通用-平台机制坑.md",
       "key": "补充实证（2026-12-26"
     },
     {
       "id": "坑库索引 GP 35→37、GF-98、总数 184→187",
       "fix": "两仓坑库索引 README 条数与总数对齐（含 GF-98），pitfall_index_guard 50 项全绿",
-      "file": "community/pitfalls/README.md",
+      "file": "{{船名}}/skills/ship-platform-guide/references/pitfalls/README.md",
       "key": "共 187 条"
     },
     {
       "id": "GF-98 公网链接打不开分层秒判与入口页携带 sharecode 兜底",
       "fix": "总纲 RG-LOOMY-DESKTOP-CLEAN-ENV ⑳、rules-source public_link_diagnostics 与 webroot/index.html 落地：跳转携带 path=websockify?sharecode=<sc>＋Cache-Control: no-store＋版本 v=20261225m12，禁 Cookie 实测 101",
-      "file": "00-规则总纲.md",
+      "file": "{{船名}}/00-规则总纲.md",
       "key": "桌面端公网链接打不开＝分层秒判"
     },
     {
       "id": "坑库 GF-98 与两仓 README 对齐公网入口鉴权口径",
       "fix": "community/pitfalls/规则与复盘坑.md 新增 GF-98、索引 186→187，两仓 README 对齐",
-      "file": "community/README.md",
+      "file": "{{船名}}/skills/ship-platform-guide/references/community/README.md",
       "key": "公网链接打不开口径"
     }
   ]
