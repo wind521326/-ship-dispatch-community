@@ -1656,7 +1656,7 @@
     {
       "id": "坑库 GF-92 与两仓 README 对齐长思考假死口径",
       "fix": "community/pitfalls/规则与复盘坑.md 新增 GF-92、索引 178→179，两仓 README 对齐",
-      "file": "{{船名}}/skills/ship-platform-guide/references/community/README.md",
+      "file": "community/README.md",
       "key": "长思考假死与停止按钮定位"
     },
     {
@@ -1674,7 +1674,7 @@
     {
       "id": "坑库 GF-93 与两仓 README 对齐账号隔离口径",
       "fix": "community/pitfalls/规则与复盘坑.md 新增 GF-93 并当轮更正、索引 179→183，两仓 README 对齐",
-      "file": "{{船名}}/skills/ship-platform-guide/references/community/README.md",
+      "file": "community/README.md",
       "key": "网页版近期任务与桌面端"
     },
     {
@@ -1706,6 +1706,18 @@
       "fix": "总纲⑰、rules-source.json、坑库 GF-93 与两仓 README 同步更正，禁反复盲扫/伪造同步",
       "file": "{{船名}}/00-规则总纲.md",
       "key": "同昵称/同头像/同一微信 ≠ 系统内同一个 uid"
+    },
+    {
+      "id": "GF-97 官方账号合并口径：无合并功能，双账号共存＋意见反馈为正解",
+      "fix": "总纲 RG-LOOMY-DESKTOP-CLEAN-ENV ⑲、rules-source official_account_merge_policy 与坑库 GF-97 落盘：官方 FAQ 明确不支持跨账号一键迁移，禁伪造同步、禁代登录/代提交工单，立即给双账号共存路径",
+      "file": "{{船名}}/00-规则总纲.md",
+      "key": "官方账号合并口径"
+    },
+    {
+      "id": "坑库 GF-97 与两仓 README 对齐官方账号合并口径",
+      "fix": "community/pitfalls/规则与复盘坑.md 新增 GF-97、索引 183→184，两仓 README 对齐",
+      "file": "community/README.md",
+      "key": "官方账号合并口径"
     }
   ]
 }
