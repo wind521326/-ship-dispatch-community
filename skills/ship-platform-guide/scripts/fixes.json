@@ -1620,6 +1620,24 @@
       "fix": "points_priority.sandbox_desktop_route 新增 clipboard_bridge 说明",
       "file": "{{船名}}/skills/ship-platform-guide/scripts/rules-source.json",
       "key": "clipboard_bridge"
+    },
+    {
+      "id": "GF-90 会话D-Bus僵死socket致Fcitx5加载dbus失败与换号后中文拼音失效",
+      "fix": "wb_desktop_stack.sh 增 dbus_session_alive 真探活、僵死 socket 删除重启会话总线并重启 fcitx5、常驻循环 fcitx5-remote --check 自愈；env -i 重启桌面重连 GTK IM；实测 nihao 弹「你好」候选",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/wb_desktop_stack.sh",
+      "key": "dbus_session_alive"
+    },
+    {
+      "id": "GF-91 换号登录成功页遮挡桌面的识别与处置口径",
+      "fix": "总纲 RG-LOOMY-DESKTOP-CLEAN-ENV ⑮ 写明登录成功页=后端授权与桌面 token 轮询已完成，wmctrl -i -c 关浏览器、wmctrl -i -a 激活桌面，禁重复扫码/重启",
+      "file": "{{船名}}/00-规则总纲.md",
+      "key": "换号登录时浏览器停在"
+    },
+    {
+      "id": "rules-source.json 增 session_dbus_im 与 login_callback_page 机器参数",
+      "fix": "points_priority.sandbox_desktop_route 新增会话总线真探活/输入法验收与登录成功页判定两项参数",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/rules-source.json",
+      "key": "session_dbus_im"
     }
   ]
 }

@@ -10,8 +10,16 @@ mkdir -p "$XDG_RUNTIME_DIR" /run/dbus
 chmod 700 "$XDG_RUNTIME_DIR"
 sysctl -w fs.inotify.max_user_watches=524288 fs.inotify.max_user_instances=1024 fs.inotify.max_queued_events=65536 >/dev/null 2>&1 || true
 dbus-daemon --system --fork 2>/dev/null || true
-if [ ! -S /tmp/runtime-root/bus ]; then
+dbus_session_alive() {
+  dbus-send --session --dest=org.freedesktop.DBus --print-reply /org/freedesktop/DBus org.freedesktop.DBus.GetNameOwner string:org.freedesktop.DBus >/dev/null 2>&1
+}
+# 会话 D-Bus 真探活：僵死 socket 文件存在但守护进程已死时须删旧 socket 重启并让 fcitx5 重连（GF-90）
+if ! dbus_session_alive; then
+  rm -f /tmp/runtime-root/bus
   dbus-daemon --session --address=unix:path=/tmp/runtime-root/bus --fork
+  sleep 0.5
+  pkill -x fcitx5 2>/dev/null || true
+  sleep 0.5
 fi
 
 # 单实例锁：同一时刻只允许一个 stack 守护循环
@@ -45,6 +53,20 @@ cleanup() { [ -n "$STARTED_PIDS" ] && kill $STARTED_PIDS 2>/dev/null; }
 trap cleanup EXIT
 
 while true; do
+  if ! dbus_session_alive; then
+    rm -f /tmp/runtime-root/bus
+    dbus-daemon --session --address=unix:path=/tmp/runtime-root/bus --fork
+    sleep 0.5
+    pkill -x fcitx5 2>/dev/null || true
+    sleep 0.5
+  fi
+  if pgrep -x fcitx5 >/dev/null 2>&1 && ! fcitx5-remote --check >/dev/null 2>&1; then
+    pkill -x fcitx5 2>/dev/null || true
+    sleep 0.5
+  fi
+  if ! pgrep -x fcitx5 >/dev/null 2>&1; then
+    nohup fcitx5 -d >>/tmp/fcitx5.log 2>&1 || true
+  fi
   if ! curl -s -m 2 http://127.0.0.1:7706/health >/dev/null 2>&1; then
     python3 /opt/loomy-workbench/retry_bridge.py >>/tmp/retry_bridge.log 2>&1 &
   fi
