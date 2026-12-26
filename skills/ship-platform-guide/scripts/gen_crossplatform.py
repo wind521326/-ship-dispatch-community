@@ -69,9 +69,10 @@ def generate(out):
     if os.path.abspath(out) == os.path.abspath(TRUTH):
         print("拒绝：输出目录不能是真相源本身")
         return 1
-    if os.path.exists(out):
-        shutil.rmtree(out)
-    os.makedirs(out)
+    # 增量同步（GF-96）：原地覆盖＋精确清理，不整目录 rmtree，
+    # 避免 update.sh pull 每次重生成触发桌面端批量删除拦截弹窗。
+    os.makedirs(out, exist_ok=True)
+    expected = set()
 
     # 1) 主体：逐文件复制实名包并脱敏（规则逐字保留，只占位敏感实体）
     generated = 0
@@ -90,6 +91,7 @@ def generate(out):
                 continue
             dst = os.path.join(out, G.map_path(rel))
             os.makedirs(os.path.dirname(dst), exist_ok=True)
+            expected.add(os.path.relpath(dst, out))
             try:
                 t = open(src, encoding="utf-8").read()
             except Exception:
@@ -102,6 +104,7 @@ def generate(out):
         src = os.path.join(DESENS_ASSETS, f)
         if os.path.exists(src):
             shutil.copy2(src, os.path.join(out, f))
+            expected.add(f)
     agents_assets = os.path.join(DESENS_ASSETS, "agents")
     if os.path.isdir(agents_assets):
         for dp, dns, fns in os.walk(agents_assets):
@@ -110,6 +113,7 @@ def generate(out):
                 dst = os.path.join(out, "skills", rel)
                 os.makedirs(os.path.dirname(dst), exist_ok=True)
                 shutil.copy2(os.path.join(dp, fn), dst)
+                expected.add(os.path.relpath(dst, out))
 
     # 3) 带入跨平台专属配置文件（真源 assets/platform-migration/）
     carried = []
@@ -119,6 +123,7 @@ def generate(out):
             print(f"❌ 跨平台真源缺失：{src}")
             return 2
         shutil.copy2(src, os.path.join(out, f))
+        expected.add(f)
         carried.append(f)
 
     # 4) 给注入脚本加【跨平台提醒】头
@@ -128,8 +133,9 @@ def generate(out):
         if os.path.exists(p) and add_note(p, kind):
             noted.append(rel)
 
+    removed = G.prune_extra(out, expected)
     print(f"生成 {generated} 个文件（脱敏主体）；带入跨平台专属 {len(carried)} 个：{', '.join(carried)}")
-    print(f"注入脚本加跨平台提醒头 {len(noted)} 个：{', '.join(noted)}")
+    print(f"注入脚本加跨平台提醒头 {len(noted)} 个；清理多余 {removed} 个：{', '.join(noted)}")
 
     # 5) 泄露扫描
     leaks = G.scan_leak(out)
