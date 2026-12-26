@@ -1658,6 +1658,24 @@
       "fix": "community/pitfalls/规则与复盘坑.md 新增 GF-92、索引 178→179，两仓 README 对齐",
       "file": "{{船名}}/skills/ship-platform-guide/references/community/README.md",
       "key": "长思考假死与停止按钮定位"
+    },
+    {
+      "id": "GF-93 网页版最近任务与桌面端不同步：换号后按 user_id 隔离的诊断与处置",
+      "fix": "总纲 RG-LOOMY-DESKTOP-CLEAN-ENV ⑰ 与坑库 GF-93 落盘：三步秒判账号隔离、由船长本人用网页版同一账号重新扫码、Loomy 桥凭证独立不影响积分",
+      "file": "{{船名}}/00-规则总纲.md",
+      "key": "网页版近期任务与桌面端「最近」不同步"
+    },
+    {
+      "id": "rules-source.json 增 account_scope_recent_tasks 机器参数",
+      "fix": "points_priority.sandbox_desktop_route 新增三步秒判与账号隔离处置口径",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/rules-source.json",
+      "key": "account_scope_recent_tasks"
+    },
+    {
+      "id": "坑库 GF-93 与两仓 README 对齐账号隔离口径",
+      "fix": "community/pitfalls/规则与复盘坑.md 新增 GF-93、索引 179→180，两仓 README 对齐",
+      "file": "{{船名}}/skills/ship-platform-guide/references/community/README.md",
+      "key": "网页版近期任务与桌面端"
     }
   ]
 }
