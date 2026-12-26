@@ -1718,6 +1718,30 @@
       "fix": "community/pitfalls/规则与复盘坑.md 新增 GF-97、索引 183→184，两仓 README 对齐",
       "file": "community/README.md",
       "key": "官方账号合并口径"
+    },
+    {
+      "id": "GP-36 旧 token 假活：goto mainpage.html 标题与公告 frame 正常但 userId/userName 空",
+      "fix": "community/pitfalls/通用-平台机制坑.md 新增 GP-36，判活只看 userId/userName 非空＋主导航加载，失效即验证码重登",
+      "file": "community/pitfalls/通用-平台机制坑.md",
+      "key": "userId/userName"
+    },
+    {
+      "id": "GP-37 exec_gate 只覆盖航次计划三上下文，演习过程表单合法提交被误拦",
+      "fix": "community/pitfalls/通用-平台机制坑.md 新增 GP-37，btn_submit 全局禁点仅适用参与人确认页，演习过程按执行要活核实后提交",
+      "file": "community/pitfalls/通用-平台机制坑.md",
+      "key": "exec_gate 只覆盖航次计划"
+    },
+    {
+      "id": "GP-34 补实证：assert-url 参数序颠倒＋绝对/相对口径差重犯",
+      "fix": "community/pitfalls/通用-平台机制坑.md GP-34 补 2026-12-26 补充实证行，调用前先看 captcha_gate.py 签名",
+      "file": "community/pitfalls/通用-平台机制坑.md",
+      "key": "补充实证（2026-12-26"
+    },
+    {
+      "id": "坑库索引 GP 35→37、总数 184→186",
+      "fix": "两仓坑库索引 README 条数与总数对齐，pitfall_index_guard 50 项全绿",
+      "file": "community/pitfalls/README.md",
+      "key": "共 186 条"
     }
   ]
 }
