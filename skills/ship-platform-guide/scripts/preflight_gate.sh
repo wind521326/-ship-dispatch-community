@@ -475,7 +475,7 @@ EOF
 
 selftest(){
   echo "=== preflight_gate selftest ==="
-  local T=/tmp/_pfg_selftest && rm -rf "$T" && mkdir -p "$T"
+  local T="/tmp/_pfg_selftest.$$" && rm -rf "$T" && mkdir -p "$T"  # 按 PID 隔离，防并发/残留竞态（GF-94）
   # 造"私有仓"：含船名子目录 + 总纲
   local SHIP="$T/vault/测试船"; mkdir -p "$SHIP"
   python3 - "$SHIP/00-规则总纲.md" <<'PY'

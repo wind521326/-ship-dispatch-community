@@ -1676,6 +1676,18 @@
       "fix": "community/pitfalls/规则与复盘坑.md 新增 GF-93、索引 179→180，两仓 README 对齐",
       "file": "{{船名}}/skills/ship-platform-guide/references/community/README.md",
       "key": "网页版近期任务与桌面端"
+    },
+    {
+      "id": "GF-94 preflight_gate selftest 临时目录按 PID 隔离",
+      "fix": "preflight_gate.sh selftest() T 改 /tmp/_pfg_selftest.$$ 防并发残留误报，两仓同版；selftest 16 场景 PASS",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/preflight_gate.sh",
+      "key": "selftest()"
+    },
+    {
+      "id": "GF-95 prepush_gate 真拉前先 fetch 重置 FETCH_HEAD",
+      "fix": "prepush_gate.sh 真拉前先 git fetch origin master，防 FETCH_HEAD 多行残留误报 Cannot fast-forward to multiple branches，两仓同版；selftest 6 场景 PASS",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/prepush_gate.sh",
+      "key": "fetch origin master"
     }
   ]
 }

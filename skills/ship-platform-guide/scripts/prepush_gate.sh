@@ -56,6 +56,8 @@ gate(){
   fi
   check_upstream "$D" || return 4
   # 真拉，不是查状态。--ff-only 保证不覆盖、不产生 merge 提交；冲突/分叉即停。
+  # FETCH_HEAD 残留同一分支多行时 git pull --ff-only origin master 会误报 Cannot fast-forward to multiple branches；先 fetch 重置 FETCH_HEAD 为单行（GF-95）
+  git -C "$D" fetch origin master >/dev/null 2>&1 || true
   if git -C "$D" pull --ff-only origin master >/tmp/prepull_gate.log 2>&1; then
     ok "已真 git pull --ff-only（含 Already up to date），允许 push"
     echo "    拉取输出：$(tail -1 /tmp/prepull_gate.log)"
