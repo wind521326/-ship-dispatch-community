@@ -1639,5 +1639,25 @@
       "file": "{{船名}}/skills/ship-platform-guide/scripts/rules-source.json",
       "key": "session_dbus_im"
     }
+  ],
+  "2026-12-26": [
+    {
+      "id": "GF-92 桌面端新建任务假死：模型长思考 planning↔working 震荡与停止按钮 aria-label 定位",
+      "fix": "总纲 RG-LOOMY-DESKTOP-CLEAN-ENV ⑯ 与坑库 GF-92 落盘：状态机横跳/流式增量判真假死循环、CDP aria-label=\"停止\" 真实点击终止、唤醒卡/私钥类请求指定非 auto 模型",
+      "file": "{{船名}}/00-规则总纲.md",
+      "key": "桌面端长思考假死与停止按钮定位"
+    },
+    {
+      "id": "rules-source.json 增 runaway_reasoning_stop 机器参数",
+      "fix": "points_priority.sandbox_desktop_route 新增长思考假死判据与 aria-label 停止按钮定位口径",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/rules-source.json",
+      "key": "runaway_reasoning_stop"
+    },
+    {
+      "id": "坑库 GF-92 与两仓 README 对齐长思考假死口径",
+      "fix": "community/pitfalls/规则与复盘坑.md 新增 GF-92、索引 178→179，两仓 README 对齐",
+      "file": "{{船名}}/skills/ship-platform-guide/references/community/README.md",
+      "key": "长思考假死与停止按钮定位"
+    }
   ]
 }
