@@ -78,6 +78,20 @@ def check(body, tpl, route, season_key, hb):
         problems.append("缺少船名")
     if season_key != "winter" and "寒潮" in body:
         warn.append("非冬季却写了寒潮")
+    # 2026-12-25 船长定 RG-NO-DRAFT-DATA：航次会议任何地方不出现首/尾吃水具体数值
+    import re as _re
+    _draft_pats = [
+        _re.compile(r"(?:首|尾|艏|艉)\s*吃水\s*\d+(?:\.\d+)?\s*(?:m|米|M)?"),
+        _re.compile(r"吃水\s*\d+(?:\.\d+)?\s*(?:m|米|M)?"),
+        _re.compile(r"\d+(?:\.\d+)?\s*(?:m|米)\s*/\s*\d+(?:\.\d+)?\s*(?:m|米)"),
+    ]
+    _hits = []
+    for _p in _draft_pats:
+        for _m in _p.finditer(body):
+            if _m.group(0).strip() not in _hits:
+                _hits.append(_m.group(0).strip())
+    if _hits:
+        problems.append(f"会议正文出现首/尾吃水具体数值（2026-12-25船长定禁写）：{_hits}")
     return {"chars": chars, "problems": problems, "warnings": warn}
 
 

@@ -173,11 +173,11 @@ def safety_texts(L, no, weather, wave, dist, npts, cargo, draft):
     texts["tax_swtqyb"] = f"{norm_weather(weather, wave)}，{wave}。"
     texts["tax_jsxx"] = ("开航前已核对宁波舟山VTS发布的最新航行通告与警告，本航次计划航线无禁航、限航与碍航物通报；"
                          "航行中持续守听甚高频与VTS播报，遇临时交通管制按指令执行。")
+    # 2026-12-25 船长定：航次计划/航次会议任何地方不写首/尾吃水具体数值，仅表头四栏可填
     if cargo:
-        texts["tax_hwxx"] = (f"本航次装载{cargo}，始发港艏吃水{draft[0]}m、艉吃水{draft[1]}m，"
-                             f"目的港艏吃水{draft[2]}m、艉吃水{draft[3]}m。装货按配载图均衡装载、装毕平舱，防止横倾与稳性下降。")
+        texts["tax_hwxx"] = (f"本航次装载{cargo}，装货按配载图均衡装载、装毕平舱，防止横倾与稳性下降。")
     else:
-        texts["tax_hwxx"] = (f"本航次空载返航，无货物载运，无需积载平舱；始发港艏吃水{draft[0]}m、艉吃水{draft[1]}m。")
+        texts["tax_hwxx"] = ("本航次空载返航，无货物载运，无需积载平舱。")
     texts["tax_sbqk"] = ("开航前完成机电与航行设备自查：主机、舵机、锚设备工况正常；雷达、电子海图、船舶自动识别系统、甚高频工作正常；"
                          "本船雷达无自动标绘功能，靠雷达与船舶自动识别系统人工核对来船动态。消防、救生设备齐全有效。")
     texts["tax_qtfxqk"] = ("本航次为国内沿海航行，不涉及战区与海盗活动区域，无战争与武装劫持风险；"

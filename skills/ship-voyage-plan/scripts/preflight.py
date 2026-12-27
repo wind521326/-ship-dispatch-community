@@ -15,10 +15,27 @@
   6 风险描述/措施不含不属于本航段的地名（E 口、{{水道地标}}、螺头水道等）
   7 安全信息七项齐全、无空项
   8 参与编制人员至少 2 人
+  9 安全信息航路段必须等于 routes.json 的渲染结果
+  10 除表头四栏外，任何正文/风险/描述不得出现首/尾吃水具体数值（2026-12-25 船长定，RG-NO-DRAFT-DATA）
 """
 import argparse, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import routes
+
+
+def _draft_guard_module():
+    """定位同仓平台指南的 draft_data_guard.py（两仓脱敏目录名不同，按后缀匹配）。"""
+    base = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+    if not os.path.isdir(base):
+        return None
+    for d in os.listdir(base):
+        if d.endswith("-platform-guide"):
+            p = os.path.join(base, d, "scripts", "draft_data_guard.py")
+            if os.path.isfile(p):
+                sys.path.insert(0, os.path.dirname(p))
+                import draft_data_guard as g
+                return g
+    return None
 
 POINT_BASE = {"out": 18, "back_e": 21, "back_ww": 19, "back_w": 25}
 # back_e = {{卸货港}}—东口—{{装货港}}；back_ww = {{卸货港}}—西口—{{装货港}}；back_w = {{卸货港}}—{{卸货港}}东—{{西口门}}—{{装货港}}
@@ -97,6 +114,20 @@ def main():
         want = routes.route_sentence(leg, c.get("voyage", {}).get("dist"))
         if not fz.startswith(want):
             bad.append("安全信息航路段与 routes.json 不一致")
+
+    # 10 除表头四栏外，正文/风险/描述不得出现首/尾吃水具体数值（RG-NO-DRAFT-DATA）
+    g = _draft_guard_module()
+    if g:
+        for k, v in (c.get("header") or {}).items():
+            if k in g.HEADER_KEYS:
+                continue
+            hits = g.find_draft_nums(str(v or ""))
+            if hits:
+                bad.append(f"header.{k} 出现首/尾吃水具体数值（表头四栏除外）：{hits}")
+        for sec in ("safety", "risks", "points"):
+            hits = g.find_draft_nums(json.dumps(c.get(sec) or [], ensure_ascii=False))
+            if hits:
+                bad.append(f"{sec} 出现首/尾吃水具体数值（表头四栏除外）：{hits}")
 
     if bad:
         print("自检未通过：")
