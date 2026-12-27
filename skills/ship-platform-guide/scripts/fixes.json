@@ -1852,6 +1852,12 @@
       "fix": "WB_BUILD与入口v版本号20261225m11→20261227a；ensure_vnc_patch在head幂等注入Cache-Control no-store/Pragma/Expires并同步补丁脚本版本正则；重发公网静态页，验证新版本号与no-store在位、同一浏览器连开两次均连上",
       "file": "/opt/loomy-workbench/wb_desktop_ui_patch.py",
       "key": "no-store, must-revalidate"
+    },
+    {
+      "id": "公网桌面子资源去cookie依赖(2026-12-27 GF-106)",
+      "fix": "esbuild把noVNC UI模块树打包为单文件IIFE，wb_desktop_ui_patch.py新增_inline_novnc_assets幂等内联base.css与bundle，页面只剩vnc.html单次请求+带query sharecode的WS；Playwright删除Set-Cookie模拟无cookie实测noVNC_connected/canvas1280/失败项0",
+      "file": "/opt/loomy-workbench/wb_desktop_ui_patch.py",
+      "key": "_inline_novnc_assets"
     }
   ]
 }
