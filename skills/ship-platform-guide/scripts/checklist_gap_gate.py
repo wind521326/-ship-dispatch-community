@@ -62,6 +62,9 @@ def _judge(draft_path):
     # ★GF-57：先剔除整改闸报告固定用语「命中0漏／0漏／无漏项」，
     #   否则「fix_guard verify 2/2 命中0漏」被误判为点了漏点，强制要求补必列项＝假红。
     clean = re.sub(r"命中\s*0\s*漏|0\s*漏|无漏项|漏点行|漏点提取|漏点所属", "", txt)
+    # ★（与 GF-57 同源）：跨端共写的 fixes.json「他端环境条目」在整改表里带「不计本端漏项」字样，
+    #   那是台账用词、不是本轮复盘点的漏点 ⇒ 剔除含「他端」的表格行，防误红（与 GF-57 同源）。
+    clean = "\n".join(l for l in clean.split("\n") if "他端" not in l)
     leak = re.findall(r"[^\n]{0,30}漏[^\n]{0,40}", clean)
     if not leak:
         return 0, ["✅ 复盘未点漏点，不触发清单补项校验"]
