@@ -92,6 +92,37 @@ if ! bash "$GATE" "$D" >/tmp/prepush_hook_gate.log 2>&1; then
 fi
 ok "已真 git pull --ff-only，允许继续"
 
+# ---------- ①之二 坑库双写一致性（GF-116，2026-12-27 豆包 230B 坑库分叉 7 红灯后立） ----------
+# 病根：豆包办 230B 时只把 6 条新坑写进共享仓、没同步私有仓，索引标 205 实际 207、
+#       GF-114 被误删、4 处实名残留进公开仓，pitfall_index_guard 7 红灯却照样 push 成功——
+#       规则有、闸门有，但坑库闸门没焊在 git 必经路径上＝空转。
+# 判据：私有真相源仓 push 前必跑 pitfall_index_guard.py——镜像逐字一致＋索引条数对得上＋
+#       编号唯一/三要素齐/来源场景齐，任一红即禁止 push（CH_GATE_SKIP=1 可逃生并留痕）。
+#       守卫式：仅在能定位共有仓时强制；其它助手/无共有仓环境只 warn 不卡。
+PIG=""
+for p in \
+  "$D/{{船名}}/skills/ship-platform-guide/scripts/pitfall_index_guard.py" \
+  "$D/skills/ship-platform-guide/scripts/pitfall_index_guard.py" \
+  "$D/skills/ship-platform-guide/scripts/pitfall_index_guard.py" ; do
+  [ -f "$p" ] && PIG="$p" && break
+done
+PRIVATE="no"
+[ -f "$D/{{船名}}/00-规则总纲.md" ] && PRIVATE="yes"
+if [ "$PRIVATE" = "yes" ] && [ -n "$PIG" ]; then
+  if bash "$PIG" >/tmp/prepush_pitfall_guard.log 2>&1; then
+    ok "坑库双写一致性通过（镜像逐字一致＋索引条数对得上）"
+  elif [ "${CH_GATE_SKIP:-0}" = "1" ]; then
+    red "  ⚠️  CH_GATE_SKIP=1：坑库闸门红灯仍放行，已写 skipped-gate.log"
+    mkdir -p "$(find "$D" -type d -name 'preflight-logs' 2>/dev/null | head -1)" 2>/dev/null
+    printf '%s skip=1 坑库闸门红灯放行\n' "$(date '+%Y-%m-%d %H:%M:%S')" >> "$(find "$D" -type d -name 'preflight-logs' 2>/dev/null | head -1)/skipped-gate.log" 2>/dev/null
+  else
+    red "🔴 pre-push 被拦：坑库双写一致性未通过（只改一侧坑库／索引条数错／实名残留都推不出去，GF-116）"
+    sed 's/^/    /' /tmp/prepush_pitfall_guard.log | grep -E '❌|红灯|不一致|条数|实名' | tail -12
+    say "  处理：按总纲三步「私有先改→脱敏→覆盖共有两处」对齐，再跑 bash $PIG 全绿后重推"
+    exit 1
+  fi
+fi
+
 # ---------- ② 任何任务都要有本轮开工门留痕（2026-12-23 船长定：不管任何任务都按办单轮执行） ----------
 # 旧版按"改了哪些文件"决定要不要留痕，等于把豁免权交给助手自己定性；船长原话：
 # 「任务算不算办单轮，由我自己声明？你算老几啊。不管任何任务都按办单轮的规矩执行。」

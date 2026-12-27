@@ -460,8 +460,23 @@ EOF
       "$(date '+%Y-%m-%d %H:%M:%S')" > "${LOGF%.actions}.redline-pending" 2>/dev/null
   fi
 
+  # ⑦ pre-push 钩子在位自检＋自动装（GF-115/GF-116，2026-12-27 豆包 230B clone 不带 hooks 裸推后立）
+  #   .git/hooks 不随 clone 分发：新沙箱 clone 完不跑 install.sh，pre-push 闸空转＝先拉后推与坑库双写
+  #   两道焊在 git 必经路径上的闸全失效。开工门检查两仓钩子，缺即自动装，并顶进放行横幅。
+  HOOK_ST="已装"
+  for R in "$VAULT" "$COMMUNITY"; do
+    [ -d "$R/.git" ] || continue
+    if [ ! -x "$R/.git/hooks/pre-push" ]; then
+      IHS=$(find "$VAULT" "$COMMUNITY" -name install-hooks.sh -type f 2>/dev/null | head -1)
+      if [ -n "$IHS" ]; then bash "$IHS" "$R" >/dev/null 2>&1; fi
+      [ -x "$R/.git/hooks/pre-push" ] && HOOK_ST="自动补装" || HOOK_ST="缺失·需手工装"
+    fi
+  done
+  echo "read:shared:prepush_hooks:$HOOK_ST" >> "$LOGF" 2>/dev/null
+
   if [ "$RC" -eq 0 ]; then
-    echo "=== 开工门通过：可以动单（任务「$TASK」｜Dify核对工具：$DIFY_ST｜办单前清单：$CL_ST｜执行门禁：$EG_ST）==="
+    echo "=== 开工门通过：可以动单（任务「$TASK」｜Dify核对工具：$DIFY_ST｜办单前清单：$CL_ST｜执行门禁：$EG_ST｜pre-push钩子：$HOOK_ST）==="
+    echo "    ★ pre-push 钩子（$HOOK_ST）：含真拉＋开工门留痕＋红线标记＋坑库双写一致性（GF-116），clone 不带 hooks 已自动补装"
     echo "    ★ 放行纪律：Dify 状态为「$DIFY_ST」——READY 直接用；NEED_BUILD 已由脚本自动建/挂回自愈；NO_DOCKER 按一.68 报知不卡办单，但须向船长报一句 Dify 状态（第⑤之二已转本地兜底出清单，豆包出品）"
     echo "    ★ 办单前清单：已按单据类型出专属检查清单＋坑库命中（$CL_ST），动手前照清单核对"
     echo "    ★ 执行中段门禁（$EG_ST）：写 JS 前过 exec_gate.py check-js、点按钮前过 check-click <manifest> <按钮id> [表单上下文] [按钮文案]、核结果前过 check-result；计划编辑页发起键传 plan_edit/「发起」，参与人确认页审批键传 participant_confirm/「审批」（GF-42）；未过不许注入/点击/提交"
@@ -661,6 +676,14 @@ PY
     ok "场景16 执行中段门禁已接线（清单→manifest＋JS/按钮/结果三查）且自检全过"
   else
     ng "场景16 执行中段门禁缺失或未接线（229B 同族中段错必复发）"; rm -rf "$T"; return 1
+  fi
+
+  # 场景17：pre-push 钩子在位自检＋自动装接线（GF-115/GF-116，删了即红）
+  if grep -q 'prepush_hooks:\$HOOK_ST' "$0" && grep -q 'install-hooks.sh' "$0" \
+     && [ -n "$(find "$VAULT" "$COMMUNITY" -name install-hooks.sh -type f 2>/dev/null | head -1)" ]; then
+    ok "场景17 pre-push 钩子在位自检＋自动补装已接线（GF-115/116）"
+  else
+    ng "场景17 pre-push 钩子自检/自动装缺失（clone 不带 hooks 空转复发）"; rm -rf "$T"; return 1
   fi
 
   rm -rf "$T"
