@@ -100,6 +100,8 @@ description: 办理"{{船名}}"轮在航运公司安全管理数字化平台（h
 > **法规依据统一在 `ship-regulations` 技能**（`../ship-regulations/SKILL.md`）：涉及法定周期、适用范围、检查要求、记录写法时，先读该技能的 SKILL.md，再据其 references 下结论。本技能不另存法规清单。
 
 
+> **★注入侧页面指纹守卫（2026-12-27 231 计划超时最大类整改，硬规矩，对应坑库 VP-13）**：`run_oneshot.py` 已按 `do=` 语义守卫——`do=see` 只读残留一律拒绝注入（提示回列表点行内「编辑」），`--mode edit` 时非 `do=edit` 页面一律拒；指令单 `oneshot_hczl.js` 在 `do=add` 新增页**禁止直接提交**（否则撞 `PK_T_B_CBHCZL`），只许保存后回列表编辑再提交。两侧守卫均已带 node 假 DOM selftest（`python3 run_oneshot.py --selftest` 七断言），改脚本前后必须先跑绿。
+
 ## 一、账号
 
 | 角色 | 账号 | 职责 |

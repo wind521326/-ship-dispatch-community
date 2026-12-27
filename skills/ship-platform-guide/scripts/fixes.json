@@ -1936,6 +1936,50 @@
       "fix": "230B航次计划13′04″超8′线5′04″，台账与复盘草稿已有去向表与超时标注，补fixes.json超时条目齐三件套",
       "file": "skills/ship-platform-guide/scripts/overtime_guard.py",
       "key": "超时强制三件套"
+    },
+    {
+      "id": "超时·231航次会议实耗3'05\"超红线3'00\"5\"(最大类=正文返工两次，657字撞字数闸+渔船池F2/F5缺避让要素)",
+      "fix": "超时三件套：①耗时去向表(次数归因版：起22:54:45 止22:57:50 实算00:03:05；正文本体实测生成0.134s；返工2次=657字压字1轮＋F2/F5补避让1轮；固定交互=登录1次含验证码识图、例会连续性核对1次、填表1次、保存→修改→发起3步、服务端回读1次；环节秒级无留痕已在台账与复盘标明，并立『同会话按工序打点』补强)②台账超时标注(daily-time-ledger.md 231会议行含超时+超红线3'00\"+实耗00:03:05)③本条即脚本出表项；根因=字数闸三处口径不一(draft_meeting.check只warn→rotate放行→浏览器hyjlFastFill硬拦)，已改拦截项并落HY-08",
+      "file": "{{船名}}/skills/ship-pre-voyage-meeting/scripts/draft_meeting.py",
+      "key": "浏览器 hyjlFastFill 同口径硬拦"
+    },
+    {
+      "id": "超时闸门假绿·overtime_guard第③项只扫全部日期，旧条目给新超时顶包(231会议查处)",
+      "fix": "231 会议一笔超时条目未登，闸门因 228 会议旧条目含『超时+会议』直接判『三件套齐备』。收紧为只认最近3天内条目(更早仅作历史证据)，selftest 五场景重跑全绿；本条与上条同轮登记",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/overtime_guard.py",
+      "key": "收紧为只认「最近 recent_days 天」的条目"
+    },
+    {
+      "id": "超时·231航次计划端到端9'00\"超红线8'00\"1'00\"(最大类=计划页do=see残留抢findDoc整表重填+指令do=add撞PK回退)",
+      "fix": "超时三件套：①耗时去向表(端到端22:43:10-22:52:10=540秒；指令建单到接收约4'20\"、计划填表发起约5'30\"；最大类＝do=see只读残留使表单只带hc/zhl/kh、预抵/吃水/安全信息/风险全空→改在do=edit帧内整表重填；次要＝指令do=add保存后提交撞PK_T_B_CBHCZL须回列表编辑)②台账超时标注(daily-time-ledger.md 231航次计划端到端行含超时+超红线8'00\"+实耗00:09:00)③本条即脚本出表项；整改=计划一律走行内编辑do=edit帧内注入、指令固定保存→回列表编辑→提交，已落总纲口径与坑库",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/overtime_guard.py",
+      "key": "收紧为只认「最近 recent_days 天」的条目"
+    },
+    {
+      "id": "超时整改·231航次计划最大类(do=see残留整表重填)落地为注入侧页面指纹守卫",
+      "fix": "run_oneshot.py 增加 do= 语义守卫：do=see 只读残留一律拒绝注入、mode=edit 时非 do=edit 页面拒绝、搜索时跳过 do=see 节点；带 --selftest 五断言(node 假 DOM 双帧/单 see/新增页)",
+      "file": "{{船名}}/skills/ship-voyage-plan/scripts/run_oneshot.py",
+      "key": "refused: 命中 do=see 只读残留"
+    },
+    {
+      "id": "超时整改·231航次计划次要类(do=add提交撞PK)落地为指令单新增页禁提交闸",
+      "fix": "oneshot_hczl.js submitAndVerify 前置守卫：do=add 新增页一律 refused、只许 btn_save；run_oneshot selftest 增加该双场景断言(add 拒/edit 放行)",
+      "file": "{{船名}}/skills/ship-voyage-plan/scripts/oneshot_hczl.js",
+      "key": "do=add 新增页"
+    }
+  ],
+  "2026-12-28": [
+    {
+      "id": "核查豆包231复盘措施落地：review_guard跨零点假红修复(GF-117)",
+      "fix": "_selftest_time_span改clamp到当天[0,now]不用%86400回绕，消除00:00-00:10终点未来误判致sync_rules假红；同步共享仓脱敏镜像",
+      "file": "skills/ship-platform-guide/scripts/review_guard.py",
+      "key": "永不回绕、终点恒早于当前墙钟"
+    },
+    {
+      "id": "核查豆包231：HY-08标题级别##→###纳入坑库正式计数",
+      "fix": "HY-08字数闸坑原写##二级标题未被ENTRY_RE(### )计入，致坑库正文有而索引条数不含；改###并同步索引HY7→8/总211→212与共享两处镜像",
+      "file": "skills/ship-platform-guide/references/pitfalls/航次会议.md",
+      "key": "### HY-08 "
     }
   ]
 }

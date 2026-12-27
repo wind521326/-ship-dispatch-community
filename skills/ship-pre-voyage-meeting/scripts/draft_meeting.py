@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""航前会议正文生成器（昌汇688 · 平台会议单用）
+"""航前会议正文生成器（{{船名}} · 平台会议单用）
 
 用法：
   python3 draft_meeting.py --route back-w --season winter --hb 208B
@@ -74,7 +74,7 @@ def check(body, tpl, route, season_key, hb):
         if m not in body:
             problems.append(f"缺少要素：{m}")
 
-    if "昌汇688" not in body:
+    if "{{船名}}" not in body:
         problems.append("缺少船名")
     if season_key != "winter" and "寒潮" in body:
         warn.append("非冬季却写了寒潮")
@@ -87,7 +87,7 @@ def main():
     ap.add_argument("--season", default="winter", choices=["winter", "fog", "typhoon"])
     ap.add_argument("--hb", required=True, help="航次号，如 208 / 208B")
     ap.add_argument("--tons", type=int, default=1450)
-    ap.add_argument("--load", default=None, help="覆盖载货短语，如『空载』『装载渣土1450吨』")
+    ap.add_argument("--load", default=None, help="覆盖载货短语，如『空载』『装载渣土{{载货量}}吨』")
     ap.add_argument("--signin", default=None, choices=["7", "deck"],
                     help="签到档位提示（7=7人档，deck=甲板部4人档），只进提示不进正文")
     ap.add_argument("--json", action="store_true")
@@ -100,9 +100,9 @@ def main():
         out = {"body": body, "check": res,
                "route": route["label"], "season": season["label"]}
         if a.signin:
-            out["signin_hint"] = ("7人档：陈政、周振国、张召章、尤善茂、陈辉、黄声会、林学君"
+            out["signin_hint"] = ("7人档：{{船长}}、{{大副}}、{{大管轮}}、{{轮机长}}、{{机工}}、{{水手}}、{{水手}}"
                                   if a.signin == "7" else
-                                  "甲板部档：陈政、周振国、黄声会、林学君")
+                                  "甲板部档：{{船长}}、{{大副}}、{{水手}}、{{水手}}")
         print(json.dumps(out, ensure_ascii=False, indent=2))
     else:
         print(body)
@@ -115,8 +115,8 @@ def main():
         if not res["problems"]:
             print("✓ 禁用词与必备要素检查通过")
         if a.signin:
-            print("签到提示: " + ("7人档（陈政、周振国、张召章、尤善茂、陈辉、黄声会、林学君）"
-                                if a.signin == "7" else "甲板部档（陈政、周振国、黄声会、林学君）"))
+            print("签到提示: " + ("7人档（{{船长}}、{{大副}}、{{大管轮}}、{{轮机长}}、{{机工}}、{{水手}}、{{水手}}）"
+                                if a.signin == "7" else "甲板部档（{{船长}}、{{大副}}、{{水手}}、{{水手}}）"))
 
     return 1 if res["problems"] else 0
 
