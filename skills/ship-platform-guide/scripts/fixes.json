@@ -1982,9 +1982,15 @@
       "key": "### HY-08 "
     },
     {
+      "id": "核查豆包231：3个脱敏脚本用实名版覆盖推公开仓(17处实名残留)止血",
+      "fix": "draft_meeting.py/meeting-body.json/oneshot_hczl.js被豆包231直接推shared带进17处实名，用gen_desens脱敏覆盖共享仓，publish实名残留闸门恢复绿(14/0)",
+      "file": "skills/ship-platform-guide/scripts/gen_desens.py",
+      "key": "desensitize"
+    },
+    {
       "id": "航次计划/航次会议禁写首/尾吃水具体数据，仅表头四栏除外(RG-NO-DRAFT-DATA,2026-12-25船长定)",
       "fix": "make_cfg.py货物信息+safety-templates/risk-templates/safety-info去具体吃水数值；表头sfg_scs/sfg_wcs/mdg_scs/mdg_wcs照填；新增draft_data_guard.py(--cfg/--body/--scan)挂preflight.py第10项、draft_meeting.py check()、sync_rules.sh[E]、gates_inventory_guard盘点；新增VP-20/必列项2条/总纲§7.5第51条/启动记忆一.74/共有仓README二之八",
-      "file": "skills/changhui688-platform-guide/scripts/draft_data_guard.py",
+      "file": "skills/ship-platform-guide/scripts/draft_data_guard.py",
       "key": "RG-NO-DRAFT-DATA"
     }
   ]
