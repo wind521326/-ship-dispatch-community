@@ -1840,6 +1840,12 @@
       "fix": "wb_desktop_ui_patch.py的CUSTOM_HTML内置wb-ime-bar与F9/F10处理，ensure_vnc_patch幂等回注，公网vnc.html实测wb-ime-zh出现2次",
       "file": "/opt/loomy-workbench/wb_desktop_ui_patch.py",
       "key": "CUSTOM_HTML"
+    },
+    {
+      "id": "Chrome公网桌面断线自动恢复(2026-12-27 GF-104)",
+      "fix": "wb_desktop_ui_patch.py的DESKTOP_SCRIPT注入UI.forceSetting('reconnect',true)+曾连上→断开自动整页reload(6秒节流)，重走sharecode注入；Playwright端到端模拟非正常断开实测12秒内自动重连成功；ensure_stack.sh的websockify加8>&-关闭继承锁fd",
+      "file": "/opt/loomy-workbench/wb_desktop_ui_patch.py",
+      "key": "GF-104"
     }
   ]
 }
