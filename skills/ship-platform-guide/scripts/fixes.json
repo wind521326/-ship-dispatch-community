@@ -1858,6 +1858,30 @@
       "fix": "esbuild把noVNC UI模块树打包为单文件IIFE，wb_desktop_ui_patch.py新增_inline_novnc_assets幂等内联base.css与bundle，页面只剩vnc.html单次请求+带query sharecode的WS；Playwright删除Set-Cookie模拟无cookie实测noVNC_connected/canvas1280/失败项0",
       "file": "/opt/loomy-workbench/wb_desktop_ui_patch.py",
       "key": "_inline_novnc_assets"
+    },
+    {
+      "id": "公网桌面X服务器僵死自愈(2026-12-27 GF-107)",
+      "fix": "stack.sh主循环加X协议探针(每30秒timeout 3 xdpyinfo，连续2次失败pkill -9 Xvfb+清X0锁+重启Xvfb/openbox/x11vnc)，主循环wmctrl/xdpyinfo/xdotool全部加timeout 2防守护被拖死；实测Xvfb僵死时xdpyinfo卡死、x11vnc握手无banner、WS 101照通，重启后1280x640恢复",
+      "file": "/opt/loomy-workbench/stack.sh",
+      "key": "XCHK_FAILS"
+    },
+    {
+      "id": "锁fd继承三处未写9>&-再犯加固(2026-12-27 GF-108)",
+      "fix": "stack.sh的nohup fcitx5、dbus-daemon --fork、pub_guard --probe-once三处补9>&-关闭继承锁fd，重启前清持锁孤儿并核对持锁者就是守护pid",
+      "file": "/opt/loomy-workbench/stack.sh",
+      "key": "nohup fcitx5 -d >>/tmp/fcitx5.log 2>&1 9>&-"
+    },
+    {
+      "id": "发布版本号自动递增防手填忘升(2026-12-27 GF-107配套)",
+      "fix": "新增wb_publish.sh自动读当前版本→同日字母递增→替换补丁脚本全部版本串→重跑补丁→调publish.js发布→打印新链接，禁手填版本号；本轮自动升20261227c→e并发布公网",
+      "file": "/opt/loomy-workbench/wb_publish.sh",
+      "key": "VERSION: $cur -> $new"
+    },
+    {
+      "id": "公网白屏自诊断横幅(2026-12-27 GF-107配套)",
+      "fix": "wb_desktop_ui_patch.py在DESKTOP_SCRIPT注入8秒自检：window.UI或canvas缺失则在页面底部显示可点击复制的WB_DIAG红色诊断条(含版本/href/readyState/ui/canvas/status/UA)；公网实测含wb-diag-banner",
+      "file": "/opt/loomy-workbench/wb_desktop_ui_patch.py",
+      "key": "wb-diag-banner"
     }
   ]
 }
