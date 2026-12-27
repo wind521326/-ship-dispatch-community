@@ -1894,6 +1894,36 @@
       "fix": "verify/report对/opt/loomy-workbench/开头的绝对路径且本机不存在的条目标SKIP他端环境、不计本端漏项，保持本端相对路径核验不放宽",
       "file": "skills/ship-platform-guide/scripts/fix_guard.py",
       "key": "_FOREIGN_ABS_PREFIXES"
+    },
+    {
+      "id": "公网6080野实例致supervisor无限重启根治(2026-12-27 GF-110)",
+      "fix": "ensure_stack.sh拿锁后先探6080端口，已被占则进入待命接管循环(每60秒探一次，对方消失即exec websockify接管)不再exec撞端口退出，supervisor program保持RUNNING不再每秒重启；errlog 33002次Address already in use停止、30MB日志截断、load回落",
+      "file": "{{船名}}/ops/loomy-workbench/ensure_stack.sh",
+      "key": "待命接管"
+    },
+    {
+      "id": "Chrome9333守护单实例容错加固(2026-12-27 GF-111)",
+      "fix": "新建/opt/loomy-workbench/chrome_guard.sh：flock -n 9单实例、探活max-time 8、连续2次失败再复查才重启(不误杀忙时浏览器)、日志5MB截断；仓内镜像 ops/loomy-workbench/chrome_guard.sh",
+      "file": "{{船名}}/ops/loomy-workbench/chrome_guard.sh",
+      "key": "flock -n 9"
+    },
+    {
+      "id": "桌面守护交supervisor托管重启自动拉起(2026-12-27 GF-111)",
+      "fix": "supervisor drop-in(/usr/local/share/supervisor/wb-desktop.conf)追加program:wb-desktop-stack与wb-desktop-chromeguard(autostart/autorestart)，reloadConfig后状态20 RUNNING；沙箱休眠重启后自动恢复不依赖会话；镜像 ops/loomy-workbench/wb-desktop.conf",
+      "file": "{{船名}}/ops/loomy-workbench/wb-desktop.conf",
+      "key": "program:wb-desktop-chromeguard"
+    },
+    {
+      "id": "stack巡检兜底拉起chrome守护(2026-12-27 GF-111)",
+      "fix": "stack.sh巡检加一行：pgrep -f chrome_guard.sh不在就setsid起(9>&-)，/tmp/chrome_guard.sh改转发到/opt新脚本兼容旧调用点；实测supervisor托管下stack 2790/chromeguard 2766/novnc 31359三program RUNNING、9333恢复、公网200/200/101",
+      "file": "{{船名}}/ops/loomy-workbench/stack.sh",
+      "key": "chrome_guard.sh"
+    },
+    {
+      "id": "必列项闸门剔除他端台账漏项字样防误判(2026-12-27 与GF-57同源)",
+      "fix": "checklist_gap_gate.py 在 clean 后再剔除含「他端」的表格行（跨端 fixes 条目的「不计本端漏项」是台账用词、非本轮漏点），selftest 8/8 通过",
+      "file": "skills/ship-platform-guide/scripts/checklist_gap_gate.py",
+      "key": "他端"
     }
   ]
 }
