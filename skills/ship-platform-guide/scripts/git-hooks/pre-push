@@ -109,7 +109,7 @@ done
 PRIVATE="no"
 [ -f "$D/{{船名}}/00-规则总纲.md" ] && PRIVATE="yes"
 if [ "$PRIVATE" = "yes" ] && [ -n "$PIG" ]; then
-  if bash "$PIG" >/tmp/prepush_pitfall_guard.log 2>&1; then
+  if python3 "$PIG" >/tmp/prepush_pitfall_guard.log 2>&1; then
     ok "坑库双写一致性通过（镜像逐字一致＋索引条数对得上）"
   elif [ "${CH_GATE_SKIP:-0}" = "1" ]; then
     red "  ⚠️  CH_GATE_SKIP=1：坑库闸门红灯仍放行，已写 skipped-gate.log"
