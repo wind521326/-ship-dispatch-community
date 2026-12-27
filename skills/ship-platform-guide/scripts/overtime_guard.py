@@ -75,11 +75,23 @@ def load_fixes():
         return json.load(f)
 
 
-def fixes_has_overtime(fixes, doc):
-    """坑台账里是否有该单的超时条目（id 或 fix 含 '超时' 且含单据别名）。"""
+def fixes_has_overtime(fixes, doc, recent_days=3):
+    """坑台账里是否有该单的**本轮**超时条目（id 或 fix 含 '超时' 且含单据别名）。
+
+    2026-12-27 231 会议查处：旧版只扫全部日期，任何一天的旧条目（如 228 会议超线）
+    都会给新一笔超时顶包 → 231 会议一笔超时条目都没登，闸门照样判「三件套齐备」＝假绿。
+    收紧为只认「最近 recent_days 天」的条目；更早的旧条目只能作历史证据，不能顶本轮。
+    """
+    import datetime
+    try:
+        cutoff = (datetime.date.today() - datetime.timedelta(days=recent_days)).isoformat()
+    except Exception:
+        cutoff = ""
     hits = []
     for day, items in fixes.items():
         if day.startswith("_"):
+            continue
+        if cutoff and day[:10] < cutoff:
             continue
         if not isinstance(items, list):
             continue
