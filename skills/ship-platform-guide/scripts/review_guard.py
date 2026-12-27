@@ -881,13 +881,17 @@ def check(text):
 
 
 def _selftest_time_span(seconds_ago_start=600, seconds_ago_end=300):
-    """返回『起止区间＋时长』字符串——selftest 用，避免静态样例在某个时刻变成『未来时刻』而误判。"""
+    """返回『起止区间＋时长』字符串——selftest 用，避免静态样例在某个时刻变成『未来时刻』而误判。
+    ★2026-12-28 修（跨零点假红）：旧版用 (now - X) % 86400，当 00:00–00:10（now<600）时
+    回绕到昨天 23:5x，被『耗时·终点未来』判据 t_end > now_sec 当成未来时刻 → review_guard
+    与 sync_rules 假红、卡发布。改为 clamp 到当天 [0, now]：终点=now-1 秒、起点=max(0,
+    终点-区间长)，永不回绕、终点恒早于当前墙钟、时长由起止相减自洽。"""
     n = time.localtime()
     now = n.tm_hour * 3600 + n.tm_min * 60 + n.tm_sec
-    s0 = (now - seconds_ago_start) % 86400
-    s1 = (now - seconds_ago_end) % 86400
+    s1 = max(0, now - 1)
+    s0 = max(0, s1 - (seconds_ago_start - seconds_ago_end))
     fmt = lambda x: "%02d:%02d:%02d" % (x // 3600, (x % 3600) // 60, x % 60)
-    dur = seconds_ago_start - seconds_ago_end
+    dur = s1 - s0
     return "%s–%s，%02d:%02d:%02d" % (fmt(s0), fmt(s1), dur // 3600, (dur % 3600) // 60, dur % 60)
 
 
