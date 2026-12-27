@@ -1,4 +1,4 @@
-/* {{船名}} 航次指令 · 一次性填表（oneshot_hczl.js，2026-12-08 新建）
+/* 昌汇688 航次指令 · 一次性填表（oneshot_hczl.js，2026-12-08 新建）
  *
  * 目的：航次指令表单字段少但每次手敲，改为一次注入、一次调用填完并回读自检。
  * 表单：gscbhczl/dopage.html?do=add（航次计划管理 → 航次指令 tab → 新增）
@@ -10,8 +10,8 @@
  *
  * CFG 结构：
  * {
- *   hc:'217', jhzxsj:'2026-12-08 12:00:00', cfg:'{{装货港}}', tjg:'',
- *   mdg:'{{卸货港}}', nzxhwmc:'渣土', zhl:'{{载货量}}吨', qtxx:'装载渣土{{载货量}}吨。',
+ *   hc:'217', jhzxsj:'2026-12-08 12:00:00', cfg:'宁波大榭', tjg:'',
+ *   mdg:'舟山六横', nzxhwmc:'渣土', zhl:'1450吨', qtxx:'装载渣土1450吨。',
  *   yj_1:'',
  *   submit:false, save:false          // 默认只填不提交；发起是另一动作、另行处理
  * }
@@ -49,9 +49,16 @@
     return out;
   }
   // 发起防谎报（2026-12-11）：点 btn_submit 后处理"提交审核"弹层——点一次
-  // .layui-layer-btn0 确定（下一执行人默认{{船长}}，正确），捕获"提交成功/操作成功"回执
+  // .layui-layer-btn0 确定（下一执行人默认陈政，正确），捕获"提交成功/操作成功"回执
   // 才置 R.ok/R.done；未捕获判失败不谎报 ok:true。
   function submitAndVerify(doc, R) {
+    // 2026-12-27 231 航次计划超时（次要类）：do=add 新增页保存后直接点提交会撞 PK_T_B_CBHCZL，
+    // 回列表重进 do=edit 再提交才落库。闸门化：新增页一律拒绝直接提交，只许 save。
+    var HREF = ''; try { HREF = (doc.location && doc.location.href) || ''; } catch (e) { }
+    if (/(\?|&)do=add/.test(HREF)) {
+      R.fail.push('refused: 当前是 do=add 新增页，直接提交会撞 PK 主键冲突；须先 btn_save 保存→回列表点行内「编辑」进 do=edit 再提交');
+      R.refused = true; R.ok = false; R.done = true; return;
+    }
     var b = doc.getElementById('btn_submit');
     if (!b) { R.fail.push('发起按钮缺失'); R.ok = false; R.done = true; return; }
     b.click(); R.submitClicked = true;
