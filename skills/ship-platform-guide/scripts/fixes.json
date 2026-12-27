@@ -1846,6 +1846,12 @@
       "fix": "wb_desktop_ui_patch.py的DESKTOP_SCRIPT注入UI.forceSetting('reconnect',true)+曾连上→断开自动整页reload(6秒节流)，重走sharecode注入；Playwright端到端模拟非正常断开实测12秒内自动重连成功；ensure_stack.sh的websockify加8>&-关闭继承锁fd",
       "file": "/opt/loomy-workbench/wb_desktop_ui_patch.py",
       "key": "GF-104"
+    },
+    {
+      "id": "公网桌面旧缓存致403根治(2026-12-27 GF-105)",
+      "fix": "WB_BUILD与入口v版本号20261225m11→20261227a；ensure_vnc_patch在head幂等注入Cache-Control no-store/Pragma/Expires并同步补丁脚本版本正则；重发公网静态页，验证新版本号与no-store在位、同一浏览器连开两次均连上",
+      "file": "/opt/loomy-workbench/wb_desktop_ui_patch.py",
+      "key": "no-store, must-revalidate"
     }
   ]
 }
