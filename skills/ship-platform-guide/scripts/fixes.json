@@ -1980,6 +1980,12 @@
       "fix": "HY-08字数闸坑原写##二级标题未被ENTRY_RE(### )计入，致坑库正文有而索引条数不含；改###并同步索引HY7→8/总211→212与共享两处镜像",
       "file": "skills/ship-platform-guide/references/pitfalls/航次会议.md",
       "key": "### HY-08 "
+    },
+    {
+      "id": "航次计划/航次会议禁写首/尾吃水具体数据，仅表头四栏除外(RG-NO-DRAFT-DATA,2026-12-25船长定)",
+      "fix": "make_cfg.py货物信息+safety-templates/risk-templates/safety-info去具体吃水数值；表头sfg_scs/sfg_wcs/mdg_scs/mdg_wcs照填；新增draft_data_guard.py(--cfg/--body/--scan)挂preflight.py第10项、draft_meeting.py check()、sync_rules.sh[E]、gates_inventory_guard盘点；新增VP-20/必列项2条/总纲§7.5第51条/启动记忆一.74/共有仓README二之八",
+      "file": "skills/changhui688-platform-guide/scripts/draft_data_guard.py",
+      "key": "RG-NO-DRAFT-DATA"
     }
   ]
 }

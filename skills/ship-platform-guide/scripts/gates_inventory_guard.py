@@ -57,6 +57,7 @@ INVENTORY = {
     "captcha_gate.py": ("必经", "登录验证码地址唯一真相：probe实读ulogin.html img#Verify_codeImag的src、assert-url核路径前缀、verify核非空图（治GP-32重犯三刷空图）"),
     "fix_guard.py": ("必经", "汇报声称已落地 N 项整改但 fixes.json 无对应 key 真在真相源"),
     "login_count_gate.py": ("必经", "同一标签连登多账号互顶 token、登录往返次数失真"),
+    "draft_data_guard.py": ("必经", "航次计划/航次会议正文、模板、风险描述与会议记录出现首/尾吃水具体数值（仅表头四栏除外，RG-NO-DRAFT-DATA）"),
     "shared_guard.py": ("必经", "公共仓路径写死单名、换端改名即断链或推错旧仓"),
     "rule_guard.sh": ("必经", "改规则后旧口径残留、同一规则多处并存"),
     # ---- 备查·纯工程/工具件（不挂办单必经路径） ----
