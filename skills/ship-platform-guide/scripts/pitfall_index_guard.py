@@ -79,7 +79,7 @@ ALWAYS_TOPICS = [
     ("飞轮与备份.md", "FL"),
 ]
 
-ENTRY_RE = re.compile(r"^###\s+([A-Z]{2})-(\d{2})\s+(.+?)\s*$")
+ENTRY_RE = re.compile(r"^###\s+([A-Z]{2})-(\d{2,4})\s+(.+?)\s*$")
 FIELD_RE = {
     "现象": re.compile(r"^\s*[-*]\s*\*\*现象\*\*\s*[:：]\s*(.+)$"),
     "根因": re.compile(r"^\s*[-*]\s*\*\*根因\*\*\s*[:：]\s*(.+)$"),
@@ -275,7 +275,7 @@ def check_structure(rep):
             if not os.path.isfile(skmd):
                 continue
             stext = _read(skmd)
-            for ref in re.findall(r"坑库\s*`([A-Z]{2}-\d{2})`", stext):
+            for ref in re.findall(r"坑库\s*`([A-Z]{2}-\d{2,4})`", stext):
                 if ref not in known_nos:
                     rep.bad("技能 %s 的 SKILL.md 里引用了不存在的坑编号 %s（坑库中查无此条）"
                             % (sk, ref))
@@ -314,7 +314,7 @@ def check_structure(rep):
         itext = _read(idx)
         bad_example = []
         for ln in itext.split("\n"):
-            m = re.match(r"^###\s+([A-Z]{2})-(\d{2})\s", ln.strip())
+            m = re.match(r"^###\s+([A-Z]{2})-(\d{2,4})\s", ln.strip())
             if m:
                 no = "%s-%s" % (m.group(1), m.group(2))
                 if no in all_nos:
