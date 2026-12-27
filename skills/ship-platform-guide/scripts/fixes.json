@@ -1924,6 +1924,18 @@
       "fix": "checklist_gap_gate.py 在 clean 后再剔除含「他端」的表格行（跨端 fixes 条目的「不计本端漏项」是台账用词、非本轮漏点），selftest 8/8 通过",
       "file": "skills/ship-platform-guide/scripts/checklist_gap_gate.py",
       "key": "他端"
+    },
+    {
+      "id": "230B坑库双写分叉止血与坑库双写强制执行点(GF-116,2026-12-27接手治豆包)",
+      "fix": "私有补GP-38/VP-18/19/GF-112/113/114/115实名版+恢复GF-114+索引校准209条+脱敏覆盖共享三处清4处实名残留；pre-push钩子加①之二坑库双写一致性校验、preflight_gate加⑦钩子在位自检+自动补装",
+      "file": "skills/ship-platform-guide/scripts/git-hooks/pre-push",
+      "key": "坑库双写一致性"
+    },
+    {
+      "id": "230B超时三件套脚本出表补登(2026-12-27接手治豆包)",
+      "fix": "230B航次计划13′04″超8′线5′04″，台账与复盘草稿已有去向表与超时标注，补fixes.json超时条目齐三件套",
+      "file": "skills/ship-platform-guide/scripts/overtime_guard.py",
+      "key": "超时强制三件套"
     }
   ]
 }
