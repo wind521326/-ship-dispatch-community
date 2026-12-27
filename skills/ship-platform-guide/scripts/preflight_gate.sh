@@ -499,6 +499,9 @@ open(sys.argv[1],'w',encoding='utf-8').write('# 测试总纲\n' + '总纲条款�
 PY
   # 造"共有仓"：community/README.md
   mkdir -p "$T/shared/community"
+  # ★自检临时树补带顺序闸门本体（2026-12-27 实测：假私有/共有仓里没有 read_order_gate.sh，
+  #   第④步 find 只扫假仓 → 恒报「找不到 read_order_gate.sh，自检无法进行」假红、连带 sync_rules E 段判 preflight 失效）
+  cp -f "$(dirname "$0")/read_order_gate.sh" "$T/shared/community/" 2>/dev/null || true
   python3 - "$T/shared/community/README.md" <<'PY'
 import sys
 open(sys.argv[1],'w',encoding='utf-8').write('# 社区 README\n先拉后推，开工顺序闸门。\n' + '社区条款。\n'*300)
@@ -534,6 +537,9 @@ PY
   # 动作记录：跳过私有仓坏样本
   printf '# t\npull:shared\nread:shared:community/README.md\n' > "$T/bad_skip.actions"
   local ROG; ROG=$(find "$VAULT" -name read_order_gate.sh -type f 2>/dev/null | head -1)
+  # ★自检用假仓里没有闸门本体（$VAULT 被 PFG_VAULT 指到临时假仓）→ 回退到本脚本同目录的真件
+  #   （2026-12-27 实测：旧版只 find 假仓，恒报「找不到 read_order_gate.sh」假红，连带 sync_rules 判 preflight 失效）
+  [ -z "$ROG" ] && [ -f "$(dirname "$0")/read_order_gate.sh" ] && ROG="$(dirname "$0")/read_order_gate.sh"
   if [ -z "$ROG" ]; then ng "找不到 read_order_gate.sh，自检无法进行"; return 1; fi
   bash "$ROG" "$T/ok.actions" >/dev/null 2>&1; local r_ok=$?
   bash "$ROG" "$T/bad_seq.actions" >/dev/null 2>&1; local r_seq=$?

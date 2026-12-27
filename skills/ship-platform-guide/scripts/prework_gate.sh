@@ -124,13 +124,28 @@ do_start(){
 $(repo_list)
 EOF
   if [ "$rc" -eq 0 ]; then
-    mkdir -p "$(dirname "$STATE")" 2>/dev/null
-    {
-      echo "pulled_at=$(date '+%Y-%m-%d %H:%M:%S')"
-      echo "vault=$(git -C "$VAULT" rev-parse HEAD 2>/dev/null || echo NA)"
-      echo "community=$(git -C "$COMMUNITY" rev-parse HEAD 2>/dev/null || echo NA)"
-    } > "$STATE"
-    ok "基线快照已落：$STATE"
+    # ★基线写盘可写性回退（2026-12-27 实测：非 root 沙箱写 /root/.codebuddy/state 报 Permission denied，
+    #   旧版不判成败照样打印「✅ 基线快照已落」，假绿留痕）。按 /root → $HOME → /tmp 依次试可写，全不可写则明报。
+    local ST="" CAND
+    for CAND in "$STATE" "$HOME/.codebuddy/state/prework_baseline.txt" "/tmp/ch_state/prework_baseline.txt"; do
+      mkdir -p "$(dirname "$CAND")" 2>/dev/null || continue
+      if : >> "$CAND" 2>/dev/null; then ST="$CAND"; break; fi
+    done
+    if [ -n "$ST" ]; then
+      if {
+        echo "pulled_at=$(date '+%Y-%m-%d %H:%M:%S')"
+        echo "vault=$(git -C "$VAULT" rev-parse HEAD 2>/dev/null || echo NA)"
+        echo "community=$(git -C "$COMMUNITY" rev-parse HEAD 2>/dev/null || echo NA)"
+      } > "$ST" 2>/dev/null; then
+        [ "$ST" = "$STATE" ] || warn "基线快照改落可写路径：$ST（原 $STATE 不可写）"
+        ok "基线快照已落：$ST"
+      else
+        ng "基线快照写入失败：$ST（不阻塞拉取，但本轮留痕缺失）"
+      fi
+      STATE="$ST"
+    else
+      ng "基线快照目录均不可写（$STATE / \$HOME / /tmp 均失败）——已跳过，不阻塞开工"
+    fi
     echo "    纪律：拉下来的变更文件必须先读完再动手；本轮要 push 前还要跑 prepush_gate.sh（真拉）"
   fi
   return $rc
