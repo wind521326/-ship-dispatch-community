@@ -120,14 +120,25 @@ def selftest():
     return 0 if ok else 1
 
 
+# 他端沙箱运维目录（多端共写 fixes.json 时，另一端在本机不可核的绝对路径）。
+# 只在「绝对路径 + 精确前缀 + 本机不存在」三条件同时成立时跳过，且如实打印计数，
+# 不放宽本端相对路径 / 本端真实文件的核验（GF-109）。
+_FOREIGN_ABS_PREFIXES = ("/opt/loomy-workbench/",)
+
+
 def verify(date=None):
     data = load()
     d, es = entries(data, date)
     fail = 0
+    skipped = 0
     print(f"[整改落地核验 · {d}] 台账声称 {len(es)} 条")
     for i, e in enumerate(es, 1):
         path = resolve_file(e["file"])
         if not os.path.exists(path):
+            if os.path.isabs(e["file"]) and e["file"].startswith(_FOREIGN_ABS_PREFIXES):
+                skipped += 1
+                print(f"  [{i}] SKIP 他端环境条目（本机不可核，非本端漏项）: {e['file']}")
+                continue
             print(f"  [{i}] MISS 文件不存在: {e['file']}")
             fail += 1
             continue
@@ -155,7 +166,7 @@ def verify(date=None):
                 fail += 1
             else:
                 print(f"  [{i}] OK-双写 公共共建区落点存在且无实名: shared/{community}")
-    print(f"结果：声称 {len(es)} / 命中 {len(es)-fail} / 漏 {fail}")
+    print(f"结果：声称 {len(es)} / 命中 {len(es)-fail-skipped} / 他端跳过 {skipped} / 漏 {fail}")
     if fail:
         print("⛔ 有漏项，禁止在汇报中写“已落地”，先补齐真相源再跑 verify。")
     return 1 if fail else 0
@@ -169,10 +180,14 @@ def report(date=None):
     for e in es:
         path = resolve_file(e["file"])
         ok = False
+        foreign = False
         if os.path.exists(path):
             with open(path, encoding="utf-8", errors="ignore") as f:
                 ok = e["key"] in f.read()
-        print(f"| {e['id']} | {e['fix']} | {'✅' if ok else '❌未落地'} |")
+        elif os.path.isabs(e["file"]) and e["file"].startswith(_FOREIGN_ABS_PREFIXES):
+            foreign = True
+        mark = "✅" if ok else ("⏭️他端" if foreign else "❌未落地")
+        print(f"| {e['id']} | {e['fix']} | {mark} |")
     print(f"\n（本表由 fix_guard.py report 生成，共 {len(es)} 条，条数脚本数、非手写）")
 
 

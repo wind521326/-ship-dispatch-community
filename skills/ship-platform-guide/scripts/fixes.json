@@ -1882,6 +1882,18 @@
       "fix": "wb_desktop_ui_patch.py在DESKTOP_SCRIPT注入8秒自检：window.UI或canvas缺失则在页面底部显示可点击复制的WB_DIAG红色诊断条(含版本/href/readyState/ui/canvas/status/UA)；公网实测含wb-diag-banner",
       "file": "/opt/loomy-workbench/wb_desktop_ui_patch.py",
       "key": "wb-diag-banner"
+    },
+    {
+      "id": "登录环节坑归集成独立登录技能(2026-12-27船长定)",
+      "fix": "新建ship-login技能，归集GP-17/19/20/21/23/32/34/36、GF-44/47登录坑，含原色5~6倍放大读码固定动作、假活token判活、切号按次重登、CheckUserDataValid登录按钮、密码弹窗点Never、HTTP双层编码兜底；接入软链/技能地图/自检10技能",
+      "file": "skills/ship-login/SKILL.md",
+      "key": "★验证码读码固定动作"
+    },
+    {
+      "id": "fix_guard识别他端运维绝对路径条目(GF-109)",
+      "fix": "verify/report对/opt/loomy-workbench/开头的绝对路径且本机不存在的条目标SKIP他端环境、不计本端漏项，保持本端相对路径核验不放宽",
+      "file": "skills/ship-platform-guide/scripts/fix_guard.py",
+      "key": "_FOREIGN_ABS_PREFIXES"
     }
   ]
 }
