@@ -97,7 +97,7 @@ const out={};
 ['do=add','do=edit'].forEach(function(k){
   const d=mkDoc('https://x/gscbhczl/dopage.html?'+k);
   const w=boot(d);
-  w.__hczl.fill({hc:'231',jhzxsj:'2026-12-28 02:30',cfg:'宁波',tjg:'',mdg:'六横',nzxhwmc:'',zhl:'1450',qtxx:'',yj_1:'',submit:true});
+  w.__hczl.fill({hc:'231',jhzxsj:'2026-12-28 02:30',cfg:'宁波',tjg:'',mdg:'{{卸货港}}',nzxhwmc:'',zhl:'1450',qtxx:'',yj_1:'',submit:true});
   setTimeout(function(){ const r=w.__hczlResult||{}; out[k]={refused:!!r.refused,submitted:!!d._submitted}; },700);
 });
 setTimeout(function(){ console.log(JSON.stringify(out)); },1500);
