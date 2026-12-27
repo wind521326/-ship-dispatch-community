@@ -28,9 +28,9 @@ import shutil
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "../../../.."))
 PITFALL_README_CANDS = [
-    os.path.join(ROOT, "昌汇688/skills/changhui688-platform-guide/references/pitfalls/README.md"),
-    os.path.join(ROOT, "昌汇688/skills/changhui688-platform-guide/references/community/pitfalls/README.md"),
-    os.path.join(ROOT, "skills/changhui688-platform-guide/references/community/pitfalls/README.md"),
+    os.path.join(ROOT, "{{船名}}/skills/ship-platform-guide/references/pitfalls/README.md"),
+    os.path.join(ROOT, "{{船名}}/skills/ship-platform-guide/references/community/pitfalls/README.md"),
+    os.path.join(ROOT, "skills/ship-platform-guide/references/community/pitfalls/README.md"),
     "/workspace/ship-dispatch-public/community/pitfalls/README.md",   # 2026-12-27 补现行副本名（旧写 shared 已 404）
     "/workspace/ship-dispatch-shared/community/pitfalls/README.md",
     "/workspace/ship-dispatch-community/community/pitfalls/README.md",
@@ -41,10 +41,10 @@ GF32_CANDS = [
     # ★2026-12-27 实测补两处：现行副本名 public＋私有仓镜像篇。旧版只写 shared/community，
     #   本沙箱两者都不存在 → 反例2 读不到正解判据、假绿（自检 FAIL）。禁写死单一仓名的同一条总纲要求。
     "/workspace/ship-dispatch-public/community/pitfalls/规则与复盘坑.md",
-    os.path.join(ROOT, "昌汇688/skills/changhui688-platform-guide/references/pitfalls/规则与复盘坑.md"),
+    os.path.join(ROOT, "{{船名}}/skills/ship-platform-guide/references/pitfalls/规则与复盘坑.md"),
     "/workspace/ship-dispatch-shared/community/pitfalls/规则与复盘坑.md",
     "/workspace/ship-dispatch-community/community/pitfalls/规则与复盘坑.md",
-    os.path.join(ROOT, "昌汇688/skills/changhui688-platform-guide/references/community/pitfalls/规则与复盘坑.md"),
+    os.path.join(ROOT, "{{船名}}/skills/ship-platform-guide/references/community/pitfalls/规则与复盘坑.md"),
 ]
 
 # 已落地机制探针：(第4段关键词, 真相源脚本, 坑库落地标记)
