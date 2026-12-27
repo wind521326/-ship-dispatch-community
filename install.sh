@@ -33,7 +33,7 @@ SKILLS_TARGET="$HOME/.codebuddy/skills"
 mkdir -p "$SKILLS_TARGET"
 
 if [ "$MODE" = "real" ]; then
-  # A. 9 个技能软链到 ~/.codebuddy/skills（ship-* 实名技能）
+  # A. 10 个技能软链到 ~/.codebuddy/skills（ship-* 实名技能，含 ship-login）
   n=0
   for d in "$TRUTH"/skills/ship-*; do
     [ -d "$d" ] || continue

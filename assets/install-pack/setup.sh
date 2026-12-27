@@ -24,7 +24,7 @@ for f in "$BASE"/*.md "$BASE"/*.json "$BASE"/*.py "$BASE"/*.sh; do
   case "$b" in setup.sh|平台适配清单.md) continue;; esac
   cp -a "$f" "$DEST/$b" 2>/dev/null && ok "规则文件 $b" || ng "规则文件 $b"
 done
-[ -d "$BASE/skills" ] && { cp -a "$BASE/skills" "$DEST/skills" 2>/dev/null && ok "9 个技能目录" || ng "技能目录"; }
+[ -d "$BASE/skills" ] && { cp -a "$BASE/skills" "$DEST/skills" 2>/dev/null && ok "10 个技能目录" || ng "技能目录"; }
 
 # 2. 启动记忆（脱敏版，用户级=所有会话自动加载；项目级=辅助）
 [ -f "$BASE/CODEBUDDY.md" ] && {

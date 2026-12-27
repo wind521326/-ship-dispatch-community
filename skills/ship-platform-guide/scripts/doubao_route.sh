@@ -27,7 +27,7 @@ PCODE="/workspace/CODEBUDDY.md"
 PRULE="/workspace/.codebuddy/rules/ship-dispatch-core.md"
 MEM="$DOUBAO_HOME/projects/workspace/memory/MEMORY.md"
 TPL="$SUB/启动记忆"
-SKILL_LIST="ship-platform-guide ship-voyage-plan ship-pre-departure-selfcheck ship-pre-voyage-meeting ship-nautical-knowledge ship-port-report ship-emergency-drill ship-monthly-maintenance ship-regulations"
+SKILL_LIST="ship-platform-guide ship-login ship-voyage-plan ship-pre-departure-selfcheck ship-pre-voyage-meeting ship-nautical-knowledge ship-port-report ship-emergency-drill ship-monthly-maintenance ship-regulations"
 
 detect(){
   [ "$HOME" != "/root" ] || return 1
@@ -115,14 +115,14 @@ case "${1:-check}" in
       echo "$TAG 当前不是豆包沙箱，本路线不适用（路线A 照常）"
       exit 0
     fi
-    echo "[1/7] 9 技能可达（豆包技能目录）"
+    echo "[1/7] 10 技能可达（豆包技能目录）"
     n=0
     for SR in $(doubao_skill_roots); do
       c=0
       for d in $SKILL_LIST; do [ -f "$SR/$d/SKILL.md" ] && c=$((c+1)); done
       [ "$c" -gt "$n" ] && n=$c
     done
-    [ "$n" -eq 9 ] && ok "9 个技能在豆包技能目录全部可达" || ng "仅 $n/9 可达（跑 sync 重链）"
+    [ "$n" -eq 10 ] && ok "10 个技能在豆包技能目录全部可达" || ng "仅 $n/10 可达（跑 sync 重链）"
     echo "[2/7] 用户级启动记忆（豆包家目录）"
     [ -f "$UCODE" ] && grep -q "收到，{{船名}}轮，我这就办" "$UCODE" && ok "用户级 CODEBUDDY.md 含第一句" || ng "用户级 CODEBUDDY.md 缺失或无第一句"
     echo "[3/7] 用户级 + 项目级 alwaysApply 规则"
@@ -132,7 +132,7 @@ case "${1:-check}" in
     [ -f "$MEM" ] && grep -q "办航次计划" "$MEM" && ok "自动记忆含办单触发词" || ng "自动记忆索引缺失或无触发词"
     echo "[5/7] 技能文首第一句 + 启动记忆锚点"
     c=$(cd "$SUB/skills" && grep -l '收令第一句固定回应' ship-*/SKILL.md 2>/dev/null | wc -l)
-    [ "$c" -ge 9 ] && ok "9 个技能文首均含第一句" || ng "仅 $c/9 个技能含第一句"
+    [ "$c" -ge 10 ] && ok "10 个技能文首均含第一句" || ng "仅 $c/10 个技能含第一句"
     grep -q '造飞轮闭环' "$UCODE" && grep -q '办完即备份' "$UCODE" && ok "启动记忆含造飞轮闭环+办完即备份" || ng "启动记忆缺造飞轮闭环/办完即备份"
     echo "[6/7] 路线A（/root）只读体检 —— 不改动，仅告知状态"
     if [ -f /root/.codebuddy/CODEBUDDY.md ] 2>/dev/null; then
