@@ -73,6 +73,18 @@ detect_community(){
   done
   return 1
 }
+# ★前置环境自检（2026-12-28 船长"沙箱老是被清空"追问后立）：沙箱销毁会清掉 /workspace 克隆、
+#   /tmp 里的 CFG 与标签 id、Chrome 会话。开工前先跑 env_selfcheck 自动重建两仓/软链/.runtime 配置，
+#   结构不齐即 BLOCK，禁在残缺环境里动单。置 PFG_SKIP_ENVSC=1 可临时跳过（仅排障用）。
+if [ "${PFG_SKIP_ENVSC:-0}" != "1" ] && [ "${1:-}" != "selftest" ]; then
+  ENVSC="$(cd "$(dirname "$0")" && pwd)/env_selfcheck.sh"
+  if [ -f "$ENVSC" ]; then
+    if ! bash "$ENVSC" --quiet; then
+      echo "  ❌ 环境自检未通过：先看 .runtime/logs/env_selfcheck-*.log，修好后重跑开工门"
+      exit 1
+    fi
+  fi
+fi
 VAULT="${PFG_VAULT:-$(detect_vault 2>/dev/null || echo "")}"
 COMMUNITY="${PFG_COMMUNITY:-$(detect_community 2>/dev/null || echo "")}"
 LOGDIR="${PFG_LOGDIR:-}"
