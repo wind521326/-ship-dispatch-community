@@ -45,6 +45,10 @@ DANGEROUS_BTN = {"btn_submit", "btn_approve", "btn_sp"}
 CONTEXT_DANGEROUS = {
     "plan_edit": {"btn_approve", "btn_sp"},            # hcdopage.html?do=edit：btn_submit=发起，合法
     "participant_confirm": {"btn_submit", "btn_approve", "btn_sp"},  # cybzrqr：btn_submit=审批，禁点
+    # ★2026-12-28 补（GF-121 治本）：航次指令编辑页 dopage.html?do=edit
+    #   btn_submit 文案「发起」（{{大副}}侧）/「接收」（{{船长}}侧）均属非红线必需动作，
+    #   与计划页同 id 不同语义，一刀切会把它反锁（231B 实测三条上下文全红）。
+    "hczl_edit": {"btn_approve", "btn_sp"},
     "unknown": set(DANGEROUS_BTN),                     # 未声明上下文：保守禁点
 }
 WINDOW_TOP_MARK = "Illegal invocation"
@@ -234,6 +238,14 @@ def check_click(manifest_path, button_id, button_label=None, form_context=None):
         return ok("表单=%s、%s，按钮 %s 在本单白名单内" % (ctx, label_txt, button_id))
     if ctx == "plan_edit" and button_id == "btn_submit" and (button_label is None or "发起" in button_label):
         return ok("表单=%s、%s，按钮 %s 为计划编辑页「发起」键，放行（GF-42）" % (ctx, label_txt, button_id))
+    if ctx == "hczl_edit" and button_id == "btn_submit":
+        if button_label is None:
+            return fail("表单=hczl_edit，btn_submit 文案未提供：先读 innerText，是「发起/接收」才放行，是「审批」必须拦（GF-121）")
+        if "审批" in button_label:
+            return fail("表单=hczl_edit、%s，btn_submit 在指令页是红线「审批」键，禁点（越红线）" % label_txt)
+        if ("发起" in button_label) or ("接收" in button_label):
+            return ok("表单=%s、%s，按钮 %s 为航次指令「发起/接收」键，放行（GF-121）" % (ctx, label_txt, button_id))
+        return fail("表单=hczl_edit、%s，btn_submit 文案既非「发起」也非「接收」，先核清再点" % label_txt)
     return fail("坑②：表单=%s、%s，按钮 %s 不在本单白名单（%s）；同名 A 空壳点了无效，先读按钮文案再核 id" %
                 (ctx, label_txt, button_id, ",".join(sorted(allow)) or "空"))
 
