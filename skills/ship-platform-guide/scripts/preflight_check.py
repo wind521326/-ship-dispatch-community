@@ -6,24 +6,34 @@
   python3 preflight_check.py ../references/voyages/208B.json --json
 
 设计：每航次一张 voyages/<航次>.json 当单一事实源，开工先填卡片、三单都从卡片取数；
-      提交前跑本脚本，把"航次号不一致、自查带时分、会议确认栏越界、下一执行人落{{海务}}、
+      提交前跑本脚本，把"航次号不一致、自查带时分、会议确认栏越界、下一执行人越白名单、
       正文写成渔船密集/冬季雾中"这类会返工的错挡在前面。
+      船级参数（港口、下一执行人白名单、三岗分工）一律经 ship_config 读船况配置表，
+      改参数只改 ship-config.json 一处、本脚本自动联动。
 退出码：0 = 全部通过或有 WARN；1 = 有 FAIL。
 """
 import argparse
 import json
+import os
 import re
 import sys
 from datetime import datetime, timedelta
 from pathlib import Path
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ship_config  # 船况配置表：改参数只改 ship-config.json 一处，本脚本自动联动
+
 OK, WARN, FAIL = "PASS", "WARN", "FAIL"
 
+_SC = ship_config.load()
+# 以下取值一律来自船况配置表（船级参数唯一真相源），禁在本文件硬写
 DEFAULT_PORT = {  # 按航向的默认会议地点（用户口径）
-    "out": "{{装货港}}",
-    "back": "{{卸货港}}",
+    "out": _SC["ports"]["departure"]["value"],
+    "back": _SC["ports"]["destination"]["value"],
 }
-BAD_NEXT_RY = "{{海务}}"
+NEXT_RY_ALLOWED = _SC["submit"]["next_executor_allowed"]      # 船长提交的单：下一执行人白名单
+NEXT_RY_BLOCKED = _SC["submit"].get("next_executor_blocked", [])  # 硬禁止名单（判 FAIL）
+DUTY_SPLIT = _SC["selfcheck"]["duty_split"]                   # 三岗分工（29/8/6）
 
 
 def _get(d, path, default=None):
@@ -75,12 +85,12 @@ def check(card):
     if yj and f"第{hb}航次" not in yj:
         add(FAIL, "自查意见", "确认意见必须带「第" + hb + "航次」")
 
-    # 下一执行人
+    # 下一执行人（白名单/黑名单均来自船况配置表）
     nxt = _get(card, "submit.next_executor", "") or ""
-    if nxt and BAD_NEXT_RY in nxt:
-        add(FAIL, "下一执行人", f"{{船长}}提交的单只能选{{海务}}/{{海务}}，当前「{nxt}」")
-    elif nxt and not re.search(r"{{海务}}|{{海务}}", nxt):
-        add(WARN, "下一执行人", f"「{nxt}」不在{{海务}}/{{海务}}之列，须先问用户")
+    if nxt and any(b in nxt for b in NEXT_RY_BLOCKED):
+        add(FAIL, "下一执行人", f"船长提交的单，下一执行人只能在船况配置表白名单内，当前「{nxt}」")
+    elif nxt and not any(x in nxt for x in NEXT_RY_ALLOWED):
+        add(WARN, "下一执行人", f"「{nxt}」不在船况配置表白名单之列，须先问用户")
 
     # 会议：地点、结束时刻、确认栏、正文
     hydd = _get(card, "meeting.place", "") or ""

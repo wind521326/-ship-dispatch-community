@@ -1992,6 +1992,12 @@
       "fix": "make_cfg.py货物信息+safety-templates/risk-templates/safety-info去具体吃水数值；表头sfg_scs/sfg_wcs/mdg_scs/mdg_wcs照填；新增draft_data_guard.py(--cfg/--body/--scan)挂preflight.py第10项、draft_meeting.py check()、sync_rules.sh[E]、gates_inventory_guard盘点；新增VP-20/必列项2条/总纲§7.5第51条/启动记忆一.74/共有仓README二之八",
       "file": "skills/ship-platform-guide/scripts/draft_data_guard.py",
       "key": "RG-NO-DRAFT-DATA"
+    },
+    {
+      "id": "船况配置表单点维护：改参数只改一张表、其它地方自动联动(RG-SHIP-CONFIG-SINGLE-SOURCE,2026-12-28船长口述定)",
+      "fix": "新增船级参数唯一真相源 references/ship-config.json（船舶/港口/航线/船员/账号角色/字典id/签到档/自查项数与三岗分工/下一执行人白名单，带evidence）；新增 scripts/ship_config.py（show/card/check/gen-voyage/selftest，check 查未接线与残留硬编码）；preflight_check.py 与 draft_meeting.py 改为经 ship_config.load() 取值（回归输出与改前逐字一致）；生成人读表 {{船名}}/船况配置表.md；新增GF-119坑条/坑库索引216条/总纲§7.5第52条与§63节/启动记忆一.76",
+      "file": "skills/ship-platform-guide/scripts/ship_config.py",
+      "key": "RG-SHIP-CONFIG-SINGLE-SOURCE"
     }
   ]
 }

@@ -1,0 +1,121 @@
+{
+  "_meta": {
+    "name": "{{船名}} 船况配置表（船级参数唯一真相源）",
+    "since": "2026-12-28",
+    "rule": "船级参数（船舶静态参数、港口航线、船员编制与账号角色、平台字典 id、自查项数与三岗分工、会议签到档）只在本表维护一处；脚本与文档一律经 scripts/ship_config.py 读本表，改参数＝改本表 → 跑 `python3 skills/ship-platform-guide/scripts/ship_config.py card`（重生成人读表）与 `... ship_config.py check`（查引用处漂移），其他地方自动联动。禁止在脚本/文档/规则多处手改同一口径。",
+    "truth_location": "skills/ship-platform-guide/references/ship-config.json",
+    "human_card": "{{船名}}/船况配置表.md（由本表自动生成，勿手改）",
+    "scope": "本表只管船级参数；当次航次参数（航次号、载货量、实际吃水、预离预抵、航程时间）属 references/voyages/<航次>.json 航次卡片，用 `ship_config.py gen-voyage` 由本表继承生成。",
+    "sensitive": "本表含实名与账号，公共仓由 gen_desens 实体映射脱敏（船名/人名/账号/港口→占位符）；口令不入本表，只留在 01-平台与账号.md。",
+    "related": "规则类量化参数（时限阈值、授权矩阵、业务范围）仍在 scripts/rules-source.json，两者分工：船况参数在本表、规则参数在 rules-source.json。",
+    "values_source": "各字段来源见 _evidence 段，写入前必回查原始证据，禁凭印象填。"
+  },
+
+  "ship": {
+    "name_cn": { "value": "{{船名}}", "evidence": "01-平台与账号.md 标题与各技能描述" },
+    "name_en": { "value": "{{船名英文}}", "evidence": "01-平台与账号.md 第六节（船讯网 AIS 口径）" },
+    "mmsi": { "value": "{{MMSI}}", "evidence": "01-平台与账号.md 第六节" },
+    "gross_tonnage": { "value": "985", "unit": "总吨", "evidence": "各技能描述「{{总吨}} 总吨沿海货船」" },
+    "ship_type": { "value": "国内沿海散货船", "evidence": "开航前自查技能「本船为散货船，平台已显示散货船增项 16 项」" },
+    "length_m": { "value": "", "note": "待船长补（无平台取证来源）" },
+    "breadth_m": { "value": "", "note": "待船长补" },
+    "design_draft_m": { "value": "", "note": "待船长补" },
+    "cargo_capacity_t": { "value": "", "note": "待船长补" }
+  },
+
+  "ports": {
+    "departure": { "value": "{{装货港}}", "label": "装货港", "evidence": "preflight_check.py DEFAULT_PORT.out＋航次卡片 dqgk 口径" },
+    "destination": { "value": "{{卸货港}}", "label": "卸货港", "evidence": "preflight_check.py DEFAULT_PORT.back＋航次卡片 xygk 口径" },
+    "adjacent_berth": { "value": "{{相邻泊位}}", "evidence": "脱敏实体映射（相邻泊位）" },
+    "loading_wharf": { "value": "{{装货码头}}", "evidence": "脱敏实体映射（装货码头）" }
+  },
+
+  "routes": {
+    "out": { "value": "{{装货港}}→{{卸货港}}（{{进港水道}}）", "evidence": "航次卡片 route_name 口径＋route-index.md" },
+    "back_e": { "value": "{{卸货港}}—东口—{{装货港}}（{{东口门}}，不过大桥）", "distance_nm": "29.09", "evidence": "nautical-knowledge references/routes/route-back-e.json" },
+    "back_ww": { "value": "{{卸货港}}—西口—{{装货港}}（{{西口门}}，佛渡水道，经{{装货港}}二桥、{{装货港}}一桥）", "distance_nm": "34.86", "evidence": "references/routes/route-back-ww.json" },
+    "back_w": { "value": "{{卸货港}}—{{卸货港}}东—{{西口门}}—{{装货港}}（备用版）", "distance_nm": "41.80", "evidence": "references/routes/route-back-w.json（25 点 41.80 海里）" }
+  },
+
+  "crew": {
+    "order": ["{{船长}}", "{{大副}}", "{{大管轮}}", "{{轮机长}}", "{{机工}}", "{{水手}}", "{{水手}}"],
+    "roles": {
+      "船长": "{{船长}}",
+      "大副": "{{大副}}",
+      "轮机长": "{{轮机长}}",
+      "大管轮": "{{大管轮}}",
+      "机工": "{{机工}}",
+      "水手": ["{{水手}}", "{{水手}}"]
+    },
+    "evidence": "01-平台与账号.md 第三节（航次会议固定 7 人，顺序即 chrid/chrmc）"
+  },
+
+  "accounts": {
+    "note": "口令不入本表，只在 01-平台与账号.md；本表只登记角色→账号，用于脚本按角色取号。",
+    "{{船长}}": { "role": "船长", "account": "{{身份证号}}", "usage": "自查 6 项、会议主持、航次指令接收、计划参与人确认/船长审批" },
+    "{{大副}}": { "role": "大副", "account": "{{身份证号}}", "usage": "航次指令发起、计划编制、自查 29 项" },
+    "{{轮机长}}": { "role": "轮机长", "account": "{{身份证号}}", "usage": "自查 8 项" },
+    "{{海务}}": { "role": "海务部", "account": "", "usage": "岸基审核由用户线下办，无账号、禁止索要账号" },
+    "evidence": "01-平台与账号.md 第二节"
+  },
+
+  "dicts": {
+    "cbid": { "value": "{{人员id}}", "label": "本船 cbid" },
+    "hylxid": {
+      "航次会议": "{{人员id}}",
+      "船舶安全例会": "{{人员id}}",
+      "安全活动日": "{{人员id}}"
+    },
+    "meeting_person_ids": {
+      "{{船长}}": "{{人员id}}",
+      "{{大副}}": "{{人员id}}",
+      "{{大管轮}}": "{{人员id}}",
+      "{{轮机长}}": "{{人员id}}",
+      "{{机工}}": "{{人员id}}",
+      "{{水手}}": "{{人员id}}",
+      "{{水手}}": "{{人员id}}"
+    },
+    "evidence": "01-平台与账号.md 第三、四节"
+  },
+
+  "meeting": {
+    "signin_7": "7人档（{{船长}}、{{大副}}、{{大管轮}}、{{轮机长}}、{{机工}}、{{水手}}、{{水手}}）",
+    "signin_deck": "甲板部档（{{船长}}、{{大副}}、{{水手}}、{{水手}}）",
+    "signin_hint_7": "7人档：{{船长}}、{{大副}}、{{大管轮}}、{{轮机长}}、{{机工}}、{{水手}}、{{水手}}",
+    "signin_hint_deck": "甲板部档：{{船长}}、{{大副}}、{{水手}}、{{水手}}",
+    "evidence": "航次会议技能与 draft_meeting.py 既有口径（括号版＝卡片字段值，冒号版＝脚本提示文案）"
+  },
+
+  "selfcheck": {
+    "items_total": 43,
+    "items_general": 27,
+    "items_bulk_extra": 16,
+    "legacy_items_total": 27,
+    "duty_split": { "{{大副}}": 29, "{{轮机长}}": 8, "{{船长}}": 6 },
+    "radio_values": { "1": "是", "2": "否", "3": "不适用" },
+    "evidence": "开航前自查技能 §四/§四.5（43＝通用 27＋散货船 16；周 29／尤 8／陈 6）"
+  },
+
+  "submit": {
+    "next_executor_allowed": ["{{海务}}", "{{海务}}"],
+    "next_executor_blocked": ["{{海务}}"],
+    "note": "{{船长}}提交的单，下一执行人只能{{海务}}或{{海务}}；默认不是这两人时必须先问用户",
+    "evidence": "preflight_check.py 原 BAD_NEXT_RY 与航次卡片 submit 段"
+  },
+
+  "drift_watch": {
+    "_说明": "联动登记册：每个被脚本/文档引用的参数登记取值点与引用文件；ship_config.py check 据此判定「未接线」与「残留旧值」。改本表后跑 check，红灯即按提示同步引用处。",
+    "items": [
+      { "key": "ports.departure", "targets": ["skills/ship-platform-guide/scripts/preflight_check.py"] },
+      { "key": "ports.destination", "targets": ["skills/ship-platform-guide/scripts/preflight_check.py"] },
+      { "key": "submit.next_executor_allowed", "targets": ["skills/ship-platform-guide/scripts/preflight_check.py"] },
+      { "key": "meeting.signin_7", "targets": ["skills/ship-pre-voyage-meeting/scripts/draft_meeting.py"] },
+      { "key": "meeting.signin_hint_7", "targets": ["skills/ship-pre-voyage-meeting/scripts/draft_meeting.py"] },
+      { "key": "meeting.signin_hint_deck", "targets": ["skills/ship-pre-voyage-meeting/scripts/draft_meeting.py"] },
+      { "key": "meeting.signin_deck", "targets": ["skills/ship-pre-voyage-meeting/scripts/draft_meeting.py"] },
+      { "key": "crew.order", "targets": ["skills/ship-pre-voyage-meeting/scripts/draft_meeting.py"] },
+      { "key": "ship.name_cn", "targets": ["skills/ship-pre-voyage-meeting/scripts/draft_meeting.py"] },
+      { "key": "selfcheck.duty_split", "targets": ["skills/ship-platform-guide/scripts/preflight_check.py"] }
+    ]
+  }
+}

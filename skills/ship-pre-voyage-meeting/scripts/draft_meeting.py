@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""航前会议正文生成器（{{船名}} · 平台会议单用）
+"""航前会议正文生成器（平台会议单用 · 船名/签到名单取自船况配置表）
 
 用法：
   python3 draft_meeting.py --route back-w --season winter --hb 208B
@@ -10,11 +10,22 @@
 """
 import argparse
 import json
+import os
 import re
 import sys
 from pathlib import Path
 
 TPL = Path(__file__).resolve().parent.parent / "references" / "templates" / "meeting-body.json"
+# 船况配置表（船级参数唯一真相源）：改参数只改 ship-config.json 一处、本脚本自动联动
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "ship-platform-guide" / "scripts"))
+import ship_config  # noqa: E402
+
+_SC = ship_config.load()
+SHIP_NAME = _SC["ship"]["name_cn"]["value"]
+SIGNIN_7 = _SC["meeting"]["signin_7"]
+SIGNIN_DECK = _SC["meeting"]["signin_deck"]
+SIGNIN_HINT_7 = _SC["meeting"]["signin_hint_7"]
+SIGNIN_HINT_DECK = _SC["meeting"]["signin_hint_deck"]
 
 
 def load_tpl():
@@ -74,7 +85,7 @@ def check(body, tpl, route, season_key, hb):
         if m not in body:
             problems.append(f"缺少要素：{m}")
 
-    if "{{船名}}" not in body:
+    if SHIP_NAME not in body:
         problems.append("缺少船名")
     if season_key != "winter" and "寒潮" in body:
         warn.append("非冬季却写了寒潮")
@@ -114,9 +125,7 @@ def main():
         out = {"body": body, "check": res,
                "route": route["label"], "season": season["label"]}
         if a.signin:
-            out["signin_hint"] = ("7人档：{{船长}}、{{大副}}、{{大管轮}}、{{轮机长}}、{{机工}}、{{水手}}、{{水手}}"
-                                  if a.signin == "7" else
-                                  "甲板部档：{{船长}}、{{大副}}、{{水手}}、{{水手}}")
+            out["signin_hint"] = (SIGNIN_HINT_7 if a.signin == "7" else SIGNIN_HINT_DECK)
         print(json.dumps(out, ensure_ascii=False, indent=2))
     else:
         print(body)
@@ -129,8 +138,7 @@ def main():
         if not res["problems"]:
             print("✓ 禁用词与必备要素检查通过")
         if a.signin:
-            print("签到提示: " + ("7人档（{{船长}}、{{大副}}、{{大管轮}}、{{轮机长}}、{{机工}}、{{水手}}、{{水手}}）"
-                                if a.signin == "7" else "甲板部档（{{船长}}、{{大副}}、{{水手}}、{{水手}}）"))
+            print("签到提示: " + (SIGNIN_HINT_7 if a.signin == "7" else SIGNIN_HINT_DECK))
 
     return 1 if res["problems"] else 0
 
