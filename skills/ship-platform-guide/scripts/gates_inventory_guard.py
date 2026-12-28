@@ -70,7 +70,7 @@ INVENTORY = {
     "gen_crossplatform.py": ("备查", "一键生成跨平台通用包（改规则联动）"),
     "gen_rules.py": ("备查", "从 rules-source.json 生成现行参数卡"),
     "rules_loader.py": ("备查", "参数规则加载器（单点修改架构）"),
-    "ship_config.py": ("备查", "船况配置表联动器：check 查引用处未接线/残留硬编码，改船况参数不联动即红（RG-SHIP-CONFIG-SINGLE-SOURCE）"),
+    "ship_config.py": ("必经", "船况配置表联动器：set-draft 快速改重载/空载四栏吃水；check 查未接线/残留硬编码/旧from_draft结构，改船况参数不联动即红（RG-SHIP-CONFIG-SINGLE-SOURCE）"),
     "memory_union.py": ("备查", "启动记忆按条款取并集合并器（防反向抹除）"),
     "lib_path.sh": ("备查", "统一路径解析库（换克隆路径不假红灯）"),
     "handoff_check.sh": ("备查", "新会话接手自检（五层保险＋钩子在位）"),

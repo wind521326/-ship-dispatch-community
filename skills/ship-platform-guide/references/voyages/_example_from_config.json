@@ -18,6 +18,15 @@
     "guid": "",
     "status": "未办"
   },
+  "draft": {
+    "mode": "loaded",
+    "from_fore": "3.8",
+    "from_aft": "4.0",
+    "to_fore": "3.8",
+    "to_aft": "4.0",
+    "source": "ship-config.json drafts.loaded",
+    "note": "当次实际吃水不同时，只改本航次卡片此段；全局标准改 ship-config.json"
+  },
   "selfcheck": {
     "no": "231",
     "zcid": "",

@@ -19,21 +19,23 @@ import argparse, json, os, re, subprocess, sys, datetime as dt
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import routes  # 航路段唯一来源
+# 船级参数（含重载/空载标准吃水）唯一真相源在平台技能，按同级目录定位。
+PLATFORM_SCRIPTS = os.path.abspath(os.path.join(HERE, "..", "..", "ship-platform-guide", "scripts"))
+if not os.path.isdir(PLATFORM_SCRIPTS):
+    PLATFORM_SCRIPTS = os.path.abspath(os.path.join(HERE, "..", "..", "ship-platform-guide", "scripts"))
+sys.path.insert(0, PLATFORM_SCRIPTS)
+import ship_config
 ROOT = os.path.dirname(HERE)
 
 LEGS = {
     "out": dict(points="out", dist="{{去程航程}}海里", sea="{{进港水道}}、{{东口门}}、{{转向地标}}、{{航道地标}}西、{{主航道}}",
-                from_port="{{装货港}}", to_port="{{卸货港}}", plus=4.0,
-                from_draft=("3.8", "4.0"), to_draft=("3.8", "4.0"), cargo_name="渣土"),
+                from_port="{{装货港}}", to_port="{{卸货港}}", plus=4.0, cargo_name="渣土"),
     "back_e": dict(points="back_e", dist="29.12海里", sea="{{主航道}}、{{航道地标}}西、{{水道地标}}、螺头水道、{{东口门}}、{{进港水道}}",
-                   from_port="{{卸货港}}", to_port="{{装货港}}", plus=3.5,
-                   from_draft=("0.8", "2.0"), to_draft=("", ""), cargo_name=""),
+                   from_port="{{卸货港}}", to_port="{{装货港}}", plus=3.5, cargo_name=""),
     "back_ww": dict(points="back_ww", dist="34.92海里", sea="佛渡水道、西口",
-                    from_port="{{卸货港}}", to_port="{{装货港}}", plus=4.5,
-                    from_draft=("0.8", "2.0"), to_draft=("", ""), cargo_name=""),
+                    from_port="{{卸货港}}", to_port="{{装货港}}", plus=4.5, cargo_name=""),
     "back_w": dict(points="back_w", dist="{{备用线航程}}海里", sea="{{卸货港}}岛东侧北上、{{西口门}}、{{装货港}}二桥、{{装货港}}一桥",
-                   from_port="{{卸货港}}", to_port="{{装货港}}", plus=5.0,
-                   from_draft=("0.8", "2.0"), to_draft=("", ""), cargo_name=""),
+                   from_port="{{卸货港}}", to_port="{{装货港}}", plus=5.0, cargo_name=""),
 }
 
 
@@ -189,6 +191,12 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--no", required=True, help="航次号，如 210 / 210B")
     ap.add_argument("--leg", default="out", choices=list(LEGS))
+    ap.add_argument("--draft-mode", choices=("auto", "loaded", "ballast"), default="auto",
+                    help="吃水模式；默认有货自动重载、无货自动空载，标准值读船况配置表")
+    ap.add_argument("--from-fore", help="当次离港艏吃水覆盖（米）")
+    ap.add_argument("--from-aft", help="当次离港艉吃水覆盖（米）")
+    ap.add_argument("--to-fore", help="当次目的港艏吃水覆盖（米）")
+    ap.add_argument("--to-aft", help="当次目的港艉吃水覆盖（米）")
     ap.add_argument("--quli", required=True, help="预离时刻 YYYY-MM-DD HH:MM")
     ap.add_argument("--cargo", default="", help="载货量吨数；返程空载留空")
     ap.add_argument("--weather", default="偏北风4级")
@@ -216,6 +224,12 @@ def main():
         # 返程空载：用户定口径（2026-11-29）载货量栏留空，不填 0
         cargo_no = ""
 
+    draft = ship_config.resolve_drafts(
+        a.draft_mode, cargo=a.cargo, overrides={
+            "from_fore": a.from_fore, "from_aft": a.from_aft,
+            "to_fore": a.to_fore, "to_aft": a.to_aft,
+        })
+
     header = {
         "tx_hc": a.no,
         "tx_zhl": cargo_no,
@@ -223,17 +237,17 @@ def main():
         "tx_zhc": dist,
         "tx_yjhxsj": a.quli,
         "tx_khsj": a.quli,
-        "sfg_scs": fmt_draft(L["from_draft"][0]),
-        "sfg_wcs": fmt_draft(L["from_draft"][1]),
+        "sfg_scs": fmt_draft(draft["from_fore"]),
+        "sfg_wcs": fmt_draft(draft["from_aft"]),
         "tx_cfgmc": L["from_port"],
         "tx_mdgmc": L["to_port"],
         "tx_ydsj": eta,
-        "mdg_scs": fmt_draft(L["to_draft"][0]),
-        "mdg_wcs": fmt_draft(L["to_draft"][1]),
+        "mdg_scs": fmt_draft(draft["to_fore"]),
+        "mdg_wcs": fmt_draft(draft["to_aft"]),
         "tx_qtxx": (f"装载{cargo_txt}。" if cargo_txt else "本航次空载返航。"),
     }
 
-    draft4 = (L["from_draft"][0], L["from_draft"][1], L["to_draft"][0] or "-", L["to_draft"][1] or "-")
+    draft4 = (draft["from_fore"], draft["from_aft"], draft["to_fore"] or "-", draft["to_aft"] or "-")
     safety = safety_texts(L, a.no, a.weather, a.wave, dist, len(pts), cargo_txt, draft4)
     tpl = None if a.no_safety_tpl else pick_safety_tpl(a.leg, a.month, a.sid or None)
     if tpl:

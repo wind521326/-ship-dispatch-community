@@ -22,6 +22,8 @@
 
 用法：
   python3 ship_config.py show                 # 打印当前生效船况参数
+  python3 ship_config.py set-draft --mode loaded --from-fore 3.8 --from-aft 4.0 --to-fore 3.8 --to-aft 4.0
+  python3 ship_config.py set-draft --mode ballast --from-fore 0.8 --from-aft 2.0 --to-fore "" --to-aft ""
   python3 ship_config.py card                 # 由本表生成人读表（改表后跑）
   python3 ship_config.py check                # 漂移检测：未接线/残留硬编码/残留旧值 ⇒ exit 1
   python3 ship_config.py gen-voyage --no 231 --direction out --pre-departure "..." --arrive "..."
@@ -45,6 +47,12 @@ _DEFAULTS = {
     "ship": {"name_cn": {"value": "{{船名}}"}, "name_en": {"value": "{{船名英文}}"},
              "mmsi": {"value": "{{MMSI}}"}, "gross_tonnage": {"value": "985"},
              "ship_type": {"value": "国内沿海散货船"}},
+    "drafts": {
+        "loaded": {"from_fore": {"value": "3.8"}, "from_aft": {"value": "4.0"},
+                   "to_fore": {"value": "3.8"}, "to_aft": {"value": "4.0"}},
+        "ballast": {"from_fore": {"value": "0.8"}, "from_aft": {"value": "2.0"},
+                    "to_fore": {"value": ""}, "to_aft": {"value": ""}},
+    },
     "ports": {"departure": {"value": "{{装货港}}"}, "destination": {"value": "{{卸货港}}"}},
     "crew": {"order": ["{{船长}}", "{{大副}}", "{{大管轮}}", "{{轮机长}}", "{{机工}}", "{{水手}}", "{{水手}}"],
              "roles": {"船长": "{{船长}}", "大副": "{{大副}}", "轮机长": "{{轮机长}}"}},
@@ -84,6 +92,29 @@ def _dig(cfg, key):
     return cur
 
 
+def resolve_drafts(mode="auto", cargo=None, cfg=None, overrides=None):
+    """返回航次计划表头四栏吃水：离港艏、离港艉、目的港艏、目的港艉。
+
+    mode: auto（有货→loaded，无货→ballast）/ loaded / ballast。
+    overrides: 可传 from_fore/from_aft/to_fore/to_aft，覆盖当次航次标准值。
+    """
+    cfg = cfg or load()
+    if mode == "auto":
+        mode = "loaded" if str(cargo or "").strip() else "ballast"
+    if mode not in ("loaded", "ballast"):
+        raise ValueError("吃水模式只能是 auto / loaded / ballast")
+    block = (cfg.get("drafts") or {}).get(mode) or {}
+    out = {}
+    for key in ("from_fore", "from_aft", "to_fore", "to_aft"):
+        out[key] = _dig(block, key)
+        if out[key] is None:
+            out[key] = ""
+    for key, val in (overrides or {}).items():
+        if key in out and val is not None:
+            out[key] = val
+    return out
+
+
 def _fingerprints(value):
     """把配置取值转成"字面量指纹"列表：改了配置，这些字面量就该从引用文件里消失。
 
@@ -98,19 +129,68 @@ def _fingerprints(value):
         for v in value:
             out.extend(_fingerprints(v))
     elif isinstance(value, str):
-        if len(value) >= 2:
+        # 数字字符串（如吃水 4.0、航时 4.5）极易与无关数字撞车，漂移靠 required/forbidden_tokens 守。
+        if len(value) >= 2 and not re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", value.strip()):
             out.append(value)
     return out
+
+
+# ────────────────────────── set-draft（快速改标准吃水） ──────────────────────────
+def set_draft_values(cfg_path, mode, updates):
+    """只改 ship-config.json 中一个模式的标准吃水，返回更新后的配置。"""
+    if mode not in ("loaded", "ballast"):
+        raise ValueError("模式只能是 loaded / ballast")
+    allowed = ("from_fore", "from_aft", "to_fore", "to_aft")
+    changes = {k: str(v).strip() for k, v in updates.items() if k in allowed and v is not None}
+    if not changes:
+        raise ValueError("至少给一个吃水字段")
+    for k, v in changes.items():
+        if v and not re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", v):
+            raise ValueError("%s 必须是数字或留空" % k)
+    with open(cfg_path, encoding="utf-8") as f:
+        cfg = json.load(f)
+    for k, v in changes.items():
+        cell = cfg["drafts"][mode].setdefault(k, {})
+        cell["value"] = v
+        cell.setdefault("unit", "m")
+        cell["evidence"] = "2026-12-28 船长口述快速改表（ship_config.py set-draft）"
+    tmp = cfg_path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(cfg, f, ensure_ascii=False, indent=2)
+    os.replace(tmp, cfg_path)
+    return cfg
+
+
+def cmd_set_draft(cfg, args):
+    if args.cfg:
+        print("set-draft 只允许改默认唯一真相源，不能指定 --cfg")
+        return 2
+    try:
+        cfg = set_draft_values(SRC, args.mode, {
+            "from_fore": args.from_fore, "from_aft": args.from_aft,
+            "to_fore": args.to_fore, "to_aft": args.to_aft,
+        })
+    except Exception as e:
+        print("❌ 改吃水失败：%s" % e)
+        return 1
+    print("✅ 已改唯一真相源：%s（%s）" % (os.path.relpath(SRC, ROOT), args.mode))
+    return cmd_card(cfg, args)
 
 
 # ────────────────────────── show ──────────────────────────
 def cmd_show(cfg, args):
     print("=== {{船名}} 船况配置表（生效值 · 真相源 %s）===" % os.path.relpath(SRC, ROOT))
-    for sec in ("ship", "ports", "routes", "crew", "accounts", "dicts", "meeting", "selfcheck", "submit"):
+    for sec in ("ship", "drafts", "ports", "routes", "crew", "accounts", "dicts", "meeting", "selfcheck", "submit"):
         v = cfg.get(sec)
         if v is None:
             continue
         print("\n[%s]" % sec)
+        if sec == "drafts":
+            for mode in ("loaded", "ballast"):
+                d = resolve_drafts(mode, cfg=cfg)
+                print("  %-22s = 离港艏 %s m / 离港艉 %s m / 目的港艏 %s m / 目的港艉 %s m"
+                      % (mode, d["from_fore"], d["from_aft"], d["to_fore"] or "空", d["to_aft"] or "空"))
+            continue
         if isinstance(v, dict):
             for k, val in v.items():
                 if k.startswith("_"):
@@ -139,16 +219,28 @@ def cmd_card(cfg, args):
              "> 唯一真相源：`skills/ship-platform-guide/references/ship-config.json`。",
              "> 改参数只改该文件 → 跑 `python3 skills/ship-platform-guide/scripts/ship_config.py card` 重生成本表，",
              "> 再跑 `... ship_config.py check` 核引用处是否已联动；脚本与文档一律读本表，改一处即联动。",
-             "> 当次航次参数（航次号/载货量/实际吃水/预离预抵）不在本表，见 `references/voyages/<航次>.json`。", ""]
-    order = [("ship", "一、船舶静态参数"), ("ports", "二、港口与码头"), ("routes", "三、习惯航线"),
-             ("crew", "四、船员编制"), ("accounts", "五、账号与角色（口令见 01-平台与账号.md）"),
-             ("dicts", "六、平台字典 id"), ("meeting", "七、航次会议签到档"),
-             ("selfcheck", "八、开航前自查项数与三岗分工"), ("submit", "九、提交与下一执行人")]
+             "> 当次航次参数（航次号/载货量/实际吃水/预离预抵）不在本表，见 `references/voyages/<航次>.json`。", "",
+             "> **快速改吃水**：只改下面「二、重载/空载标准吃水」四个值；`make_cfg.py` 与航次卡片自动联动。",
+             "> 最快命令：`python3 skills/ship-platform-guide/scripts/ship_config.py set-draft --mode loaded --from-fore 3.8 --from-aft 4.0 --to-fore 3.8 --to-aft 4.0`（空载把 `loaded` 改 `ballast`）。", ""]
+    order = [("ship", "一、船舶静态参数"), ("drafts", "二、重载/空载标准吃水（改这里即联动）"),
+             ("ports", "三、港口与码头"), ("routes", "四、习惯航线"),
+             ("crew", "五、船员编制"), ("accounts", "六、账号与角色（口令见 01-平台与账号.md）"),
+             ("dicts", "七、平台字典 id"), ("meeting", "八、航次会议签到档"),
+             ("selfcheck", "九、开航前自查项数与三岗分工"), ("submit", "十、提交与下一执行人")]
     for sec, title in order:
         v = cfg.get(sec)
         if not v:
             continue
         lines += ["## %s" % title, ""]
+        if sec == "drafts":
+            lines += ["| 模式 | 离港艏吃水 | 离港艉吃水 | 目的港艏吃水 | 目的港艉吃水 |",
+                      "|---|---:|---:|---:|---:|"]
+            for mode, label in (("loaded", "重载"), ("ballast", "空载")):
+                d = resolve_drafts(mode, cfg=cfg)
+                lines.append("| %s | %s | %s | %s | %s |" % (
+                    label, d["from_fore"], d["from_aft"], d["to_fore"] or "留空", d["to_aft"] or "留空"))
+            lines += ["", "单位：米。重载目的港通常同离港；空载目的港按既有口径留空。", ""]
+            continue
         for k, val in v.items():
             if k.startswith("_"):
                 continue
@@ -196,6 +288,14 @@ def check(cfg, root=ROOT, cfg_path=None):
                 errs.append("[未接线] %s 未读船况配置表（%s）——改表不会联动到此文件，须改为经 ship_config 取值"
                             % (rel, key))
                 continue
+            missing = [t for t in (item.get("required_tokens") or []) if t not in txt]
+            if missing:
+                errs.append("[接线不完整] %s 缺少调用「%s」（%s）——参数不会真正联动"
+                            % (rel, "、".join(missing), key))
+            forbidden = [t for t in (item.get("forbidden_tokens") or []) if t in txt]
+            if forbidden:
+                errs.append("[旧结构残留] %s 仍含「%s」（%s）——须删除旧硬编码结构"
+                            % (rel, "、".join(forbidden), key))
             for fp in fps:
                 if fp in txt:
                     errs.append("[残留硬编码] %s 里仍写死「%s」（%s 的值）——须改为经 ship_config 取值"
@@ -244,6 +344,11 @@ def cmd_gen_voyage(cfg, args):
     else:
         dq, xy = dep, dst
     route = _dig(cfg, "routes.out" if not direction.startswith("back") else "routes.back_ww")
+    draft_mode = args.draft_mode or ("loaded" if (args.cargo or args.tonnage) else "ballast")
+    draft = resolve_drafts(draft_mode, cargo=args.cargo or args.tonnage, cfg=cfg, overrides={
+        "from_fore": args.from_fore, "from_aft": args.from_aft,
+        "to_fore": args.to_fore, "to_aft": args.to_aft,
+    })
     card = {
         "_说明": "由 ship_config.py gen-voyage 生成（船级字段继承船况配置表）；航次级参数按当次填写。",
         "_来源": "船况配置表 skills/ship-platform-guide/references/ship-config.json",
@@ -254,6 +359,9 @@ def cmd_gen_voyage(cfg, args):
                           "eta": args.arrive or ""},
         },
         "plan": {"no": args.no, "guid": "", "status": "未办"},
+        "draft": {"mode": draft_mode, **draft,
+                  "source": "ship-config.json drafts.%s" % draft_mode,
+                  "note": "当次实际吃水不同时，只改本航次卡片此段；全局标准改 ship-config.json"},
         "selfcheck": {"no": args.no, "zcid": "", "dqgk": "%s Voyage %s" % (dq, args.no),
                       "xygk": xy, "tpl": _dig(cfg, "selfcheck.items_total"),
                       "duty_split": _dig(cfg, "selfcheck.duty_split"), "status": "未办"},
@@ -320,6 +428,15 @@ def cmd_selftest(cfg, args):
         else:
             print("❌ 反例2 未被拦住")
             rc = 1
+        # 吃水联动：重载/空载自动继承，当次覆盖只影响当次
+        loaded = resolve_drafts("auto", cargo="1450", cfg=cfg2)
+        ballast = resolve_drafts("auto", cargo="", cfg=cfg2)
+        custom = resolve_drafts("loaded", cfg=cfg2, overrides={"from_fore": "3.9"})
+        if loaded["from_fore"] == _dig(cfg2, "drafts.loaded.from_fore") and ballast["from_fore"] == _dig(cfg2, "drafts.ballast.from_fore") and custom["from_fore"] == "3.9":
+            print("✅ 正例（重载/空载自动继承＋当次覆盖）→ 绿")
+        else:
+            print("❌ 吃水继承或覆盖失败")
+            rc = 1
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print("SHIP_CONFIG SELFTEST %s" % ("PASS" if rc == 0 else "FAIL"))
@@ -330,7 +447,7 @@ def cmd_selftest(cfg, args):
 def main(argv=None):
     ap = argparse.ArgumentParser(description="{{船名}} 船况配置表联动器")
     ap.add_argument("cmd", nargs="?", default="show",
-                    help="show | card | check | gen-voyage | selftest")
+                    help="show | set-draft | card | check | gen-voyage | selftest")
     ap.add_argument("--cfg", help="指定配置表路径（默认内置真相源）")
     ap.add_argument("--no", help="航次号（gen-voyage 用）")
     ap.add_argument("--direction", help="out | back（gen-voyage 用）")
@@ -340,10 +457,21 @@ def main(argv=None):
     ap.add_argument("--arrive", help="预抵时间（gen-voyage 用）")
     ap.add_argument("--meeting-end", help="会议结束时间（gen-voyage 用）")
     ap.add_argument("--out", help="输出文件名（默认 <航次号>.json；示例可用 _example_from_config.json）")
+    ap.add_argument("--draft-mode", choices=("auto", "loaded", "ballast"), help="吃水模式；默认按有货/无货自动")
+    ap.add_argument("--from-fore", help="当次离港艏吃水覆盖（米）")
+    ap.add_argument("--from-aft", help="当次离港艉吃水覆盖（米）")
+    ap.add_argument("--to-fore", help="当次目的港艏吃水覆盖（米）")
+    ap.add_argument("--to-aft", help="当次目的港艉吃水覆盖（米）")
+    ap.add_argument("--mode", choices=("loaded", "ballast"), help="set-draft：重载/空载")
     args = ap.parse_args(argv)
     cfg = load(args.cfg)
     if args.cmd == "show":
         return cmd_show(cfg, args)
+    if args.cmd == "set-draft":
+        if not args.mode:
+            print("set-draft 必须给 --mode loaded|ballast")
+            return 2
+        return cmd_set_draft(cfg, args)
     if args.cmd == "card":
         return cmd_card(cfg, args)
     if args.cmd == "check":
@@ -352,7 +480,7 @@ def main(argv=None):
         return cmd_gen_voyage(cfg, args)
     if args.cmd == "selftest":
         return cmd_selftest(cfg, args)
-    print("未知命令：%s（可用：show / card / check / gen-voyage / selftest）" % args.cmd)
+    print("未知命令：%s（可用：show / set-draft / card / check / gen-voyage / selftest）" % args.cmd)
     return 2
 
 

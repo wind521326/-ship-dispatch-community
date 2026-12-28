@@ -140,7 +140,7 @@
 
 ## 一.76、船况参数单点维护·改一张表、其它地方自动联动（2026-12-28 {{船长}}船长口述定，硬规矩，机器闸门）
 
-船长原话「生成一份{{船名}}船况配置表，以后改参数直接改这张表，其他地方自动联动」。**① 船级参数唯一真相源＝`skills/ship-platform-guide/references/ship-config.json`**（船舶静态参数、港口码头、习惯航线、船员编制、账号角色、平台字典 id、会议签到档、开航前自查项数与三岗分工、提交单下一执行人白名单；每条取值带 evidence 证据）；**② 改参数只改这一处** → 跑 `python3 skills/ship-platform-guide/scripts/ship_config.py card` 重生成人读表 `{{船名}}/船况配置表.md`（生成物、不是第二真相源）→ 跑 `... ship_config.py check` 核引用处是否已联动（未接线/残留硬编码即红，已挂 `sync_rules.sh [E]`，红即拦发布）；**③ 航次级参数（航次号、载货量、实际吃水、预离预抵）不进本表**——属 `references/voyages/<航次>.json`，用 `ship_config.py gen-voyage --no <航次>` 由本表继承生成；**④ 口令不入本表**（只在 `01-平台与账号.md`），本表含实名、公共仓由 gen_desens 自动脱敏；**⑤ 规则类量化参数仍在 `rules-source.json`**（时限阈值、授权矩阵、业务范围），两者分工不覆盖。配套坑 `GF-119`、总纲 §7.5 第 52 条与 §63 节。出处：总纲 §7.5 第 52 条。
+船长原话「生成一份{{船名}}船况配置表，以后改参数直接改这张表，其他地方自动联动」。**① 船级参数唯一真相源＝`skills/ship-platform-guide/references/ship-config.json`**（船舶静态参数、港口码头、习惯航线、船员编制、账号角色、平台字典 id、会议签到档、开航前自查项数与三岗分工、提交单下一执行人白名单、**重载/空载标准吃水**；每条取值带 evidence 证据）；**② 改参数只改这一处** → 跑 `python3 skills/ship-platform-guide/scripts/ship_config.py card` 重生成人读表 `{{船名}}/船况配置表.md`（生成物、不是第二真相源）→ 跑 `... ship_config.py check` 核引用处是否已联动（未接线/残留硬编码即红，已挂 `sync_rules.sh [E]`，红即拦发布）；**③ 吃水最快改法**＝`ship_config.py set-draft --mode loaded|ballast --from-fore ... --from-aft ... --to-fore ... --to-aft ...`，自动改唯一真相源并重生成人读表；`make_cfg.py` 按有货/无货自动选重载/空载并联动航次计划表头四栏；当次不同只用四个 `--from-*/--to-*` 参数或航次卡片 `draft` 段覆盖当次；**④ 航次级参数（航次号、载货量、预离预抵）不进本表**——属 `references/voyages/<航次>.json`，用 `ship_config.py gen-voyage --no <航次>` 由本表继承生成；**⑤ 口令不入本表**（只在 `01-平台与账号.md`），本表含实名、公共仓由 gen_desens 自动脱敏；**⑥ 规则类量化参数仍在 `rules-source.json`**（时限阈值、授权矩阵、业务范围），两者分工不覆盖。配套坑 `GF-119`、总纲 §7.5 第 52 条与 §63 节。出处：总纲 §7.5 第 52 条。
 
 ## 二、开工第一件事（文件驱动，不许跳）
 

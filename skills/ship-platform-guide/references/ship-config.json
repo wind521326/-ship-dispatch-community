@@ -5,7 +5,7 @@
     "rule": "船级参数（船舶静态参数、港口航线、船员编制与账号角色、平台字典 id、自查项数与三岗分工、会议签到档）只在本表维护一处；脚本与文档一律经 scripts/ship_config.py 读本表，改参数＝改本表 → 跑 `python3 skills/ship-platform-guide/scripts/ship_config.py card`（重生成人读表）与 `... ship_config.py check`（查引用处漂移），其他地方自动联动。禁止在脚本/文档/规则多处手改同一口径。",
     "truth_location": "skills/ship-platform-guide/references/ship-config.json",
     "human_card": "{{船名}}/船况配置表.md（由本表自动生成，勿手改）",
-    "scope": "本表只管船级参数；当次航次参数（航次号、载货量、实际吃水、预离预抵、航程时间）属 references/voyages/<航次>.json 航次卡片，用 `ship_config.py gen-voyage` 由本表继承生成。",
+    "scope": "本表只管船级参数与重载/空载标准吃水；当次航次参数（航次号、载货量、实际吃水、预离预抵、航程时间）属 references/voyages/<航次>.json 航次卡片，用 `ship_config.py gen-voyage` 由本表继承生成；当次吃水与标准不同时在航次卡片 draft 段覆盖。",
     "sensitive": "本表含实名与账号，公共仓由 gen_desens 实体映射脱敏（船名/人名/账号/港口→占位符）；口令不入本表，只留在 01-平台与账号.md。",
     "related": "规则类量化参数（时限阈值、授权矩阵、业务范围）仍在 scripts/rules-source.json，两者分工：船况参数在本表、规则参数在 rules-source.json。",
     "values_source": "各字段来源见 _evidence 段，写入前必回查原始证据，禁凭印象填。"
@@ -21,6 +21,22 @@
     "breadth_m": { "value": "", "note": "待船长补" },
     "design_draft_m": { "value": "", "note": "待船长补" },
     "cargo_capacity_t": { "value": "", "note": "待船长补" }
+  },
+
+  "drafts": {
+    "_说明": "重载/空载标准吃水唯一真相源。loaded＝重载，ballast＝空载；from_*＝离港艏艉吃水，to_*＝目的港艏艉吃水。改这里，航次计划表头四栏自动联动。",
+    "loaded": {
+      "from_fore": { "value": "3.8", "unit": "m", "evidence": "make_cfg.py 原 out 航段 from_draft 与船长既有口径" },
+      "from_aft": { "value": "4.0", "unit": "m", "evidence": "make_cfg.py 原 out 航段 from_draft 与船长既有口径" },
+      "to_fore": { "value": "3.8", "unit": "m", "evidence": "make_cfg.py 原 out 航段 to_draft（货未卸，目的港同离港）" },
+      "to_aft": { "value": "4.0", "unit": "m", "evidence": "make_cfg.py 原 out 航段 to_draft（货未卸，目的港同离港）" }
+    },
+    "ballast": {
+      "from_fore": { "value": "0.8", "unit": "m", "evidence": "make_cfg.py 原返程航段 from_draft 与船长既有口径" },
+      "from_aft": { "value": "2.0", "unit": "m", "evidence": "make_cfg.py 原返程航段 from_draft 与船长既有口径" },
+      "to_fore": { "value": "", "unit": "m", "evidence": "make_cfg.py 原返程航段 to_draft 留空" },
+      "to_aft": { "value": "", "unit": "m", "evidence": "make_cfg.py 原返程航段 to_draft 留空" }
+    }
   },
 
   "ports": {
@@ -115,7 +131,9 @@
       { "key": "meeting.signin_deck", "targets": ["skills/ship-pre-voyage-meeting/scripts/draft_meeting.py"] },
       { "key": "crew.order", "targets": ["skills/ship-pre-voyage-meeting/scripts/draft_meeting.py"] },
       { "key": "ship.name_cn", "targets": ["skills/ship-pre-voyage-meeting/scripts/draft_meeting.py"] },
-      { "key": "selfcheck.duty_split", "targets": ["skills/ship-platform-guide/scripts/preflight_check.py"] }
+      { "key": "selfcheck.duty_split", "targets": ["skills/ship-platform-guide/scripts/preflight_check.py"] },
+      { "key": "drafts.loaded", "targets": ["skills/ship-voyage-plan/scripts/make_cfg.py"], "required_tokens": ["ship_config.resolve_drafts"], "forbidden_tokens": ["from_draft", "to_draft"] },
+      { "key": "drafts.ballast", "targets": ["skills/ship-voyage-plan/scripts/make_cfg.py"], "required_tokens": ["ship_config.resolve_drafts"], "forbidden_tokens": ["from_draft", "to_draft"] }
     ]
   }
 }

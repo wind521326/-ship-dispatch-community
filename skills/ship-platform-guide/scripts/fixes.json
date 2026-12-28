@@ -1998,6 +1998,12 @@
       "fix": "新增船级参数唯一真相源 references/ship-config.json（船舶/港口/航线/船员/账号角色/字典id/签到档/自查项数与三岗分工/下一执行人白名单，带evidence）；新增 scripts/ship_config.py（show/card/check/gen-voyage/selftest，check 查未接线与残留硬编码）；preflight_check.py 与 draft_meeting.py 改为经 ship_config.load() 取值（回归输出与改前逐字一致）；生成人读表 {{船名}}/船况配置表.md；新增GF-119坑条/坑库索引216条/总纲§7.5第52条与§63节/启动记忆一.76",
       "file": "skills/ship-platform-guide/scripts/ship_config.py",
       "key": "RG-SHIP-CONFIG-SINGLE-SOURCE"
+    },
+    {
+      "id": "重载/空载首尾吃水快速单点修改并自动联动(RG-SHIP-CONFIG-SINGLE-SOURCE,2026-12-28船长口述定)",
+      "fix": "ship-config.json 新增 drafts.loaded/ballast 四栏标准吃水；ship_config.py 新增 resolve_drafts 与 set-draft 快速命令，自动改唯一真相源并重生成人读表；make_cfg.py 移除 LEGS 内 from_draft/to_draft 硬编码，按有货/无货自动继承重载/空载，支持当次四栏覆盖；gen-voyage 航次卡片继承 draft 段；drift_watch 增加必需调用与旧结构禁用检测；总纲§52/§63、启动记忆一.76、两技能说明同步；实测重载3.8/4.0/3.8/4.0、空载0.8/2.0/空/空，临时配置单点修改测试通过。",
+      "file": "skills/ship-platform-guide/scripts/ship_config.py",
+      "key": "def set_draft_values"
     }
   ]
 }
