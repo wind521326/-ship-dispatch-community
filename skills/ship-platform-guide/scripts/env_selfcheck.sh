@@ -165,18 +165,66 @@ step_community(){
 # ---------- ④ .runtime/config.json ----------
 step_config(){
   local CFG="$RT/config.json"
-  python3 - "$CFG" "$RT" <<'PY' >>"$LOG" 2>&1
-import json,os,sys
+  # ★2026-12-28 修：沙箱重建后生成的模板 ship/accounts/community_url 全空，等于配置退化为空壳。
+  #   传入真相源路径与 remote，生成时按 ①船名＝真相源目录名 ②三角色＝01-平台与账号.md 表 回填。
+  python3 - "$CFG" "$RT" "$VAULT" "$(git -C "$VAULT" remote get-url origin 2>/dev/null)" <<'PY' >>"$LOG" 2>&1
+import json,os,sys,re
 cfg_path, rt = sys.argv[1], sys.argv[2]
+vault = sys.argv[3] if len(sys.argv) > 3 else ""
+remote = sys.argv[4] if len(sys.argv) > 4 else ""
+
+def guess_ship():
+    """船名＝真相源下唯一的船名子目录名（仓根下有「{{船名}}」这类目录），不是仓根名。"""
+    if not vault:
+        return ""
+    subs = [d for d in os.listdir(vault)
+            if os.path.isdir(os.path.join(vault, d)) and not d.startswith(".")
+            and d not in ("skills", "community", "assets", "docs", "ops", "agents")]
+    cn = [d for d in subs if re.search(r"[\u4e00-\u9fa5]", d)
+          and not re.search(r"报告|索引|复盘|交接|手册|规范", d)]
+    # 天然会有「<船名>」「<船名>进出港报告」这类兄弟目录，按最短名取船名本体
+    cn.sort(key=len)
+    return cn[0] if cn else ""
+
+def guess_accounts():
+    """从真相源 01-平台与账号.md 的 `姓名（角色）` 表回填，读不到就留空。"""
+    out = {"船长": "", "大副": "", "轮机长": ""}
+    f = os.path.join(vault, "01-平台与账号.md")
+    if not os.path.exists(f):
+        return out
+    txt = open(f, encoding="utf-8").read()
+    for m in re.finditer(r"([\u4e00-\u9fa5]{2,4})\s*[（(]\s*(船长|大副|轮机长)\s*[)）]", txt):
+        name, role = m.group(1), m.group(2)
+        if role in out and not out[role]:
+            out[role] = name
+    return out
+
+def guess_community():
+    """按私有仓 remote 的父级路径推同名共建仓（不写死账号名）。"""
+    r = (remote or "").strip()
+    if "/" not in r:
+        return ""
+    return r.rsplit("/", 1)[0] + "/ship-dispatch-community.git"
+
 base = {
-  "ship": "",
-  "accounts": {"船长": "", "大副": "", "轮机长": ""},
+  "ship": guess_ship(),
+  "accounts": guess_accounts(),
   "captcha_url": "https://hytx.cjris.com.cn:8085/DataOperate/Verify_code.ashx",
   "login_url": "https://hytx.cjris.com.cn:8085/webpages/ulogin.html",
   "timeouts": {"voyage_plan_s": 480, "selfcheck_s": 300, "meeting_s": 180},
   "runtime_files": {"tabs": "tabs.json", "cfgs": "cfgs/", "inject": "inject/"},
-  "community_url": ""
+  "community_url": guess_community()
 }
+# 已存在的空字段也补齐（只填空值，不覆盖人工改动）
+def backfill(d):
+    ch = False
+    if not d.get("ship"): d["ship"] = base["ship"]; ch = True
+    if not d.get("community_url"): d["community_url"] = base["community_url"]; ch = True
+    acc = d.setdefault("accounts", {})
+    for k, v in base["accounts"].items():
+        if v and not acc.get(k):
+            acc[k] = v; ch = True
+    return ch
 created = False
 if not os.path.exists(cfg_path):
     os.makedirs(os.path.dirname(cfg_path), exist_ok=True)
@@ -199,6 +247,7 @@ else:
                 changed = merge(d[k], v) or changed
         return changed
     filled = merge(data, base)
+    filled = backfill(data) or filled
     if filled:
         json.dump(data, open(cfg_path, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
     print("FILLED" if filled else "OK")
