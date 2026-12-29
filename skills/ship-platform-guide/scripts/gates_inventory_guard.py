@@ -55,6 +55,7 @@ INVENTORY = {
     "dispatch_guard.py": ("必经", "办单收尾漏答必答核对项（口述规则进硬规矩等）"),
     "exec_gate.py": ("必经", "开工门清单的机器执行段：JS语法/三引号换行、按钮白名单(按表单上下文判btn_submit，禁同名A空壳)、跨frame结果fail空、三账号标签在册check-tabs（229B五坑+230GF-42/44中段拦截）"),
     "captcha_gate.py": ("必经", "登录验证码地址唯一真相：probe实读ulogin.html img#Verify_codeImag的src、assert-url核路径前缀、verify核非空图（治GP-32重犯三刷空图）"),
+    "confirm_text_gate.py": ("必经", "确认意见固定文案闸：开航前自查 tx_czqryj 固定「同意开航。」、航次会议 chj_yj_2 固定「已确认」，多一字即红拦填表（ZK-10/HY-10）"),
     "captcha_stop_gate.py": ("必经", "读码连错 2 次仍自动第 3 次猜、把阈值当额度用（GP-32/GF-118 读码停止闸，check 红即停手转人工）"),
     "fix_guard.py": ("必经", "汇报声称已落地 N 项整改但 fixes.json 无对应 key 真在真相源"),
     "login_count_gate.py": ("必经", "同一标签连登多账号互顶 token、登录往返次数失真"),
