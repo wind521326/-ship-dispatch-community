@@ -299,6 +299,96 @@ def check_result(manifest_path, result_path):
     return ok("结果回读 fail 空、matched 有效")
 
 
+
+
+APPROVE_BTNS = {"btn_approve", "btn_sp"}
+
+
+def _is_approve_action(ctx, button_id, label):
+    if button_id in APPROVE_BTNS:
+        return True
+    if ctx == "plan_edit" and button_id == "btn_submit":
+        return True
+    return bool(label and "审批" in label)
+
+
+def verify_redline(lic):
+    """★2026-12-29 审批放行唯一凭据：当轮红线许可证 RL-YYYYMMDD-HHMM。
+    必须同时满足：格式合法、在 preflight-logs 的某份 .redline-ok 里真实存在、许可证日期＝今天。"""
+    import time as _t
+    m = re.search(r"RL-\d{8}-\d{4}", lic or "")
+    if not m:
+        return False, "未带当轮红线许可证（须 --redline RL-YYYYMMDD-HHMM）——审批类动作一律红"
+    tok = m.group(0)
+    if tok[3:11] != _t.strftime("%Y%m%d"):
+        return False, "许可证 %s 不是今天的（过期许可证不给放审批）" % tok
+    base = os.environ.get("REDLINE_DIR") or \
+        os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "ship-platform-guide", "references", "preflight-logs")
+    hits = []
+    if os.path.isdir(base):
+        for fn in os.listdir(base):
+            if fn.endswith(".redline-ok"):
+                try:
+                    txt = open(os.path.join(base, fn), encoding="utf-8").read()
+                except Exception:
+                    continue
+                if tok in txt:
+                    hits.append(fn)
+    if not hits:
+        return False, "许可证 %s 不在任何 .redline-ok 留痕里（伪造或已清理），禁放审批" % tok
+    return True, "红线许可证 %s 有效（留痕 %s）" % (tok, hits[0])
+
+
+def cmd_click(argv):
+    """★2026-12-29 硬阻断入口：判红不下发点击（退出码 2）。
+    ★审批类动作唯一放行凭据：--redline RL-YYYYMMDD-HHMM（当轮红线许可证，须留痕可查、日期＝今天）。
+    用法：exec_gate.py click <manifest> <按钮id> <上下文> <文案> <js文件> [--redline RL-...]"""
+    lic = None
+    rest = []
+    i = 0
+    while i < len(argv):
+        if argv[i] == "--redline" and i + 1 < len(argv):
+            lic = argv[i + 1]; i += 2; continue
+        if argv[i].startswith("--redline="):
+            lic = argv[i].split("=", 1)[1]; i += 1; continue
+        rest.append(argv[i]); i += 1
+    if len(rest) < 6:
+        return fail("click 用法：exec_gate.py click <manifest> <按钮id> <上下文> <文案> <js文件> [--redline RL-...]")
+    manifest_path, button_id, ctx, label, js_path = rest[1], rest[2], rest[3], rest[4], rest[5]
+    if _is_approve_action(ctx or "", button_id, label):
+        good, msg = verify_redline(lic)
+        if not good:
+            print("🔴 审批类动作拦下：" + msg)
+            print("⛔ 已硬阻断：判定红，未下发任何点击")
+            return 2
+        print("✅ 审批类动作凭许可证放行：" + msg)
+    else:
+        rc = check_click(manifest_path, button_id, label or None, ctx or None)
+        if rc != 0:
+            print("⛔ 已硬阻断：判定红，未下发任何点击（点击动作直接丢弃，不是只打日志）")
+            return 2
+    if not os.path.isfile(js_path):
+        return fail("click：找不到待执行点击脚本 " + js_path)
+    js = open(js_path, encoding="utf-8").read()
+    r = subprocess.run(["agent-browser", "eval", js], capture_output=True, text=True, timeout=120)
+    tail = ((r.stdout or "").strip().splitlines() or [""])[-1]
+    if r.returncode != 0:
+        return fail("click：点击脚本执行失败 —— " + (r.stderr or tail)[:200])
+    print("✅ 点击已下发（判绿后执行）：" + tail[:200])
+    return 0
+
+
+def cmd_envcheck(argv):
+    """★2026-12-29 办单中段环境哨兵：沙箱清空会静默丢两仓/软链/tabs，动单前缺一项即红。"""
+    need = ["/home/user/{{船名}}规则包/.runtime/tabs.json",
+            "/workspace/ship-dispatch-community/community/pitfalls",
+            "/workspace/{{船名}}规则包"]
+    lack = [x for x in need if not os.path.exists(x)]
+    if lack:
+        return fail("办单中段环境缺失：%s —— 先跑 env_selfcheck.sh 自动重建两仓/软链/.runtime 再动单" % ",".join(lack))
+    return ok("办单中段环境在位（.runtime/tabs.json＋共有仓坑库＋软链）")
+
+
 def selftest():
     import tempfile
     t = tempfile.mkdtemp(prefix="exec_gate_selftest_")
@@ -376,6 +466,15 @@ def selftest():
     cases.append(("GF-44 三号在册放行", check_tabs(tabs_ok, "{{船长}},{{大副}},{{轮机长}}") == 0))
     cases.append(("GF-44 about:blank顶替拦住", check_tabs(tabs_bad) == 1))
     cases.append(("GF-44 期望账号缺席拦住", check_tabs(tabs_bad, "{{船长}}") == 1))
+    import time as _t
+    rd = tempfile.mkdtemp(prefix="redline_selftest_")
+    open(os.path.join(rd, "x.redline-ok"), "w", encoding="utf-8").write(
+        "STAMP 红线许可 RL-" + _t.strftime("%Y%m%d") + "-0300 航次232 三闸PASS")
+    os.environ["REDLINE_DIR"] = rd
+    cases.append(("审批无许可证→拦住", verify_redline(None)[0] is False))
+    cases.append(("审批伪造许可证→拦住", verify_redline("RL-20260101-0101")[0] is False))
+    cases.append(("审批当轮许可证→放行", verify_redline("RL-" + _t.strftime("%Y%m%d") + "-0300")[0] is True))
+    del os.environ["REDLINE_DIR"]
     for name, good in cases:
         print(("  ✅ " if good else "  ❌ ") + name)
     bad = [n for n, g in cases if not g]
@@ -396,7 +495,11 @@ if __name__ == "__main__":
         sys.exit(check_click(a[1], a[2], a[4] if len(a) >= 5 else None, a[3] if len(a) >= 4 else None))
     if cmd == "check-result" and len(a) >= 3:
         sys.exit(check_result(a[1], a[2]))
+    if cmd == "click":
+        sys.exit(cmd_click(a))
+    if cmd == "envcheck":
+        sys.exit(cmd_envcheck(a))
     if cmd == "check-tabs" and len(a) >= 2:
         sys.exit(check_tabs(a[1], a[2] if len(a) >= 3 else None))
-    print("用法: exec_gate.py init <清单.md> [上下文] | check-js <manifest> <js> | check-click <manifest> <按钮id> [上下文] [文案] | check-result <manifest> <result.json> | check-tabs <tabs.json> [期望账号] | --selftest")
+    print("用法: exec_gate.py init <清单.md> [上下文] | check-js <manifest> <js> | check-click <manifest> <按钮id> [上下文] [文案] | check-result <manifest> <result.json> | check-tabs <tabs.json> [期望账号] | click <manifest> <按钮id> <上下文> <文案> <js文件> | envcheck | --selftest")
     sys.exit(2)
