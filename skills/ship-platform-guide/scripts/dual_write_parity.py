@@ -130,14 +130,22 @@ REDLINE_GLOBS = [
 ]
 
 
+def pick_gen_desens(vault):
+    """选定 gen_desens.py：按 realpath 去重＋按路径长度升序（短者优先＝仓内正规路径）。
+    2026-12-31 实测：仓内出现同名自指软链时，glob 第一个命中会指向 …/仓名/仓名/…，
+    生成出残缺脱敏包 → 内容级比对只剩 1 个文件、静默放行（闸门失明）。去重取最短可根治。"""
+    _cands = sorted({os.path.realpath(p) for p in
+                     glob.glob(os.path.join(vault, '*', 'skills', '*platform-guide', 'scripts', 'gen_desens.py'))},
+                    key=len)
+    return _cands[0] if _cands else None
+
+
 def gen_desens(vault):
     """生成脱敏包，返回 (目录, 错误说明)。整包生成一次，md 与脚本共用。"""
     env = os.environ.get("DWP_DESENS_DIR")
     if env and os.path.isdir(env):
         return env, None
-    gd = None
-    for cand in glob.glob(os.path.join(vault, '*', 'skills', '*platform-guide', 'scripts', 'gen_desens.py')):
-        gd = cand; break
+    gd = pick_gen_desens(vault)
     if not gd:
         return None, "找不到 gen_desens.py（内容级无法过脱敏，跳过）"
     out = tempfile.mkdtemp(prefix='dwp_desens_')
@@ -367,6 +375,18 @@ def selftest():
         print("  ✅ 场景6 共建区文档不同版 → 红（GF-52/GF-53 拦得住）")
     else:
         print("  ❌ 场景6 共建区文档不同版没拦住"); ok = False
+
+    # 2026-12-31 场景7：仓内同名自指软链不得让 gen_desens 取错路径（否则内容级比对静默失明）
+    P = os.path.join(T, 'pick')
+    gd_real = os.path.join(P, '某船', 'skills', 'x-platform-guide', 'scripts', 'gen_desens.py')
+    os.makedirs(os.path.dirname(gd_real))
+    open(gd_real, 'w').write('# stub\n')
+    os.symlink(os.path.join(P, '某船'), os.path.join(P, '某船', '某船'))
+    print("\n--- 场景7 仓内自指软链 → 仍取正规 gen_desens 路径")
+    if pick_gen_desens(P) == os.path.realpath(gd_real):
+        print("  ✅ 场景7 自指软链不干扰候选选择")
+    else:
+        print("  ❌ 场景7 选错路径：%s" % pick_gen_desens(P)); ok = False
 
     os.environ.pop('DWP_DESENS_DIR', None)
     shutil.rmtree(T, ignore_errors=True)

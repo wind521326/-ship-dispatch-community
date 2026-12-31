@@ -228,8 +228,13 @@ def selftest():
     else:
         print("✅ 正例（未超线）→ 绿灯，不触发三件套")
 
-    # 正例：三件套齐（用真台账 + 真坑台账）
-    e = check_pair("航次计划", 710, "", ledger, fixes)
+    # 正例：三件套齐（自造当轮台账＋坑台账——# 不用真数据：真条目超 recent_days 后被过滤，
+    # 自检会随时间自然变红；2026-12-31 实测 12-27 条目过期致本场景恒败）
+    from datetime import date
+    today = date.today().isoformat()
+    good_ledger = '| %s | 办单·航次计划（自检样例） | 02:00:00 | 02:11:50 | 00:11:50 | 【超时·超红线3\'50"】 |' % today
+    good_fixes = {today: [{"id": "超时·航次计划 自检样例", "fix": "超时三件套正例", "file": "overtime_guard.py", "key": "selftest"}]}
+    e = check_pair("航次计划", 710, "耗时去向表：墙钟 00:03:48，最大类＝填表", good_ledger, good_fixes)
     if e:
         print("❌ selftest 失败：三件套齐备时被误判")
         for x in e:

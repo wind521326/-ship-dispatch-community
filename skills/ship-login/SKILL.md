@@ -68,6 +68,7 @@ python3 skills/ship-platform-guide/scripts/captcha_gate.py verify <验证码截�
 
 1. **切号＝按次重登，别指望存状态带过去**：本平台登录态＝URL 携带的短命 token＋服务端会话映射，cookie/session storage 快照带不过去；换号唯一可靠动作是重登（`GP-19`）。
 2. **token 短命：`goto` 重载同一个 token 会作废它**（`GP-17`）——刷新列表用页内「查询」按钮；确需重载就整页 navigate 到**带当前有效 token** 的 `mainpage.aspx?token=…`，禁在同一标签连登多账号互相顶掉。
+3. **★`tabs.json` 字段口径（2026-12-30 GP-41 立）**：回写必须含 `id`/`account`/`url`，`account` 为空会被 `exec_gate.py check-tabs` 判成 `about:blank` 无账号（看着像标签被顶掉，其实只是字段名写成 `name`）；写完先跑 `check-tabs` 复核再动单。
 3. **一号一标签，禁连开多标签切号**（`GF-44`）：`agent-browser` 每次独立进程、CDP 连接恒指最后开的标签，连开登录页会把原账号标签顶成 `about:blank`；需要哪个账号就 `browser_goto` 带其 token 重载当前标签，切号后回读标签列表核对 `about:blank`、期望账号在册。
 4. **排登录预算**：单通道环境先归并同一账号的全部操作，一次登录把该账号当前段做完再切；正常预算每账号至少 1 次、船长账号可能 2 次，如实计入台账与复盘「账号切换与重登」，不视为异常返工。
 5. **每次登录前先读 `location.href`** 确认当前是哪个账号，已是别的账号就换标签，不在同标签重登。

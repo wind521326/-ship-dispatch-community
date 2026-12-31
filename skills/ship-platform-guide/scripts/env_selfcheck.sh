@@ -92,17 +92,23 @@ step_rt(){
 
 # ---------- ② 私有仓 + /workspace 软链 ----------
 step_vault(){
-  local name head
-  name=$(basename "$VAULT")
+  local name head ws vreal
+  ws="${ENVSC_WS:-/workspace}"
+  vreal=$(cd "$VAULT" 2>/dev/null && pwd -P || echo "$VAULT")
+  name=$(basename "$vreal")
   if [ ! -d "$VAULT/.git" ]; then blk "私有仓不是 git 仓：$VAULT"; FAIL=1; return; fi
   if [ "${ENVSC_NO_LINK:-0}" = "1" ]; then
-    warn "按 ENVSC_NO_LINK 跳过 /workspace 软链（自检/临时仓场景）"
-  elif [ -L "/workspace/$name" ]; then
-    ok "/workspace/$name 软链在位（开工门按 /workspace/* 探测两仓）"
-  elif [ -d "/workspace" ] && ln -sfn "$VAULT" "/workspace/$name" 2>/dev/null; then
-    rb "/workspace/$name 软链已补建 → $VAULT"
+    warn "按 ENVSC_NO_LINK 跳过 $ws 软链（自检/临时仓场景）"
+  elif [ "$vreal" = "$ws/$name" ]; then
+    ok "私有仓本体就在 $ws/$name（无需软链；禁止在仓内自指建链）"
+  elif [ -L "$ws/$name" ]; then
+    ok "$ws/$name 软链在位（开工门按 $ws/* 探测两仓）"
+  elif [ -d "$ws/$name" ]; then
+    warn "$ws/$name 已是实体目录但不是本仓（不覆盖、不在其内建链）"
+  elif [ -d "$ws" ] && ln -sfn "$VAULT" "$ws/$name" 2>/dev/null; then
+    rb "$ws/$name 软链已补建 → $VAULT"
   else
-    warn "/workspace/$name 软链补建失败（/workspace 不可写）——开工门可能探测不到私有仓"
+    warn "$ws/$name 软链补建失败（$ws 不可写）——开工门可能探测不到私有仓"
   fi
   if [ "$NO_PULL" = "1" ]; then warn "离线模式：跳过私有仓 git pull"; return; fi
   head=$(git -C "$VAULT" rev-parse --short HEAD 2>/dev/null || echo "?")
@@ -319,6 +325,13 @@ selftest(){
   echo '{"broken":' > "$T/vault/.runtime/config.json"
   out=$(ENVSC_VAULT="$T/vault" ENVSC_NO_LINK=1 bash "$0" --no-pull --no-index 2>&1); rc=$?
   { [ "$rc" = "1" ] && echo "$out" | grep -q "格式损坏"; } && echo "  ok  场景5 配置损坏即阻断" || { echo "  ng  场景5 rc=$rc"; rm -rf "$T"; return 1; }
+  # 场景6：私有仓本体就在 $WS/<仓名> 时禁在仓内自指建链（2026-12-31 自指链让 gen_desens 取错路径、内容级比对失效）
+  local W="$T/ws"
+  mkdir -p "$W/某船"; : > "$W/某船/00-规则总纲.md"
+  git -C "$W/某船" init -q; git -C "$W/某船" config user.email st@example.com; git -C "$W/某船" config user.name st
+  git -C "$W/某船" add -A && git -C "$W/某船" commit -q -m init
+  out=$(ENVSC_VAULT="$W/某船" ENVSC_WS="$W" ENVSC_NO_LINK=0 bash "$0" --no-pull --no-index 2>&1); rc=$?
+  { echo "$out" | grep -q "私有仓本体就在"; [ ! -e "$W/某船/某船" ]; } && echo "  ok  场景6 本体在 WS 下禁自指建链" || { echo "  ng  场景6 rc=$rc 自指链存在=$([ -e "$W/某船/某船" ] && echo 是 || echo 否)"; rm -rf "$T"; return 1; }
   rm -rf "$T"
   echo "=== env_selfcheck selftest 全绿 ==="
   return 0
