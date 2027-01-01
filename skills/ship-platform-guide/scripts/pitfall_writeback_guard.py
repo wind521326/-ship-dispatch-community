@@ -57,6 +57,19 @@ PIT_FILE_HINT = re.compile(r"([\u4e00-\u9fa5A-Za-z]+)\.md")
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
+def _sib_roots():
+    """★跨平台（2027-01-01 Windows/Git Bash 补）：脚本位置上溯 6 层，
+    找「两仓同放的父目录」（Windows 没有 /workspace）。"""
+    out = []
+    p = HERE
+    for _ in range(6):
+        p = os.path.dirname(p)
+        if not p or p in out:
+            continue
+        out.append(p)
+    return out
+
+
 def _find_pitfall_dirs():
     """探测坑库目录（多候选，与开工门同思路：禁写死单一路径）。"""
     cands = []
@@ -64,9 +77,19 @@ def _find_pitfall_dirs():
     if env:
         cands.append(os.path.join(env, "community", "pitfalls"))
         cands.append(os.path.join(env, "skills", "ship-platform-guide", "references", "pitfalls"))
+    cands.append(os.path.join(HERE, "..", "references", "pitfalls"))
     cands.append("/workspace/ship-dispatch-community/community/pitfalls")
     cands.append("/workspace/ship-dispatch-community/skills/ship-platform-guide/references/pitfalls")
-    cands.append("/workspace/{{船名}}规则包/skills/ship-platform-guide/references/pitfalls")
+    cands.append("/workspace/昌汇688规则包/昌汇688/skills/changhui688-platform-guide/references/pitfalls")
+    for base in _sib_roots():
+        try:
+            names = os.listdir(base)
+        except Exception:
+            continue
+        for name in names:
+            d = os.path.join(base, name)
+            cands.append(os.path.join(d, "community", "pitfalls"))
+            cands.append(os.path.join(d, "skills", "ship-platform-guide", "references", "pitfalls"))
     out = []
     for c in cands:
         if os.path.isdir(c) and c not in out:
@@ -77,9 +100,16 @@ def _find_pitfall_dirs():
 def _fixes_json_path():
     cands = [
         os.path.join(HERE, "fixes.json"),
-        "/workspace/{{船名}}规则包/skills/ship-platform-guide/scripts/fixes.json",
+        "/workspace/昌汇688规则包/昌汇688/skills/changhui688-platform-guide/scripts/fixes.json",
         "/workspace/ship-dispatch-community/skills/ship-platform-guide/scripts/fixes.json",
     ]
+    for base in _sib_roots():
+        try:
+            names = os.listdir(base)
+        except Exception:
+            continue
+        for name in names:
+            cands.append(os.path.join(base, name, "skills", "ship-platform-guide", "scripts", "fixes.json"))
     for c in cands:
         if os.path.isfile(c):
             return c

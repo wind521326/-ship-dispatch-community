@@ -42,35 +42,56 @@ set -u
 #   私有仓 = /workspace 下某仓根，其下有 <船名>/00-规则总纲.md
 #   公共仓 = /workspace 下某仓根，其下有 community/README.md
 # 也可用环境变量覆盖：PFG_VAULT / PFG_COMMUNITY
-detect_vault(){
-  local c
-  for c in /workspace/*/; do
-    [ -d "$c/.git" ] || continue
-    ls "$c"*/00-规则总纲.md >/dev/null 2>&1 && { echo "${c%/}"; return 0; }
+# ★跨平台（2027-01-01 Windows/Git Bash 补）：Windows 没有 Linux 的 /workspace，
+#   在 /workspace 之外再按「脚本位置上溯 6 层」找两仓同放的父目录（如 D:\昌汇688）。
+_pfg_bases(){
+  local p i
+  echo /workspace
+  p="$(cd "$(dirname "$0")" 2>/dev/null && pwd)" || return 0
+  for i in 1 2 3 4 5 6; do
+    p="$(dirname "$p")" || break
+    [ -z "$p" ] || [ "$p" = "/" ] && break
+    echo "$p"
   done
+}
+detect_vault(){
+  local base c
+  while IFS= read -r base; do
+    [ -d "$base" ] || continue
+    for c in "$base"/*/; do
+      [ -d "$c/.git" ] || continue
+      ls "$c"*/00-规则总纲.md >/dev/null 2>&1 && { echo "${c%/}"; return 0; }
+    done
+  done < <(_pfg_bases)
   return 1
 }
 detect_community(){
   # 按总纲§524：一律按 remote 指向 ship-dispatch-community 自动探测，禁按目录名抢占旧仓
   # （多仓并存时 /workspace/ship-dispatch-public 旧仓无 remote 会抢占致误判"origin 非 SSH"）
-  local c url
-  for c in /workspace/*/; do
-    [ -d "$c/.git" ] || continue
-    [ -f "$c/community/README.md" ] || continue
-    url=$(git -C "$c" config --get remote.origin.url 2>/dev/null || echo "")
-    case "$url" in
-      *ship-dispatch-community*) echo "${c%/}"; return 0 ;;
-    esac
-  done
+  local base c url
+  while IFS= read -r base; do
+    [ -d "$base" ] || continue
+    for c in "$base"/*/; do
+      [ -d "$c/.git" ] || continue
+      [ -f "$c/community/README.md" ] || continue
+      url=$(git -C "$c" config --get remote.origin.url 2>/dev/null || echo "")
+      case "$url" in
+        *ship-dispatch-community*) echo "${c%/}"; return 0 ;;
+      esac
+    done
+  done < <(_pfg_bases)
   # 兜底：仅当有 SSH remote 的仓才认，绝不返回无 remote 的旧仓
-  for c in /workspace/*/; do
-    [ -d "$c/.git" ] || continue
-    [ -f "$c/community/README.md" ] || continue
-    url=$(git -C "$c" config --get remote.origin.url 2>/dev/null || echo "")
-    case "$url" in
-      git@*|ssh://*) echo "${c%/}"; return 0 ;;
-    esac
-  done
+  while IFS= read -r base; do
+    [ -d "$base" ] || continue
+    for c in "$base"/*/; do
+      [ -d "$c/.git" ] || continue
+      [ -f "$c/community/README.md" ] || continue
+      url=$(git -C "$c" config --get remote.origin.url 2>/dev/null || echo "")
+      case "$url" in
+        git@*|ssh://*) echo "${c%/}"; return 0 ;;
+      esac
+    done
+  done < <(_pfg_bases)
   return 1
 }
 # ★前置环境自检（2026-12-28 船长"沙箱老是被清空"追问后立）：沙箱销毁会清掉 /workspace 克隆、

@@ -30,12 +30,28 @@ import sys
 import json
 
 # ── 坑库定位（不写死船名／仓名，自动探测）────────────────────────────
+# ★跨平台（2027-01-01 Windows/Git Bash 补）：Windows 没有 Linux 的 /workspace，
+#   在 /workspace 之外再按「脚本位置上溯 6 层」找两仓同放的父目录（如 D:\昌汇688）。
+def _cand_bases():
+    bases = ["/workspace", os.path.expanduser("~")]
+    try:
+        p = os.path.dirname(os.path.abspath(__file__))
+        for _ in range(6):
+            p = os.path.dirname(p)
+            if not p or p in bases:
+                continue
+            bases.append(p)
+    except Exception:
+        pass
+    return bases
+
+
 def _find_community():
     for env in ("PFG_COMMUNITY",):
         v = os.environ.get(env)
         if v and os.path.isdir(os.path.join(v, "community", "pitfalls")):
             return v
-    for base in ("/workspace", os.path.expanduser("~")):
+    for base in _cand_bases():
         if not os.path.isdir(base):
             continue
         for name in sorted(os.listdir(base)):
@@ -49,7 +65,7 @@ def _find_vault():
     v = os.environ.get("PFG_VAULT")
     if v and os.path.isdir(v):
         return v
-    for base in ("/workspace", os.path.expanduser("~")):
+    for base in _cand_bases():
         if not os.path.isdir(base):
             continue
         for name in sorted(os.listdir(base)):
@@ -703,7 +719,7 @@ def run_selftest():
     # 私有侧用占位船名子目录（脱敏后仍成立，禁写死真船名）
     os.makedirs(T + "/{{船名}}/.git", exist_ok=True)
     w(T + "/{{船名}}/00-规则总纲.md", "# 总纲\n")
-    vdir = T + "/{{船名}}/skills/ship-platform-guide/scripts"
+    vdir = T + "/{{船名}}/skills/changhui688-platform-guide/scripts"
     cdir = T + "/skills/ship-platform-guide/scripts"
     os.makedirs(vdir, exist_ok=True)
     os.makedirs(cdir, exist_ok=True)

@@ -44,25 +44,44 @@ warn(){ say "  [WARN] $1"; }
 blk(){  say "  [BLOCK] $1"; }
 
 # ---------- 定位私有仓（不写死船名/用户名） ----------
+# ★跨平台（2027-01-01 Windows/Git Bash 补）：Windows 没有 Linux 的 /workspace，
+#   改按「/workspace ＋ 脚本位置上溯」找仓根；本脚本在 <仓根>/<船名>/skills/<技能>/scripts/，
+#   一路往上 6 层里必有一层是「两仓同放的父目录」（如 D:\昌汇688）。
+_cand_bases(){
+  local p i
+  echo /workspace
+  echo /home/user
+  echo "${HOME:-/root}"
+  p="$(cd "$(dirname "$0")" 2>/dev/null && pwd)" || return 0
+  for i in 1 2 3 4 5 6; do
+    p="$(dirname "$p")" || break
+    [ -z "$p" ] || [ "$p" = "/" ] && break
+    echo "$p"
+  done
+}
 find_vault(){
   local base c
-  for base in /workspace /home/user "${HOME:-/root}"; do
+  while IFS= read -r base; do
+    [ -d "$base" ] || continue
     for c in "$base"/*/; do
       [ -d "$c/.git" ] || continue
       ls "$c"*/00-规则总纲.md >/dev/null 2>&1 && { echo "${c%/}"; return 0; }
     done
-  done
+  done < <(_cand_bases)
   return 1
 }
 # 共有仓：目录名不认，认 remote 指向（GF 既有口径）
 find_community(){
-  local c url
-  for c in /workspace/*/; do
-    [ -d "$c/.git" ] || continue
-    [ -f "$c/community/README.md" ] || continue
-    url=$(git -C "$c" config --get remote.origin.url 2>/dev/null || echo "")
-    case "$url" in *ship-dispatch-community*) echo "${c%/}"; return 0 ;; esac
-  done
+  local base c url
+  while IFS= read -r base; do
+    [ -d "$base" ] || continue
+    for c in "$base"/*/; do
+      [ -d "$c/.git" ] || continue
+      [ -f "$c/community/README.md" ] || continue
+      url=$(git -C "$c" config --get remote.origin.url 2>/dev/null || echo "")
+      case "$url" in *ship-dispatch-community*) echo "${c%/}"; return 0 ;; esac
+    done
+  done < <(_cand_bases)
   return 1
 }
 
@@ -180,7 +199,7 @@ vault = sys.argv[3] if len(sys.argv) > 3 else ""
 remote = sys.argv[4] if len(sys.argv) > 4 else ""
 
 def guess_ship():
-    """船名＝真相源下唯一的船名子目录名（仓根下有「{{船名}}」这类目录），不是仓根名。"""
+    """船名＝真相源下唯一的船名子目录名（仓根下有「昌汇688」这类目录），不是仓根名。"""
     if not vault:
         return ""
     subs = [d for d in os.listdir(vault)

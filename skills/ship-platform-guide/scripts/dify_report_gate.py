@@ -29,7 +29,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 _CANDS = [
     os.path.join(_HERE, "..", "references", "preflight-logs"),
     os.path.join(_HERE, "..", "..", "ship-platform-guide", "references", "preflight-logs"),
-    os.path.join(_HERE, "..", "..", "ship-platform-guide", "references", "preflight-logs"),
+    os.path.join(_HERE, "..", "..", "changhui688-platform-guide", "references", "preflight-logs"),
 ]
 
 
@@ -47,6 +47,9 @@ def _pick_log(explicit=None):
     cands = []
     for d in _logdirs():
         cands += glob.glob(os.path.join(d, "*.log"))
+    # ★2027-01-01 修：CH_GATE_SKIP 逃生留痕 skipped-gate.log 不是开工门留痕，
+    #   但文件名 's' 排在 '2xxx…' 之后被当"最新"→ 反报"留痕里没有 dify_ready_gate 态"。
+    cands = [c for c in cands if not os.path.basename(c).startswith("skipped-gate")]
     # ★GF-49：按**文件名**倒序（留痕名自带 YYYYMMDD-HHMMSS），不用 mtime——
     #   clone 后 mtime 全同，mtime 排序退化成任意序会取到别的轮次留痕。
     cands = sorted(cands, key=lambda p: os.path.basename(p), reverse=True)
