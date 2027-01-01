@@ -2005,5 +2005,31 @@
       "file": "skills/ship-platform-guide/scripts/ship_config.py",
       "key": "def set_draft_values"
     }
+  ],
+  "2026-12-31": [
+    {
+      "id": "P0·环境自检在仓内建自指软链→gen_desens取错路径、双写内容级闸门静默失明",
+      "fix": "env_selfcheck.sh step_vault 先 pwd -P 归一化：本体即 $WS/<仓名> 时报『本体就在…』不建链、实体目录不建链（ENVSC_WS 可注入供自检）＋selftest 场景6；dual_write_parity.py 候选按 realpath 去重取最短（pick_gen_desens）＋selftest 场景7。实测：去掉自指链后内容级比对由『红线文件 1 个（失明）』恢复为 96 个，公开仓 3 篇过期镜像当场抓出。",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/env_selfcheck.sh",
+      "key": "禁止在仓内自指建链"
+    },
+    {
+      "id": "P0·公开仓脱敏镜像 6 篇过期（坑库3篇+3份SKILL）双写 strict 红",
+      "fix": "按生成器路线 publish_assets.sh 重生成并推送公开仓（1a8e0cc/c3f0f43），红线文件 96 个逐字一致、两处坑库同版；同步新增坑 GP-42/GF-130/131/132 并更新索引为 238 条。",
+      "file": "{{船名}}/skills/ship-platform-guide/references/pitfalls/规则与复盘坑.md",
+      "key": "GF-132"
+    },
+    {
+      "id": "P1·超时闸门自检读真数据、条目过 recent_days 后 selftest 恒红（时间腐烂）",
+      "fix": "overtime_guard.py selftest 正例改自造当轮夹具（date.today() 台账行＋假 fixes 条目），不再依赖会过期的真数据；selftest 五场景全绿。",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/overtime_guard.py",
+      "key": "自造当轮台账"
+    },
+    {
+      "id": "P1·台账 >> 尾追致首行早于末行、ledger_guard 恒红并拦住 sync/publish",
+      "fix": "新增 ledger_add.py（按日期倒序插到同日期区块顶部、拒重复整行、--selftest）并在 SKILL.md 计时铁律下写死『一律走 ledger_add.py，禁 >> 尾追』；存量台账按日期倒序稳定排序并清 6 个表内空行（diff +26/-32）；ledger_guard 转绿。",
+      "file": "{{船名}}/skills/ship-platform-guide/scripts/ledger_add.py",
+      "key": "按日期倒序"
+    }
   ]
 }
