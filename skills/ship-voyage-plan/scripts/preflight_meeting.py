@@ -26,9 +26,7 @@ def main():
     leg = c.get("tpl", {}).get("leg", "")
     bad = []
 
-    n = len(body)
-    if not (500 <= n <= 650):
-        bad.append(f"正文 {n} 字，超出 500~650")
+    # 2027-01-02 船长令「取消字数限制」：不再按 500~650 字数闸拦截
 
     for w in BAD_WORDS:
         if w in body:

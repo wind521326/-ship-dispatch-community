@@ -59,13 +59,8 @@ def check(body, tpl, route, season_key, hb):
     problems = []
     warn = []
     chars = len(re.sub(r"\s", "", body))
-    lo, hi = tpl["_meta"]["length_target"]
-    if not (lo <= chars <= hi):
-        # 2026-12-27 231 复盘：原先只 warn，导致 657 字离线自检全绿、到浏览器 hyjlFastFill 才硬拦，
-        # 白烧一次完整生成+判读+填表。与浏览器闸（500–650）统一为拦截项。
-        problems.append(f"字数 {chars} 超出 {lo}-{hi}（浏览器 hyjlFastFill 同口径硬拦，须先压/补字再填表）")
-    elif chars > hi - 15:
-        warn.append(f"字数 {chars} 距上限 {hi} 仅 {hi - chars} 字，再改必超闸，慎动段落")
+    # 2027-01-02 船长令「取消字数限制」：不再按 500–650 字数闸拦截/告警，chars 只统计供参考；
+    # 禁用词、必备要素、吃水数值红线照旧。
 
     # 官方原文引用豁免（2026-12-17 用户定）：查禁用词前，先把 quote_exempt_phrases
     # 里的整句从扫描副本剔除；只豁免这些整句内的禁用词，正文别处出现仍照拦。
