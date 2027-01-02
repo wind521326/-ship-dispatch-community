@@ -81,8 +81,12 @@
     const rows = () => D.querySelectorAll('[name="weidu[]"]');
     const add = get('BtnAdd');
     let guard = 0;
+    // 2027-01-02 12:05：编辑页的转向点表由平台异步渲染，2.5s 时可能仍是 0 行；
+    // 先等原单行加载（最多 10s），避免重复点新增产生多余空行；确实不足才用真实 .click() 补行
+    // （layui 加行按钮不认合成事件 fire，同 fillRisks 的经验）。
+    for (let w = 0; w < 25 && rows().length < points.length; w++) await sleep(400);
     while (rows().length < points.length && add && guard < points.length + 5) {
-      fire(add); await sleep(opts.addGap); guard++;
+      add.click(); await sleep(opts.addGap); guard++;
     }
     const W = rows(), J = D.querySelectorAll('[name="jingdu[]"]'), H = D.querySelectorAll('[name="hx[]"]'),
       C = D.querySelectorAll('[name="hc[]"]'), B = D.querySelectorAll('[name="bz[]"]');
@@ -201,19 +205,28 @@
 
   async function pickSingle(box, value, opts, fail, where) {
     if (!box) { fail.push({ where, why: 'box missing' }); return ''; }
-    // 2026-12-07 实测：不能用 vis() 过滤——面板未打开时所有 option height=0，会被全滤掉导致选不上。
-    // 改为直接按 value 取 option（选项始终存在于 DOM），先确保面板打开一次。
-    fire(box.querySelector('.xm-label'));
-    await sleep(opts.gap);
-    let hit = Array.from(box.querySelectorAll('.xm-option'))
-      .find(o => (o.getAttribute('value') === String(value)) || (o.innerText.trim() === String(value)));
-    if (hit) {
+    // 2026-12-07 实测：选项始终存在于 DOM，面板未打开时 height=0，不能用 vis() 过滤候选。
+    // 2027-01-02 234 实测：xm-select 单例面板可能已被前一行事件选择打开，盲目 fire(label)
+    // 会把面板关掉、后续 fire(hit) 点空（表现为连续几行「可能性未勾选」）。
+    // 修法：按可见性决定是否需要开面板，选中后读回 label-content，未中则切换开关重试。
+    const want = String(value);
+    const optOf = () => Array.from(box.querySelectorAll('.xm-option'))
+      .find(o => (o.getAttribute('value') === want) || (o.innerText.trim() === want));
+    const gotText = () => (box.querySelector('.label-content') || { innerText: '' }).innerText.trim();
+    const lbl = () => box.querySelector('.xm-label');
+    for (let t = 0; t < 4; t++) {
+      const hit = optOf();
+      if (!hit) { fail.push({ where, want, why: 'option not found' }); return ''; }
+      if (!vis(hit)) { fire(lbl()); await sleep(opts.gap); }
       // 若已有其它选中项，先取消（避免多选串值）
       const sel = Array.from(box.querySelectorAll('.xm-option')).find(o => (o.className || '').includes('selected'));
       if (sel && sel !== hit) fire(sel);
       fire(hit); await sleep(opts.gap);
-    } else fail.push({ where, want: value, why: 'option not found' });
-    return (box.querySelector('.label-content') || { innerText: '' }).innerText.trim();
+      if (gotText() === want) return gotText();
+      fire(lbl()); await sleep(opts.gap);
+    }
+    fail.push({ where, want, got: gotText(), why: '选中未落地' });
+    return '';
   }
 
 
@@ -345,7 +358,7 @@
       });
       if (b0) { b0.click(); confirmed = true; report.layerConfirmed = true; }
       if (success && confirmed) { report.launched = true; }
-      else if (tries >= 10) {
+      else if (tries >= 40) {
         report.launched = false;
         report.fail.push({ where: 'launch', why: confirmed ? '审核层已点确定但未捕获提交成功回执，须回列表核对' : '未捕获提交审核层，疑发起未成功，须回列表核对' });
       } else { setTimeout(poll, 350); return; }
